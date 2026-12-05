@@ -1,4 +1,4 @@
-export type WallpaperId = "bliss" | "sunset" | "night" | "sakura" | "custom";
+export type WallpaperId = "bliss" | "sunset" | "night" | "aurora" | "custom";
 export type ThemeId = "blue" | "green" | "pink" | "purple" | "orange" | "graphite";
 export type IconSizeId = "sm" | "md" | "lg";
 
@@ -32,8 +32,12 @@ export const WALLPAPERS: { id: WallpaperId; label: string }[] = [
   { id: "bliss", label: "晴空草坡" },
   { id: "sunset", label: "夕陽小丘" },
   { id: "night", label: "星夜" },
-  { id: "sakura", label: "櫻花季" },
+  { id: "aurora", label: "極光雪夜" },
 ];
+
+// 四張桌布都是手繪圖,放在 public/wallpapers 裡。
+export const wallpaperSrc = (id: Exclude<WallpaperId, "custom">) =>
+  `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/wallpapers/${id}.jpg`;
 
 interface ThemeDef {
   label: string;

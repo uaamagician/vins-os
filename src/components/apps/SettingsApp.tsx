@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { DEFAULT_GAME_STATE } from "@/lib/types";
-import { ICON_SIZES, IconSizeId, THEMES, ThemeId, WALLPAPERS, WallpaperId, imageToDataUrl } from "@/lib/prefs";
+import { ICON_SIZES, IconSizeId, THEMES, ThemeId, WALLPAPERS, WallpaperId, imageToDataUrl, wallpaperSrc } from "@/lib/prefs";
 import { endingReached } from "@/lib/story";
 import {
   SLOT_COUNT,
@@ -27,12 +27,6 @@ function readAllSlots(): (SaveMeta | null)[] {
   return Array.from({ length: SLOT_COUNT }, (_, i) => readSlot(i + 1));
 }
 
-const WALL_PREVIEW = {
-  bliss: "linear-gradient(#3b8de8 0%, #9fd0f7 55%, #6fcb47 56%, #3fa63a 100%)",
-  sunset: "linear-gradient(#6a5ad8 0%, #ff9aa8 55%, #5f7fc8 56%, #3a4f8c 100%)",
-  night: "linear-gradient(#0b1a4a 0%, #3d62b8 55%, #17604a 56%, #0e3a30 100%)",
-  sakura: "linear-gradient(#ffb7d1 0%, #fff0f5 55%, #8fd98f 56%, #3fa563 100%)",
-};
 
 const HOME_OPTIONS = [
   { url: "wave://home", label: "Wave 首頁" },
@@ -245,7 +239,10 @@ export default function SettingsApp() {
               onClick={() => setPrefs({ wallpaper: w.id as WallpaperId })}
               className={`rounded-md border-2 p-1 text-center ${prefs.wallpaper === w.id ? "border-[var(--accent)]" : "border-transparent hover:border-[#c9d8f5]"}`}
             >
-              <div className="h-12 rounded" style={{ background: WALL_PREVIEW[w.id as keyof typeof WALL_PREVIEW] }} />
+              <div
+                className="h-12 rounded bg-cover bg-center"
+                style={{ backgroundImage: `url(${wallpaperSrc(w.id as Exclude<WallpaperId, "custom">)})` }}
+              />
               <div className="mt-1">{w.label}</div>
             </button>
           ))}
