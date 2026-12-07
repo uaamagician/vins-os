@@ -77,9 +77,16 @@ export function clearNewGameRequest() {
   } catch {}
 }
 
-// 知識庫自己的標記(kn_*)不算「玩過」,否則一進遊戲就變成有進度
+// 舊帳號事件的紀錄留在存檔，但不當作原版劇情的進度。
+const retiredStoryFlags = new Set(["noticeReviewed", "accountContained", "incidentReported"]);
+const retiredStoryMail = new Set(["forwardedNotice", "unrecognizedLogin", "spreadConfirmed", "incidentClosed"]);
+
 export function hasProgress(g: GameState): boolean {
-  return Object.keys(g.flags).some((k) => !k.startsWith("kn_")) || g.readMail.length > 0 || g.chapter > 1;
+  return (
+    Object.keys(g.flags).some((flag) => !flag.startsWith("kn_") && !retiredStoryFlags.has(flag)) ||
+    g.readMail.some((id) => !retiredStoryMail.has(id)) ||
+    g.chapter > 1
+  );
 }
 
 export function readAutosave() {

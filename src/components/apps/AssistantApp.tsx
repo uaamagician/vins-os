@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { GUIDES, availableGuides } from "@/lib/guides";
-import { INCIDENT_CLOSURE, INCIDENT_STEPS, nextIncidentStep } from "@/lib/incident";
-import IncidentGuide from "./IncidentGuide";
 import RiskMeter from "../RiskMeter";
 
 // 全部是預先寫好的腳本聊天,不連任何外部服務。
@@ -48,13 +46,11 @@ const SUGGESTIONS = ["風險值是什麼意思?", "怎麼避免中毒?", "我賺
 
 export default function AssistantApp() {
   const game = useDesktopStore((s) => s.game);
-  const openApp = useDesktopStore((s) => s.openApp);
-  const incidentStep = nextIncidentStep(game);
   const [msgs, setMsgs] = useState<Msg[]>([
     {
       kind: "text",
       from: "ai",
-      text: `${INCIDENT_STEPS[2].result}\n\n${INCIDENT_STEPS[2].explanation}`,
+      text: "你好,我是這台電腦內建的助手。每天不知道要做什麼的話,問我就好:我會依你的進度列出可以做的事,點一個,我就一步一步帶你。",
     },
     { kind: "menu" },
   ]);
@@ -62,7 +58,7 @@ export default function AssistantApp() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (msgs.length > 2) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [msgs]);
 
   function ask(text: string) {
@@ -94,8 +90,6 @@ export default function AssistantApp() {
   const bubble = "max-w-[88%] rounded-2xl shadow-sm";
   const btn = "px-3 py-1 text-[11px] rounded-full border border-[#c9d8f5] bg-white text-[#4a5a85] hover:bg-[#eef4ff]";
 
-  if (incidentStep) return <IncidentGuide key={incidentStep.flag} step={incidentStep} />;
-
   return (
     <div className="flex flex-col h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
       <div className="flex items-center gap-3 px-3 py-1.5 bg-white border-b border-[#dbe6fb] text-[10px] text-[#6b7ba0]">
@@ -107,11 +101,6 @@ export default function AssistantApp() {
         <span>錢包 NT${game.money.toLocaleString()}</span>
       </div>
 
-      {!game.readMail.includes(INCIDENT_CLOSURE) && (
-        <button onClick={() => openApp("mail", INCIDENT_CLOSURE)} className="bg-[#e6efff] px-4 py-2 text-left text-sm font-medium hover:bg-[#dbe8ff]">
-          開啟收件匣查看結案通知
-        </button>
-      )}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
         {msgs.map((m, i) => {
           if (m.kind === "text") {

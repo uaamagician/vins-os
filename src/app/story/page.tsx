@@ -1,32 +1,32 @@
 import SiteNav from "@/components/SiteNav";
-import PlayButton from "@/components/PlayButton";
 
 export default function StoryPage() {
   return (
-    <div className="flex-1 bg-[#f6f2e8] text-[#272721]">
-      <SiteNav light />
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-9">
-        <p className="mb-4 text-sm font-semibold tracking-widest text-[#873527]">故事檔案</p>
-        <h1 className="text-4xl font-black leading-tight sm:text-5xl">午夜停用通知</h1>
-        <p className="mb-7 mt-5 max-w-xl leading-8 text-[#4e4b40]">期中報告繳交前一晚，你的同組同學小文收到校方停用通知。一小段時間內，從她的帳號寄出的相同通知也出現在另一名同學的信箱。</p>
-        <PlayButton light />
-        <div className="mt-10 space-y-7 border-t border-[#39392f]/30 pt-7 leading-8">
-          <section>
-            <h2 className="text-xl font-bold">第一幕 · 截止前的來信</h2>
-            <p className="mt-2 text-[#4e4b40]">通知寫著 23:59 前要再次驗證帳號，否則課程空間會被刪除。小文擔心作業交不了，輸入過密碼才把信轉來。你打開助手，從信上的寄件地址和她平常使用的課程網址開始比對。</p>
-          </section>
-          <section>
-            <h2 className="text-xl font-bold">第二幕 · 還在線的陌生裝置</h2>
-            <p className="mt-2 text-[#4e4b40]">課程空間和作業都在，但官方平台留下一筆 23:07 的陌生登入。你得根據安全頁面判斷哪些工作階段要撤銷、怎麼保護帳號，並留意是否已有其他人收到通知。</p>
-          </section>
-          <section>
-            <h2 className="text-xl font-bold">第三幕 · 第二封信的來處</h2>
-            <p className="mt-2 text-[#4e4b40]">23:09，柏宇從小文的帳號收到相同通知。兩封信的寄件方式不同，卻都指向同一個網域。你把來信、登入時間和已採取的處置交給資訊中心，讓校方查清楚傳播範圍。</p>
-          </section>
-          <details className="border border-[#39392f]/30 bg-[#fffdf5] p-4">
-            <summary className="cursor-pointer font-bold">閱讀結局與後續委託</summary>
-            <p className="mt-2 text-[#4e4b40]">資訊中心核對出陌生登入後的寄信紀錄，攔截同款通知並聯絡收件人。小文取回帳號，和柏宇把事件時間線整理成報告。後續你還能接觸北灣小舖的委託，練習在交付和通報前先確認誰有權授權、資料可以交給誰。</p>
-          </details>
+    <div className="flex-1 flex flex-col bg-[#0b0d12] text-[#d8dbe6]">
+      <SiteNav />
+      <main className="flex-1 max-w-2xl w-full mx-auto px-6 py-16 flex flex-col gap-8">
+        <h1 className="font-mono text-2xl font-semibold border-l-2 border-[#3ddc97]/50 pl-4">
+          故事背景
+        </h1>
+
+        <div className="pl-4 flex flex-col gap-5 max-w-[62ch]">
+          <p className="text-sm leading-7 text-[#c3c7d1]">
+            主角是數位科技設計系的學生,一次無意間在瀏覽器上看到一篇講網站安全的教學部落格,
+            好奇心讓他開始在練習靶場上動手試試看。
+          </p>
+          <p className="text-sm leading-7 text-[#c3c7d1]">
+            故事不是一關一關排隊走的,而是好幾條線同時進行——學業、好奇心驅動的學習、
+            後來出現的賺錢機會、以及一封讓一切變得不一樣的匿名信。你在桌面上做的每個選擇,
+            都會影響事情最後走向哪裡。
+          </p>
+          <p className="text-sm leading-7 text-[#c3c7d1]">
+            過程中有一個數字一直在背景累積:風險值。手法草率、貪心接案、留下太多痕跡,
+            它就往上爬;懂得收手、謹慎處理,它會慢慢回落。它不會逼你做選擇,但會記得你做過的每一個。
+          </p>
+        </div>
+
+        <div className="pl-4 border-t border-[#1f232c] pt-5">
+          <p className="text-xs text-[#5a5f6e] font-mono">劇情內容仍在撰寫中,這個頁面會隨故事完成持續補上。</p>
         </div>
       </main>
     </div>

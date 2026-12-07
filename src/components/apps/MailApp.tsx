@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { Attachment, MailTag, ReplyOption, visibleMails } from "@/lib/story";
-import { INCIDENT_STEPS } from "@/lib/incident";
 import { avActive } from "@/lib/security";
 
 const TAG_STYLE: Record<MailTag, string> = {
@@ -19,24 +18,9 @@ const TAG_STYLE: Record<MailTag, string> = {
 export default function MailApp() {
   const game = useDesktopStore((s) => s.game);
   const patchGame = useDesktopStore((s) => s.patchGame);
-  const openApp = useDesktopStore((s) => s.openApp);
   const pushToast = useDesktopStore((s) => s.pushToast);
   const [openId, setOpenId] = useState<string | null>(null);
   const [filter, setFilter] = useState<MailTag | "全部">("全部");
-
-  const requestedMail = useDesktopStore((s) => s.appArgs.mail);
-  useEffect(() => {
-    if (!requestedMail) return;
-    const state = useDesktopStore.getState();
-    if (visibleMails(state.game).some((mail) => mail.id === requestedMail)) {
-      setOpenId(requestedMail);
-      setFilter("全部");
-      if (!state.game.readMail.includes(requestedMail)) {
-        state.patchGame({ readMail: [...state.game.readMail, requestedMail] });
-      }
-    }
-    useDesktopStore.setState((current) => ({ appArgs: { ...current.appArgs, mail: undefined } }));
-  }, [requestedMail]);
 
   const { readMail, flags } = game;
   const mails = visibleMails(game);
@@ -91,7 +75,7 @@ export default function MailApp() {
 
   return (
     <div className="flex h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
-      <div className="w-[34%] max-w-52 shrink-0 border-r border-[#dbe6fb] flex flex-col bg-white/70">
+      <div className="w-52 shrink-0 border-r border-[#dbe6fb] flex flex-col bg-white/70">
         <div className="px-3 py-2 border-b border-[#dbe6fb] text-[11px] text-[#6b7ba0] flex items-center justify-between">
           <span className="font-bold text-[#1d2b4d]">收件匣</span>
           <span>{unread > 0 ? `${unread} 封未讀` : "全部已讀"}</span>
@@ -148,7 +132,6 @@ export default function MailApp() {
               <div className="font-bold mb-3 text-base">{current.subject}</div>
               <p className="leading-relaxed whitespace-pre-wrap text-[#35466d]">{current.body}</p>
 
-              {INCIDENT_STEPS.some((step) => step.mailId === current.id) && <button onClick={() => openApp("assistant")} className="mt-4 rounded-lg bg-[#285da5] px-3 py-2 text-sm text-white">回助手討論這封信</button>}
               {att && (
                 <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#dbe6fb] bg-[#f3f7ff] px-3 py-2">
                   <span className="text-xl">📎</span>
