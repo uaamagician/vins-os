@@ -23,7 +23,7 @@ function useProgress(): string | null {
 const primary =
   "px-5 py-2.5 rounded-sm bg-[#3ddc97] text-[#0b0d12] font-mono text-sm font-medium hover:bg-[#5de8ac]";
 const secondary =
-  "px-5 py-2.5 rounded-sm border border-[#3ddc97]/50 text-[#3ddc97] font-mono text-sm hover:bg-[#3ddc97]/10";
+  "px-5 py-2.5 rounded-sm border border-[#216747]/60 text-[#195636] font-mono text-sm hover:bg-[#3ddc97]/10";
 
 export default function PlayButton() {
   const router = useRouter();

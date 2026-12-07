@@ -23,6 +23,7 @@ export default function DesktopIcon({
 }) {
   const meta = APP_META[appId];
   const iconSize = useDesktopStore((s) => s.prefs.iconSize);
+  const newMessage = useDesktopStore((s) => appId === "assistant" && !s.game.flags.noticeReviewed);
   const px = ICON_SIZES.find((s) => s.id === iconSize)?.px ?? 48;
   const drag = useRef<{
     startX: number;
@@ -32,8 +33,11 @@ export default function DesktopIcon({
     dragging: boolean;
   } | null>(null);
 
+  const dragged = useRef(false);
+
   function onPointerDown(e: React.PointerEvent) {
     if (e.button !== 0) return;
+    dragged.current = false;
     const el = e.currentTarget;
     drag.current = { startX: e.clientX, startY: e.clientY, ox: x, oy: y, dragging: false };
     el.setPointerCapture(e.pointerId);
@@ -46,6 +50,7 @@ export default function DesktopIcon({
     const dy = e.clientY - d.startY;
     if (!d.dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     d.dragging = true;
+    dragged.current = true;
     onMove(appId, Math.max(0, d.ox + dx), Math.max(0, d.oy + dy));
   }
 
@@ -61,9 +66,11 @@ export default function DesktopIcon({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onClick={(e) => { if (e.detail === 0 || (newMessage && !dragged.current)) onOpen(appId); }}
       onDoubleClick={() => onOpen(appId)}
       className="absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none hover:bg-white/20 focus:bg-[#2f6fd8]/40 outline-none touch-none"
     >
+      {newMessage && <span aria-label="有待處理的訊息" className="absolute right-2 top-1 rounded-full bg-red-600 px-1.5 text-xs font-bold text-white ring-2 ring-white">1</span>}
       <AppTile id={appId} size={px} />
       <span className="text-xs text-white text-center px-1.5 py-0.5 rounded [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
         {meta.label}

@@ -10,11 +10,11 @@ const LINKS = [
 export default function SiteNav() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#1f232c] bg-[#0b0d12]/90 backdrop-blur">
-      <nav className="max-w-3xl mx-auto flex items-center justify-between px-6 py-4">
+      <nav className="max-w-6xl mx-auto flex flex-wrap gap-2 items-center justify-between px-4 py-4">
         <Link href="/" className="font-mono text-sm text-[#3ddc97] tracking-tight">
           VINS_OS
         </Link>
-        <div className="flex items-center gap-6 text-sm text-[#9aa0b0]">
+        <div className="flex items-center gap-2 sm:gap-6 text-xs sm:text-sm text-[#9aa0b0]">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="hover:text-[#d8dbe6]">
               {l.label}

@@ -95,7 +95,7 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       id,
       appId,
       title: appId,
-      x: 80 + offset,
+      x: Math.min(80 + offset, Math.max(0, window.innerWidth - (DEFAULT_SIZE[appId]?.width ?? 600))),
       y: 60 + offset,
       width: Math.min(DEFAULT_SIZE[appId]?.width ?? 600, window.innerWidth - 40),
       height: Math.min(DEFAULT_SIZE[appId]?.height ?? 430, window.innerHeight - 90),
