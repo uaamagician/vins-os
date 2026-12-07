@@ -23,7 +23,7 @@ function useProgress(): string | null {
 const primary =
   "px-5 py-2.5 rounded-sm bg-[#3ddc97] text-[#0b0d12] font-mono text-sm font-medium hover:bg-[#5de8ac]";
 const secondary =
-  "px-5 py-2.5 rounded-sm border border-[#216747]/60 text-[#195636] font-mono text-sm hover:bg-[#3ddc97]/10";
+  "px-5 py-2.5 rounded-sm border border-[#3ddc97]/60 text-[#75e9b6] font-mono text-sm hover:bg-[#3ddc97]/10";
 
 export default function PlayButton() {
   const router = useRouter();
@@ -65,7 +65,7 @@ export default function PlayButton() {
           </button>
         )}
       </div>
-      <span className="font-mono text-[11px] text-[#5a5f6e]">
+      <span className="font-mono text-[11px] text-[#a0adba]">
         目前存檔:{progress}
         {confirm && "　·　開始新遊戲不會刪掉它,之後可在遊戲內「設定 → 存檔」讀回來"}
       </span>

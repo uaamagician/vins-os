@@ -1,33 +1,19 @@
 import SiteNav from "@/components/SiteNav";
+import PlayButton from "@/components/PlayButton";
 
 export default function StoryPage() {
   return (
-    <div className="flex-1 flex flex-col bg-[#0b0d12] text-[#d8dbe6]">
+    <div className="flex-1 bg-[#101317] text-[#f1eee6]">
       <SiteNav />
-      <main className="flex-1 max-w-2xl w-full mx-auto px-6 py-16 flex flex-col gap-8">
-        <h1 className="font-mono text-2xl font-semibold border-l-2 border-[#3ddc97]/50 pl-4">
-          故事背景
-        </h1>
-
-        <div className="pl-4 flex flex-col gap-5 max-w-[62ch]">
-          <p className="text-sm leading-7 text-[#c3c7d1]">
-            主角是數位科技設計系的學生,一次無意間在瀏覽器上看到一篇講網站安全的教學部落格,
-            好奇心讓他開始在練習靶場上動手試試看。
-          </p>
-          <p className="text-sm leading-7 text-[#c3c7d1]">
-            故事不是一關一關排隊走的,而是好幾條線同時進行——學業、好奇心驅動的學習、
-            後來出現的賺錢機會、以及一封讓一切變得不一樣的匿名信。你在桌面上做的每個選擇,
-            都會影響事情最後走向哪裡。
-          </p>
-          <p className="text-sm leading-7 text-[#c3c7d1]">
-            過程中有一個數字一直在背景累積:風險值。手法草率、貪心接案、留下太多痕跡,
-            它就往上爬;懂得收手、謹慎處理,它會慢慢回落。它不會逼你做選擇,但會記得你做過的每一個。
-          </p>
+      <main className="mx-auto max-w-2xl px-6 py-14 sm:py-20">
+        <p className="mb-4 text-sm font-semibold tracking-widest text-[#ffa691]">故事背景</p>
+        <h1 className="text-4xl font-bold leading-tight">午夜停用通知</h1>
+        <div className="my-7 space-y-5 leading-8 text-[#c1c6cf]">
+          <p>離期中報告繳交只剩一晚。你的組員小文收到一封通知，說她的課程空間會在午夜被清除。她把信轉給你時，已經在那個頁面輸入過密碼。</p>
+          <p>同一晚，官方平台出現陌生登入，柏宇也收到一封從小文帳號寄出的通知。你得從信箱拼出時間順序，幫小文取回帳號控制權，再決定哪些線索要交給資訊中心。</p>
+          <p>校園事件結案後，還能繼續查其他資安委託。有人要求你交出測試紀錄，也有人請你循正式管道通報。委託人是誰、授權到哪裡，會影響後續發展。</p>
         </div>
-
-        <div className="pl-4 border-t border-[#1f232c] pt-5">
-          <p className="text-xs text-[#5a5f6e] font-mono">劇情內容仍在撰寫中,這個頁面會隨故事完成持續補上。</p>
-        </div>
+        <PlayButton />
       </main>
     </div>
   );

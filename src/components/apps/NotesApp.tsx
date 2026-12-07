@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
+import { INCIDENT_STEPS } from "@/lib/incident";
 import { endingReached } from "@/lib/story";
 
 interface Quest {
@@ -35,14 +36,16 @@ export default function NotesApp() {
   const f = (k: string) => flags[k] === true;
 
   const quests: Quest[] = [
+    ...INCIDENT_STEPS.map((step) => ({ group: "主線", label: step.title, done: f(step.flag) })),
+    { group: "主線", label: "在收件匣閱讀事件結案通知", done: game.readMail.includes("incidentClosed") },
     { group: "新手", label: "終端機:connect school.library,搜尋一本書(第一次資料庫查詢)", done: f("lib_search") },
     { group: "新手", label: "試試在關鍵字裡加一個單引號,看看圖書館系統怎麼反應", done: f("lib_quote_tried") },
-    { group: "主線", label: "在終端機 connect range.practice 並繞過登入驗證", done: f("rangePracticeBypassed") },
-    { group: "主線", label: "讀完中間人的信,連上 northbay.biz 測試搜尋功能", done: f("northbayLeaked") },
-    { group: "主線", label: "回信給中間人,決定要不要交出測試結果(才會有報酬)", done: f("proof_delivered") || f("proof_withheld") },
+    { group: "調查", label: "在終端機 connect range.practice 並繞過登入驗證", done: f("rangePracticeBypassed") },
+    { group: "調查", label: "讀完中間人的信,連上 northbay.biz 測試搜尋功能", done: f("northbayLeaked") },
+    { group: "調查", label: "回信給中間人,決定要不要交出測試結果(才會有報酬)", done: f("proof_delivered") || f("proof_withheld") },
     { group: "學業", label: "回覆柏宇,決定要不要回到小組", done: f("group_ok") || f("group_cold") },
     { group: "學業", label: "回覆助教,決定報告怎麼交", done: f("report_written") || f("report_late") },
-    { group: "人際", label: "回覆語彤,決定要不要敞開心房", done: f("friend_warm") || f("friend_distant") },
+    { group: "人際", label: "回覆小文,決定要不要敞開心房", done: f("friend_warm") || f("friend_distant") },
     { group: "調查", label: "處理校園資訊中心的異常流量通知", done: f("it_warned_heeded") || f("it_warned_ignored") },
     { group: "道德", label: "決定要不要通知北灣小舖的店長", done: f("path_report") || f("path_greed") || f("path_cautious") },
     { group: "道德", label: "走完一條結局路線(A / B / C)", done: ending !== null },

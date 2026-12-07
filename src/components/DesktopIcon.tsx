@@ -23,7 +23,7 @@ export default function DesktopIcon({
 }) {
   const meta = APP_META[appId];
   const iconSize = useDesktopStore((s) => s.prefs.iconSize);
-  const newMessage = useDesktopStore((s) => appId === "assistant" && !s.game.flags.noticeReviewed);
+  const newMessage = useDesktopStore((s) => appId === "assistant" && !s.game.flags.incidentReported);
   const px = ICON_SIZES.find((s) => s.id === iconSize)?.px ?? 48;
   const drag = useRef<{
     startX: number;

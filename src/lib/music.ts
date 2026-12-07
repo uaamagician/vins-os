@@ -36,12 +36,12 @@ export const TRACKS: Track[] = [
     spec: { bpm: 78, chords: [[48, 52, 55, 59], [57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65]] },
   },
   {
-    id: "t4", title: "語彤的睡前清單", artist: "語彤推薦", album: "朋友推薦", len: 48, list: "friend",
+    id: "t4", title: "小文的睡前清單", artist: "小文推薦", album: "朋友推薦", len: 48, list: "friend",
     color: "from-[#ffe08a] to-[#f0703a]",
     spec: { bpm: 64, chords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]] },
   },
   {
-    id: "t5", title: "一起走回宿舍", artist: "語彤推薦", album: "朋友推薦", len: 42, list: "friend",
+    id: "t5", title: "一起走回宿舍", artist: "小文推薦", album: "朋友推薦", len: 42, list: "friend",
     color: "from-[#e3d4ff] to-[#7a55e0]",
     spec: { bpm: 74, chords: [[55, 59, 62, 66], [52, 55, 59, 62], [48, 52, 55, 59], [50, 54, 57, 60]] },
   },

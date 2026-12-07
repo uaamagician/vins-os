@@ -18,8 +18,8 @@ const TIPS = [
 const BOOT_STEPS = ["載入系統核心", "掛載虛擬磁碟", "啟動 Wave 瀏覽器服務", "同步存檔", "準備桌面"];
 
 const INTRO = [
-  { big: "「我的作業今晚會被刪掉嗎？」", small: "晚上十一點，語彤把一封信轉寄給你。主旨寫著「課程空間即將停用」。她的期中報告還在裡面。" },
-  { big: "你還有時間看清楚。", small: "先點桌面上有紅點的 AI 助手，再一起讀信。語彤等的是你的判斷。" },
+  { big: "「我剛剛輸入過密碼了。」", small: "深夜，小文轉來一封信。通知說，沒在午夜前驗證帳號，課程空間就會被清除。" },
+  { big: "先把那封信留著。", small: "點開桌面上有紅點的 AI 助手。小文等你一起查出這封信是從哪裡來的。" },
 ];
 
 export default function StartFlow({ stage, setStage }: { stage: Stage; setStage: (s: Stage) => void }) {

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { GUIDES, availableGuides } from "@/lib/guides";
+import { INCIDENT_STEPS, nextIncidentStep } from "@/lib/incident";
+import IncidentGuide from "./IncidentGuide";
 import RiskMeter from "../RiskMeter";
 
 // 全部是預先寫好的腳本聊天,不連任何外部服務。
@@ -36,7 +38,7 @@ function scriptedReply(text: string, g: { risk: number; money: number; flags: Re
     return `你的錢包有 NT$${g.money.toLocaleString()}。想想這些錢是誰付的、為什麼付,能不能對別人說得出口。`;
   }
   if (/報告|學業|助教|作業/.test(text)) return "把你實際做過的實驗寫進報告,是最好的素材。但別寫任何真實網站的名字。";
-  if (/朋友|語彤|人際/.test(text)) return "語彤其實一直在觀察你。有些話,說出來並不會讓你變弱。";
+  if (/朋友|小文|人際/.test(text)) return "小文其實一直在觀察你。有些話,說出來並不會讓你變弱。";
   if (/法律|違法|警察|被抓/.test(text))
     return "在遊戲裡,所有的測試都只作用在虛構的沙盒。但現實中,未經授權測試別人的系統是違法的,請務必遵守。";
   return "這個我還在學習中。按下面的「今天要做什麼?」,我會依你的進度列出可以做的事,一步一步帶你。";
@@ -47,13 +49,12 @@ const SUGGESTIONS = ["風險值是什麼意思?", "怎麼避免中毒?", "我賺
 export default function AssistantApp() {
   const game = useDesktopStore((s) => s.game);
   const openApp = useDesktopStore((s) => s.openApp);
-  const patchGame = useDesktopStore((s) => s.patchGame);
-  const [hint, setHint] = useState("");
+  const incidentStep = nextIncidentStep(game);
   const [msgs, setMsgs] = useState<Msg[]>([
     {
       kind: "text",
       from: "ai",
-      text: "語彤：「我從平常的書籤進去，報告還在。謝了！」信上的 campus-sync.example 跟學校的 campus.edu 不同。下次收到催你登入的信，也可以自己開啟原本的入口確認。",
+      text: INCIDENT_STEPS[INCIDENT_STEPS.length - 1].result,
     },
     { kind: "menu" },
   ]);
@@ -93,22 +94,7 @@ export default function AssistantApp() {
   const bubble = "max-w-[88%] rounded-2xl shadow-sm";
   const btn = "px-3 py-1 text-[11px] rounded-full border border-[#c9d8f5] bg-white text-[#4a5a85] hover:bg-[#eef4ff]";
 
-  if (!game.flags.noticeReviewed) {
-    const read = game.readMail.includes("forwardedNotice");
-    return (
-      <section className="h-full overflow-auto bg-[#f4f7fc] p-5 text-[#22334d]">
-        <p className="text-xs text-[#536786]">語彤的求助信 · {read ? "回覆同學" : "查看線索"}</p>
-        <h2 className="mt-2 text-xl font-bold">{read ? "你會怎麼回語彤？" : "有人要她在午夜前登入。"}</h2>
-        <p className="my-4 text-sm leading-7">{read ? "你已讀過轉寄信。她問：「寄件人叫校園資訊中心，這樣可以放心嗎？」" : "語彤怕期中報告被刪掉。打開收件匣裡的「轉寄：課程空間即將停用」，比較寄件地址和平常上課的網址，再回來找我。"}</p>
-        {read && <div className="grid gap-2">
-          <button className={btn} onClick={() => setHint("任何人都可以把顯示名稱寫成「校園資訊中心」。再看看 @ 後面的網域，跟語彤書籤裡的一樣嗎？")}>寄件名稱是資訊中心，可以用信裡的入口。</button>
-          <button className={btn} onClick={() => patchGame({ flags: { ...game.flags, noticeReviewed: true } })}>先從原本的課程書籤登入，向校方確認通知。</button>
-        </div>}
-        {hint && <p role="status" className="my-3 text-sm">{hint}</p>}
-        <button className="mt-4 rounded-lg bg-[#285da5] px-4 py-2 text-sm text-white" onClick={() => openApp("mail")}>{read ? "再讀一次信" : "開啟收件匣"}</button>
-      </section>
-    );
-  }
+  if (incidentStep) return <IncidentGuide key={incidentStep.flag} step={incidentStep} />;
 
   return (
     <div className="flex flex-col h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
@@ -121,6 +107,11 @@ export default function AssistantApp() {
         <span>錢包 NT${game.money.toLocaleString()}</span>
       </div>
 
+      {!game.readMail.includes("incidentClosed") && (
+        <button onClick={() => openApp("mail")} className="bg-[#e6efff] px-4 py-2 text-left text-sm font-medium hover:bg-[#dbe8ff]">
+          開啟收件匣查看結案通知
+        </button>
+      )}
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
         {msgs.map((m, i) => {
           if (m.kind === "text") {

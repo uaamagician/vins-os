@@ -11,7 +11,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 
 const LISTS: { id: PlayList; name: string; sub: string }[] = [
   { id: "lofi", name: "Lofi 電台", sub: "讀書、寫報告、發呆" },
-  { id: "friend", name: "朋友推薦", sub: "語彤的睡前歌單" },
+  { id: "friend", name: "朋友推薦", sub: "小文的睡前歌單" },
 ];
 
 export default function MusicApp() {
@@ -57,7 +57,7 @@ export default function MusicApp() {
                 <button
                   key={l.id}
                   onClick={() => !locked && m.setList(l.id)}
-                  title={locked ? "跟語彤聊開之後會出現" : ""}
+                  title={locked ? "跟小文聊開之後會出現" : ""}
                   className={`w-full text-left rounded-md px-2 py-2 ${
                     m.list === l.id ? "bg-[#2a2a2a]" : locked ? "opacity-40 cursor-not-allowed" : "hover:bg-[#1f1f1f]"
                   }`}
@@ -160,7 +160,7 @@ export default function MusicApp() {
             {cur && (
               <div className="w-full rounded-md bg-[#1a1a1a] p-2 text-[#b3b3b3] leading-relaxed">
                 {cur.list === "friend"
-                  ? "語彤放進來的歌。聽的時候,好像比較不想一個人熬夜。"
+                  ? "小文放進來的歌。聽的時候,好像比較不想一個人熬夜。"
                   : "沒有歌詞的歌,最適合一邊寫報告一邊放著。"}
               </div>
             )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { Attachment, MailTag, ReplyOption, visibleMails } from "@/lib/story";
+import { INCIDENT_STEPS } from "@/lib/incident";
 import { avActive } from "@/lib/security";
 
 const TAG_STYLE: Record<MailTag, string> = {
@@ -133,7 +134,7 @@ export default function MailApp() {
               <div className="font-bold mb-3 text-base">{current.subject}</div>
               <p className="leading-relaxed whitespace-pre-wrap text-[#35466d]">{current.body}</p>
 
-              {current.id === "forwardedNotice" && <button onClick={() => openApp("assistant")} className="mt-4 rounded-lg bg-[#285da5] px-3 py-2 text-sm text-white">回助手討論這封信</button>}
+              {INCIDENT_STEPS.some((step) => step.mailId === current.id) && <button onClick={() => openApp("assistant")} className="mt-4 rounded-lg bg-[#285da5] px-3 py-2 text-sm text-white">回助手討論這封信</button>}
               {att && (
                 <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#dbe6fb] bg-[#f3f7ff] px-3 py-2">
                   <span className="text-xl">📎</span>
