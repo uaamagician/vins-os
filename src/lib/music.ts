@@ -5,7 +5,7 @@ import { lofi, type LofiSpec } from "./lofi";
 export type PlayList = "lofi" | "friend";
 export type Repeat = "off" | "all" | "one";
 
-export interface Track {
+interface TrackDetails {
   id: string;
   title: string;
   artist: string;
@@ -13,8 +13,9 @@ export interface Track {
   len: number; // seconds
   list: PlayList;
   color: string; // fallback cover gradient
-  spec: LofiSpec;
 }
+
+export type Track = TrackDetails & ({ spec: LofiSpec; audio?: never } | { audio: string; spec?: never });
 
 // Cover art lives at public/covers/<track id>.jpg — drop a file in and it shows up.
 export const coverSrc = (id: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/covers/${id}.jpg`;
@@ -34,6 +35,16 @@ export const TRACKS: Track[] = [
     id: "t3", title: "Debug Me Gently", artist: "Lofi 小站", album: "夜讀", len: 36, list: "lofi",
     color: "from-[#9fe8b8] to-[#2a9e7a]",
     spec: { bpm: 78, chords: [[48, 52, 55, 59], [57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65]] },
+  },
+  {
+    id: "chen-zao",
+    title: "趁早",
+    artist: "Lofi 小站",
+    album: "錄音選曲",
+    len: 75.179,
+    list: "lofi",
+    color: "from-[#e2af85] to-[#845954]",
+    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/chen-zao.m4a`,
   },
   {
     id: "t4", title: "小文的睡前清單", artist: "小文推薦", album: "朋友推薦", len: 48, list: "friend",
@@ -65,6 +76,7 @@ interface MusicState {
   toggleShuffle: () => void;
   cycleRepeat: () => void;
   tick: (dt: number) => void;
+  finishTrack: () => void;
 }
 
 const friendOpen = () => useDesktopStore.getState().game.flags.friend_warm === true;
@@ -141,7 +153,12 @@ export const useMusic = create<MusicState>((set, get) => ({
       set({ pos: np });
       return;
     }
-    // finished: first full listen lowers risk a little
+    get().finishTrack();
+  },
+  finishTrack: () => {
+    const tr = TRACKS.find((track) => track.id === get().current);
+    if (!tr) return;
+    // The first full listen lowers risk a little.
     const store = useDesktopStore.getState();
     const g = store.game;
     const key = `music_${tr.id}`;
