@@ -25,64 +25,94 @@ export default function MusicEngine() {
     lofi.setVolume(volume);
   }, [volume]);
 
+  // A stable element lets the store subscription call play() in the original
+  // click or key event, which browsers with stricter media policies require.
   useEffect(() => {
-    if (!track?.audio) return;
-
-    const audio = new Audio(track.audio);
-    let disposed = false;
-    const isCurrent = () => !disposed && useMusic.getState().current === track.id;
+    const audio = new Audio();
+    audio.preload = "metadata";
+    let activeTrack: (typeof TRACKS)[number] | undefined;
+    let attempt = 0;
+    let pendingSeek: number | undefined;
 
     function reportError() {
-      if (!isCurrent() || !useMusic.getState().playing) return;
+      if (!activeTrack || !useMusic.getState().playing) return;
       useMusic.setState({ playing: false });
-      useDesktopStore.getState().pushToast("音樂暫時無法播放，請再試一次。", "warn");
+      useDesktopStore.getState().pushToast("音樂無法播放，請重新點選歌曲。", "warn");
     }
 
-    function setPlayback(shouldPlay: boolean) {
-      if (shouldPlay) {
-        void audio.play().catch((error: DOMException) => {
-          if (error.name !== "AbortError") reportError();
-        });
+    function play() {
+      const request = ++attempt;
+      void audio.play().catch((error: DOMException) => {
+        if (request === attempt && error.name !== "AbortError") reportError();
+      });
+    }
+
+    function seek(seconds: number) {
+      if (audio.readyState === 0) {
+        pendingSeek = seconds;
       } else {
-        audio.pause();
+        audio.currentTime = Math.min(seconds, audio.duration);
       }
     }
 
+    audio.addEventListener("loadedmetadata", () => {
+      if (pendingSeek === undefined) return;
+      seek(pendingSeek);
+      pendingSeek = undefined;
+    });
     audio.addEventListener("timeupdate", () => {
-      if (isCurrent()) useMusic.setState({ pos: Math.min(audio.currentTime, track.len) });
+      if (activeTrack && pendingSeek === undefined) {
+        useMusic.setState({ pos: Math.min(audio.currentTime, activeTrack.len) });
+      }
     });
     audio.addEventListener("ended", () => {
-      if (!isCurrent()) return;
+      const finished = activeTrack;
+      if (!finished) return;
       useMusic.getState().finishTrack();
-      if (isCurrent() && useMusic.getState().playing) setPlayback(true);
+      if (activeTrack === finished && useMusic.getState().playing) play();
     });
     audio.addEventListener("error", reportError);
 
-    const unsubscribe = useMusic.subscribe((state, previous) => {
-      if (!isCurrent()) {
+    function sync(state: ReturnType<typeof useMusic.getState>, previous?: ReturnType<typeof useMusic.getState>) {
+      const changed = !previous || state.current !== previous.current;
+      if (changed) {
+        ++attempt;
         audio.pause();
-        return;
+        pendingSeek = undefined;
+        const selected = TRACKS.find((item) => item.id === state.current);
+        activeTrack = selected?.audio ? selected : undefined;
+        if (activeTrack?.audio) {
+          audio.src = activeTrack.audio;
+          if (state.pos > 0) seek(state.pos);
+        } else if (audio.hasAttribute("src")) {
+          audio.removeAttribute("src");
+          audio.load();
+        }
       }
-      if (state.volume !== previous.volume) audio.volume = state.volume;
-      if (state.pos !== previous.pos && state.pos !== Math.min(audio.currentTime, track.len)) {
-        audio.currentTime = state.pos;
+      if (!activeTrack) return;
+      audio.volume = state.volume;
+      if (!changed && state.pos !== previous?.pos && state.pos !== Math.min(audio.currentTime, activeTrack.len)) {
+        seek(state.pos);
       }
-      if (state.playing !== previous.playing) setPlayback(state.playing);
-    });
+      if (changed || state.playing !== previous?.playing) {
+        if (state.playing) play();
+        else {
+          ++attempt;
+          audio.pause();
+        }
+      }
+    }
 
-    const state = useMusic.getState();
-    audio.volume = state.volume;
-    audio.currentTime = state.pos;
-    setPlayback(state.playing);
-
+    const unsubscribe = useMusic.subscribe(sync);
+    sync(useMusic.getState());
     return () => {
-      disposed = true;
+      ++attempt;
       unsubscribe();
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
     };
-  }, [track]);
+  }, []);
 
   return null;
 }

@@ -9,6 +9,7 @@ import { writeAutosave } from "@/lib/saves";
 import AppIcon from "./AppIcon";
 import AppTile from "./AppTile";
 import { avActive } from "@/lib/security";
+import { INCIDENT_CLOSURE, nextIncidentStep } from "@/lib/incident";
 import { TRACKS, useMusic } from "@/lib/music";
 
 const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs", "knowledge"];
@@ -24,6 +25,8 @@ export default function Taskbar() {
   const readMail = useDesktopStore((s) => s.game.readMail);
   const game = useDesktopStore((s) => s.game);
   const shield = game.flags.infected ? "bad" : avActive(game) ? "ok" : game.unlockedApps.includes("antivirus") ? "off" : null;
+  const task = nextIncidentStep(game);
+  const hasCaseUpdate = !game.readMail.includes(INCIDENT_CLOSURE);
   const musicPlaying = useMusic((s) => s.playing);
   const musicCur = useMusic((s) => s.current);
   const [time, setTime] = useState("");
@@ -119,12 +122,22 @@ export default function Taskbar() {
         >
           VINS_OS
         </button>
+        {hasCaseUpdate && (
+          <button
+            onClick={() => openApp("assistant")}
+            className="flex shrink-0 items-center gap-2 rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-[#233752] shadow-sm hover:bg-[#eaf3ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            aria-label={task ? `調查指引：${task.title}` : "調查指引：查看結案報告"}
+          >
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-[#d93438]" />
+            調查指引
+          </button>
+        )}
         <div className="flex-1 flex items-center gap-2 overflow-x-auto">
           {windows.map((w) => (
             <button
               key={w.id}
               onClick={() => focusWindow(w.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs border ${
+              className={`flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-md text-xs border ${
                 w.minimized
                   ? "t-taskbtn-off text-white/90"
                   : "t-taskbtn-on text-white shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]"

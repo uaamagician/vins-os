@@ -44,7 +44,7 @@ export const TRACKS: Track[] = [
     len: 75.179,
     list: "lofi",
     color: "from-[#e2af85] to-[#845954]",
-    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/chen-zao.m4a`,
+    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/chen-zao.mp3`,
   },
   {
     id: "t4", title: "小文的睡前清單", artist: "小文推薦", album: "朋友推薦", len: 48, list: "friend",
@@ -93,7 +93,7 @@ export const useMusic = create<MusicState>((set, get) => ({
   setList: (list) => set({ list }),
   play: (id) => {
     if (get().current === id) {
-      set((s) => ({ playing: !s.playing }));
+      set({ playing: true });
       return;
     }
     set({ current: id, pos: 0, playing: true });

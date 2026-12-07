@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { Attachment, MailTag, ReplyOption, visibleMails } from "@/lib/story";
 import { INCIDENT_STEPS } from "@/lib/incident";
@@ -23,6 +23,20 @@ export default function MailApp() {
   const pushToast = useDesktopStore((s) => s.pushToast);
   const [openId, setOpenId] = useState<string | null>(null);
   const [filter, setFilter] = useState<MailTag | "全部">("全部");
+
+  const requestedMail = useDesktopStore((s) => s.appArgs.mail);
+  useEffect(() => {
+    if (!requestedMail) return;
+    const state = useDesktopStore.getState();
+    if (visibleMails(state.game).some((mail) => mail.id === requestedMail)) {
+      setOpenId(requestedMail);
+      setFilter("全部");
+      if (!state.game.readMail.includes(requestedMail)) {
+        state.patchGame({ readMail: [...state.game.readMail, requestedMail] });
+      }
+    }
+    useDesktopStore.setState((current) => ({ appArgs: { ...current.appArgs, mail: undefined } }));
+  }, [requestedMail]);
 
   const { readMail, flags } = game;
   const mails = visibleMails(game);

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { AppId, APP_META } from "@/lib/types";
 import { useDesktopStore } from "@/lib/store";
 import { ICON_SIZES } from "@/lib/prefs";
+import { INCIDENT_CLOSURE } from "@/lib/incident";
 import AppTile from "./AppTile";
 
 const DRAG_THRESHOLD = 4;
@@ -23,7 +24,7 @@ export default function DesktopIcon({
 }) {
   const meta = APP_META[appId];
   const iconSize = useDesktopStore((s) => s.prefs.iconSize);
-  const newMessage = useDesktopStore((s) => appId === "assistant" && !s.game.flags.incidentReported);
+  const newMessage = useDesktopStore((s) => appId === "assistant" && !s.game.readMail.includes(INCIDENT_CLOSURE));
   const px = ICON_SIZES.find((s) => s.id === iconSize)?.px ?? 48;
   const drag = useRef<{
     startX: number;
@@ -70,8 +71,10 @@ export default function DesktopIcon({
       onDoubleClick={() => onOpen(appId)}
       className="absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none hover:bg-white/20 focus:bg-[#2f6fd8]/40 outline-none touch-none"
     >
-      {newMessage && <span aria-label="有待處理的訊息" className="absolute right-2 top-1 rounded-full bg-red-600 px-1.5 text-xs font-bold text-white ring-2 ring-white">1</span>}
-      <AppTile id={appId} size={px} />
+      <span className="relative">
+        <AppTile id={appId} size={px} />
+        {newMessage && <span aria-label="有待處理的訊息" className="absolute -right-1 -top-1 z-10 size-3.5 rounded-full bg-[#e54843] ring-2 ring-white" />}
+      </span>
       <span className="text-xs text-white text-center px-1.5 py-0.5 rounded [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
         {meta.label}
       </span>

@@ -117,11 +117,11 @@ export default function MusicApp() {
             {tracks.map((t, i) => {
               const active = t.id === m.current;
               return (
-                <div
+                <button
+                  type="button"
                   key={t.id}
-                  onDoubleClick={() => m.play(t.id)}
                   onClick={() => m.play(t.id)}
-                  className={`group grid grid-cols-[28px_1fr_90px_44px] gap-2 items-center px-3 py-1.5 rounded-md cursor-default ${
+                  className={`group grid grid-cols-[28px_1fr_90px_44px] gap-2 items-center w-full text-left px-3 py-1.5 rounded-md cursor-pointer ${
                     active ? "bg-[#ffffff14]" : "hover:bg-[#ffffff0d]"
                   }`}
                 >
@@ -142,7 +142,7 @@ export default function MusicApp() {
                     {done(t.id) && <span className="text-[#47c97a] mr-1">✓</span>}
                     {fmt(t.len)}
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -223,7 +223,7 @@ export default function MusicApp() {
         </div>
 
         <div className="w-[22%] min-w-0 flex items-center justify-end gap-2 text-[#b3b3b3]">
-          <button onClick={() => m.setVolume(m.volume > 0 ? 0 : 0.7)} title="靜音">
+          <button onClick={() => m.setVolume(m.volume > 0 ? 0 : 0.7)} aria-label={m.volume === 0 ? "解除靜音" : "靜音"}>
             {m.volume === 0 ? "🔇" : m.volume < 0.4 ? "🔈" : "🔊"}
           </button>
           <input

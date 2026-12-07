@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { GUIDES, availableGuides } from "@/lib/guides";
-import { INCIDENT_STEPS, nextIncidentStep } from "@/lib/incident";
+import { INCIDENT_CLOSURE, INCIDENT_STEPS, nextIncidentStep } from "@/lib/incident";
 import IncidentGuide from "./IncidentGuide";
 import RiskMeter from "../RiskMeter";
 
@@ -54,7 +54,7 @@ export default function AssistantApp() {
     {
       kind: "text",
       from: "ai",
-      text: INCIDENT_STEPS[INCIDENT_STEPS.length - 1].result,
+      text: `${INCIDENT_STEPS[2].result}\n\n${INCIDENT_STEPS[2].explanation}`,
     },
     { kind: "menu" },
   ]);
@@ -107,8 +107,8 @@ export default function AssistantApp() {
         <span>錢包 NT${game.money.toLocaleString()}</span>
       </div>
 
-      {!game.readMail.includes("incidentClosed") && (
-        <button onClick={() => openApp("mail")} className="bg-[#e6efff] px-4 py-2 text-left text-sm font-medium hover:bg-[#dbe8ff]">
+      {!game.readMail.includes(INCIDENT_CLOSURE) && (
+        <button onClick={() => openApp("mail", INCIDENT_CLOSURE)} className="bg-[#e6efff] px-4 py-2 text-left text-sm font-medium hover:bg-[#dbe8ff]">
           開啟收件匣查看結案通知
         </button>
       )}
