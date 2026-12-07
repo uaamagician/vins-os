@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { GUIDES, availableGuides } from "@/lib/guides";
+import StoryNext from "../StoryNext";
+import { storyChapter } from "@/lib/story";
 import RiskMeter from "../RiskMeter";
 
 // 全部是預先寫好的腳本聊天,不連任何外部服務。
@@ -93,7 +95,7 @@ export default function AssistantApp() {
   return (
     <div className="flex flex-col h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
       <div className="flex items-center gap-3 px-3 py-1.5 bg-white border-b border-[#dbe6fb] text-[10px] text-[#6b7ba0]">
-        <span>章節 {game.chapter}</span>
+        <span>章節 {storyChapter(game)}</span>
         <span className="flex items-center gap-1.5">
           目前處境
           <RiskMeter risk={game.risk} className="w-16" />
@@ -102,6 +104,7 @@ export default function AssistantApp() {
       </div>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+        <StoryNext />
         {msgs.map((m, i) => {
           if (m.kind === "text") {
             return (

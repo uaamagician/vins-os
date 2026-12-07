@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { Attachment, MailTag, ReplyOption, visibleMails } from "@/lib/story";
+import StoryNext from "../StoryNext";
 import { avActive } from "@/lib/security";
 
 const TAG_STYLE: Record<MailTag, string> = {
@@ -19,23 +20,19 @@ export default function MailApp() {
   const game = useDesktopStore((s) => s.game);
   const patchGame = useDesktopStore((s) => s.patchGame);
   const pushToast = useDesktopStore((s) => s.pushToast);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const openId = useDesktopStore((s) => s.appArgs.mail);
+  const selectMail = useDesktopStore((s) => s.selectMail);
   const [filter, setFilter] = useState<MailTag | "全部">("全部");
 
   const { readMail, flags } = game;
   const mails = visibleMails(game);
-  const shown = filter === "全部" ? mails : mails.filter((m) => m.tag === filter);
+  const shown = filter === "全部" ? mails : mails.filter((m) => m.tag === filter || m.id === openId);
   const tags = ["全部", ...Array.from(new Set(mails.map((m) => m.tag)))] as (MailTag | "全部")[];
   const unread = mails.filter((m) => !readMail.includes(m.id)).length;
 
-  function openMail(id: string) {
-    setOpenId(id);
-    if (!readMail.includes(id)) patchGame({ readMail: [...readMail, id] });
-  }
-
   function chooseReply(mailId: string, option: ReplyOption) {
     const key = `reply_${mailId}_${option.id}`;
-    if (flags[key]) return;
+    if (!visibleMails(game).some((mail) => mail.id === mailId) || Object.keys(flags).some((flag) => flag.startsWith(`reply_${mailId}_`) && flags[flag])) return;
     const fx = option.effect;
     const now = new Date().getTime();
     const newFlags = { ...flags, [key]: true };
@@ -75,7 +72,7 @@ export default function MailApp() {
 
   return (
     <div className="flex h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
-      <div className="w-52 shrink-0 border-r border-[#dbe6fb] flex flex-col bg-white/70">
+      <div className="w-[34%] max-w-52 shrink-0 border-r border-[#dbe6fb] flex flex-col bg-white/70">
         <div className="px-3 py-2 border-b border-[#dbe6fb] text-[11px] text-[#6b7ba0] flex items-center justify-between">
           <span className="font-bold text-[#1d2b4d]">收件匣</span>
           <span>{unread > 0 ? `${unread} 封未讀` : "全部已讀"}</span>
@@ -97,7 +94,7 @@ export default function MailApp() {
           {[...shown].reverse().map((m) => (
             <button
               key={m.id}
-              onClick={() => openMail(m.id)}
+              onClick={() => selectMail(m.id)}
               className={`block w-full text-left px-3 py-2 border-b border-[#e9f0fc] ${
                 openId === m.id ? "bg-[#dfe9fc]" : "hover:bg-[#eef4ff]"
               }`}
@@ -182,6 +179,7 @@ export default function MailApp() {
                 )}
               </div>
             )}
+            {chosenReply && <div className="mt-3"><StoryNext /></div>}
           </div>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-[#8a97b8] gap-1">

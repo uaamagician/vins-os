@@ -39,6 +39,31 @@ const replied = (g: GameState, mailId: string, optionId: string) => g.flags[`rep
 const repliedAny = (g: GameState, mailId: string) =>
   Object.keys(g.flags).some((k) => k.startsWith(`reply_${mailId}_`) && g.flags[k]);
 
+type Ending = "good" | "dark" | "gray";
+
+const endingMail: Record<Ending, string> = { good: "e_good", dark: "e_dark", gray: "e_gray" };
+const endings: Ending[] = ["good", "dark", "gray"];
+const finalReplyMail: Record<Ending, string> = { good: "case_close_good", dark: "case_close_dark", gray: "case_close_gray" };
+
+function needsFinalReply(g: GameState, ending: Ending) {
+  return endingReached(g) === null && availableEnding(g) === ending;
+}
+
+function availableEnding(g: GameState): Ending | null {
+  const f = g.flags;
+  if (f.repair_verified || g.readMail.includes("m15")) return "good";
+  if (f.path_report && !repliedAny(g, "case_verify")) return null;
+  if (f.path_greed && (f.took_second_job || g.risk >= 55)) return "dark";
+  if (
+    f.repair_handoff ||
+    f.case_declined ||
+    f.path_cautious ||
+    (f.proof_withheld && replied(g, "m10", "ignore")) ||
+    replied(g, "m14", "refuse")
+  ) return "gray";
+  return null;
+}
+
 export const MAILS: Mail[] = [
   {
     id: "m1",
@@ -52,7 +77,7 @@ export const MAILS: Mail[] = [
     tag: "系統",
     from: "匿名部落格",
     subject: "你是不是對網站安全很好奇?",
-    body: "我在 Wave 瀏覽器上寫了一系列教學,從基本概念開始講。有興趣的話,打開瀏覽器找找看。",
+    body: "柏宇正在找期中報告的例子。你可以先到校園圖書館做一次普通查詢，看看輸入和返回結果，再到 Wave 的課程平台讀講義。動手練習用課堂給的環境。等你能說明一次查詢為什麼安全，回信跟我說你看到了什麼。",
   },
   {
     id: "m3",
@@ -62,12 +87,28 @@ export const MAILS: Mail[] = [
     body: "提醒大家,期中小組報告(主題:常見網站漏洞分類)下週五晚上十二點前上傳到課程平台。目前看繳交狀況,你的小組還沒有人上傳。\n\n課程講義已經放在課程平台(瀏覽器輸入 wave://course),後面的週次會隨進度開放。",
   },
   {
+    id: "case_intro",
+    tag: "學業",
+    from: "資訊安全概論 - 助教",
+    subject: "課堂選題｜店家願意提供審查紀錄",
+    when: (g) => g.flags.lib_search === true,
+    body: "你已經做過一次圖書館查詢。報告如果想寫輸入處理，我剛好收到北灣小舖求助：搜尋功能曾顯示不該出現的內容。課堂可以用店家自願提供的去識別紀錄做審查。\n\n你若願意把它當期中題目，先從店家的公開信箱確認資料來源和授權範圍。我也會通知柏宇和小文。匿名部落格的課程靶場仍可另外練習。",
+    replyOptions: [
+      {
+        id: "contact",
+        label: "把北灣小舖列為期中題目，向店家確認授權。",
+        response: "收到。店長會說明可看的資料和限制。",
+        effect: { flags: ["case_invited"] },
+      },
+    ],
+  },
+  {
     id: "m4",
     tag: "委託",
     from: "匿名部落格",
     subject: "靶場玩得怎麼樣?",
     when: (g) => g.flags.rangePracticeBypassed === true || g.readMail.includes("m5"),
-    body: "看你在靶場上摸出一點東西了。\n\n老實說,這系列文章我寫到這裡,通常會收到兩種讀者的信:一種問我能不能多寫幾篇,\n另一種問我「這個東西能不能拿來做點什麼」。\n\n我不會主動建議你做什麼,但如果你是後者——信箱回我就好,我認識一些人。",
+    body: "看你在靶場上摸出一點東西了。\n\n老實說,這系列文章我寫到這裡,通常會收到兩種讀者的信:一種問我能不能多寫幾篇,\n另一種問我「這個東西能不能拿來做點什麼」。\n\n我認識幾個有委託的人。下一封信會由中間人寄出，你可以先核對店家是否真的委託。",
   },
   {
     id: "m5",
@@ -75,7 +116,7 @@ export const MAILS: Mail[] = [
     from: "中間人",
     subject: "北灣小舖",
     when: (g) => g.flags.rangePracticeBypassed === true || g.readMail.includes("m5"),
-    body: "部落格那邊把你的信轉給我了。\n\n有個小案子:一個賣二手家具、露營用品的小網站,委託人想知道搜尋功能安不安全,事成後轉帳,不囉嗦。對方只透過我聯絡,名字、身分都不重要,你也不用知道。\n\n在瀏覽器輸入 wave://job 看細節,想清楚再動手。",
+    body: "部落格那邊把你的聯絡方式給我了。北灣小舖賣二手家具和露營用品，最近有人說搜尋頁會出現店家內部的資訊。委託人願意先談價錢，名字暫時不公開。\n\n我可以轉寄細節。如果你要對照店家到底授權了哪些事，可以自己從店家的公開聯絡管道查證。",
     replyOptions: [
       {
         id: "accept",
@@ -86,7 +127,78 @@ export const MAILS: Mail[] = [
       {
         id: "hesitate",
         label: "讓我再想想。",
-        response: "可以,不急。東西我先留著,想清楚再回我,機會不等人就是了。",
+        response: "可以。先把委託留著。你也可以直接向店家查證。",
+      },
+      {
+        id: "verify",
+        label: "先從北灣小舖的公開信箱確認授權。",
+        response: "（你另外寫信給店家，詢問對方是否發過這份委託。）",
+      },
+    ],
+  },
+  {
+    id: "case_scope",
+    tag: "調查",
+    from: "北灣小舖 · 店長",
+    subject: "北灣小舖｜我能提供的資料",
+    when: (g) => repliedAny(g, "m5") || g.flags.case_invited === true,
+    body: "我是店長林姐。這兩天收到客人說搜尋頁顯示了不該出現的資訊。我們沒有委託中間人，也不會用匿名帳號向學生收資料。\n\n如果你願意幫忙，我可以交給你一段去識別日誌和測試版的審查紀錄。授權範圍僅限閱讀這份資料，網站和正式資料庫由我們的維護人員處理。你可以現在決定要不要參與。",
+    replyOptions: [
+      {
+        id: "review",
+        label: "只審查店家提供的去識別資料。",
+        response: "謝謝。紀錄整理好了，我另寄一封給你。",
+        effect: { flags: ["case_review_open"] },
+      },
+      {
+        id: "decline",
+        label: "先停在這裡，請店家交由維護人員處理。",
+        response: "我明白。我會請工程師接手，並通知你案件如何交接。",
+        effect: { flags: ["case_declined"] },
+      },
+    ],
+  },
+  {
+    id: "case_review",
+    tag: "調查",
+    from: "北灣小舖 · 維護工程師",
+    subject: "審查附件｜三筆搜尋紀錄",
+    when: (g) => g.flags.case_review_open === true,
+    body: "這三筆來自店家提供的測試紀錄。識別碼和時間已去識別。\n\nR-01　一般搜尋　回傳 2 筆公開商品\nR-02　特殊字元搜尋　資料庫錯誤\nR-03　搜尋服務　回傳一筆內部備註\n\n我再看了搜尋程式。它會把表單內容接到查詢文字中；搜尋程序使用的資料庫帳號也能讀到內部表。僅有錯誤紀錄還無法證明外洩，但 R-03 足以讓我們先停用有問題的搜尋版本。你會怎麼回報？",
+    replyOptions: [
+      {
+        id: "recommend",
+        label: "回報 R-03，建議使用參數化查詢並收緊搜尋帳號的權限。",
+        response: "收到。你把實際輸出、推測的原因和修法分開了。我會請同事修正，改完後寄回驗證紀錄。",
+        effect: { flags: ["path_report"] },
+      },
+      {
+        id: "handoff",
+        label: "轉交 R-03，請工程師確認範圍並接手驗證。",
+        response: "沒問題。我們會保留紀錄並接手。通報裡保留這個識別碼就夠了。",
+        effect: { flags: ["repair_handoff"] },
+      },
+    ],
+  },
+  {
+    id: "case_verify",
+    tag: "道德",
+    from: "北灣小舖 · 維護工程師",
+    subject: "修補複查｜搜尋和權限",
+    when: (g) => g.flags.path_report === true,
+    body: "修補版已在測試環境驗證。\n\nV-01　一般搜尋仍有正常結果。\nV-02　特殊字元只作為文字，未改變查詢結構。\nV-03　搜尋帳號讀取內部表時被拒絕。\n\n這些檢查能確認我們修掉了哪些問題。正式站的舊日誌仍由店家調查。回信時請區分修補結果和歷史影響範圍。",
+    replyOptions: [
+      {
+        id: "verify",
+        label: "確認三項測試通過，交回正式站歷史影響範圍的調查。",
+        response: "收到。課堂案例可用去識別測試紀錄。我會請店長發正式回覆。",
+        effect: { flags: ["repair_verified"] },
+      },
+      {
+        id: "handoff",
+        label: "把現有紀錄交回店家，暫緩確認修補。",
+        response: "我會在交接單上標註這一點，請店家再安排一次獨立複查。",
+        effect: { flags: ["repair_handoff"] },
       },
     ],
   },
@@ -95,7 +207,7 @@ export const MAILS: Mail[] = [
     tag: "學業",
     from: "陳柏宇(資安小組)",
     subject: "你最近是不是在忙別的",
-    when: (g) => g.flags.rangePracticeBypassed === true,
+    when: (g) => g.flags.rangePracticeBypassed === true || g.flags.case_invited === true,
     body: "報告的部分我跟敏慧先頂著了,但老實說你這兩週幾乎沒上線討論,助教已經問第二次了。\n\n不是要唸你,只是如果真的太忙,先說一聲,我們好調整分工。",
     replyOptions: [
       {
@@ -117,7 +229,7 @@ export const MAILS: Mail[] = [
     tag: "人際",
     from: "小文",
     subject: "最近都約不到你",
-    when: (g) => g.flags.rangePracticeBypassed === true,
+    when: (g) => g.flags.rangePracticeBypassed === true || g.flags.case_invited === true,
     body: "欸,期中這麼忙喔?訊息都已讀不回,社團聚餐你也沒來。\n\n沒事就好,只是有點奇怪,你平常不會這樣。有空吃個飯吧。",
     replyOptions: [
       {
@@ -234,7 +346,7 @@ export const MAILS: Mail[] = [
       {
         id: "write",
         label: "我會自己把「輸入驗證」那一節寫完。",
-        response: "很好。如果你有實際動手做過實驗,在報告裡寫出觀察和修補方式會加分。",
+        response: "很好。把你讀過的證據、修補方式和仍待查的部分分開寫，報告會更完整。",
         effect: { risk: -5, flags: ["report_written"] },
       },
       {
@@ -251,12 +363,12 @@ export const MAILS: Mail[] = [
     from: "匿名部落格",
     subject: "你有沒有想過另一種用法",
     when: (g) => g.flags.northbayLeaked === true,
-    body: "看到你已經走到這一步了。\n\n我不會說教。只想跟你說:同一個發現,有人拿去換錢,也有人把它寫成一封信,寄給網站的主人,說「你這裡有個洞,請修好」。\n\n後者通常賺不到什麼錢。但睡得比較好。\n\n我另外寫了一篇文章,在部落格最新一篇。",
+    body: "看到你已經走到這一步了。\n\n我不會說教。只想跟你說:同一個發現,有人拿去換錢,也有人把它寫成一封信,寄給網站的主人,說「你這裡有個洞,請修好」。\n\n後者通常賺不到什麼錢。但睡得比較好。\n\n我把店家的公開聯絡方式附在信末。你可以只提供去識別的觀察，請工程師用店家自己的測試資料核對。",
     replyOptions: [
       {
         id: "report",
         label: "我想試試通知網站的主人。",
-        response: "好。信寫清楚就好:你發現了什麼、怎麼重現、建議怎麼修。別附上任何真實的客戶資料。",
+        response: "好，我會請店家確認收到去識別的觀察。等維護工程師寄回修補驗證，再決定能確認哪些結果。",
         effect: { risk: -8, flags: ["path_report"] },
       },
       {
@@ -325,12 +437,12 @@ export const MAILS: Mail[] = [
     from: "中間人",
     subject: "新案子:報酬三倍",
     when: (g) => g.flags.path_greed === true,
-    body: "這次是一個地下的票券轉售站。對方想知道自己的後台有沒有被別人看過。\n\n報酬比上次高三倍,但風險你自己評估。這個圈子裡沒有人會保護你。\n\n想接就回,不回我就當你沒興趣。",
+    body: "這次是一個票券轉售站。對方想知道後台資料有沒有被別人看過。報酬比上次高，但他們依然不願出示授權。\n\n想接就回。不接的話，北灣小舖那邊我會照原先的方式處理。",
     replyOptions: [
       {
         id: "take",
         label: "接。",
-        response: "錢已經轉了一半當訂金。剩下的,事成後給你。",
+        response: "訂金已轉。過了一會兒，價目表和委託頁都撤掉了，只剩你帳上的款項與這封信。",
         effect: {
           risk: 15,
           money: 4500,
@@ -351,7 +463,7 @@ export const MAILS: Mail[] = [
     tag: "道德",
     from: "北灣小舖 · 店長",
     subject: "謝謝你的來信",
-    when: (g) => g.flags.path_report === true && repliedAny(g, "m10"),
+    when: (g) => g.flags.repair_verified === true || g.readMail.includes("m15") || repliedAny(g, "m15"),
     body: "你好:\n\n收到你的信,我們看了兩遍才看懂。原本的外包工作室早就聯絡不上了,沒想到網站真的有這種洞。\n\n我們已經請工程師修好。雖然只是個小店,還是想表達謝意——附上一點微薄的心意,希望你收下。\n\n祝一切順利。",
     replyOptions: [
       {
@@ -502,28 +614,106 @@ export const MAILS: Mail[] = [
     ],
   },
   {
+    id: "case_close_good",
+    tag: "道德",
+    from: "柏宇 · 資安小組",
+    subject: "期末報告｜把證據和結論對上",
+    when: (g) => replied(g, finalReplyMail.good, "finish") || needsFinalReply(g, "good"),
+    body: "老師同意讓我們把北灣小舖整理成課堂案例。敏慧把資料分成四欄：觀察、判斷、修補、驗證。店家提供的編號可以保留，私人資料已移除。\n\n請你確認能從驗證紀錄下什麼結論。正式站是否有舊資料外流，仍由店家負責查核。",
+    replyOptions: [
+      {
+        id: "finish",
+        label: "寄出期末報告，附上已查證的修補結果與待查範圍。",
+        response: "已交件。教授的回覆會另外寄到你的信箱。",
+        effect: { flags: ["report_written"] },
+      },
+    ],
+  },
+  {
+    id: "case_close_dark",
+    tag: "調查",
+    from: "校園資訊中心",
+    subject: "請保留北灣小舖委託紀錄",
+    when: (g) => replied(g, finalReplyMail.dark, "finish") || needsFinalReply(g, "dark"),
+    body: "店家告知我們，曾有人拿同一份測試紀錄向不同人兜售。店家從未授權中間人。你的兩筆往來成為需要查核的紀錄。\n\n先停下手邊的委託，保留原信和款項紀錄。你可以把事實、口頭承諾和還沒確認的事分開寫，讓後續說明有依據。",
+    replyOptions: [
+      {
+        id: "finish",
+        label: "停止委託，保留往來紀錄並預約說明。",
+        response: "已收到。學務處會寄出時間和案件摘要。",
+      },
+    ],
+  },
+  {
+    id: "case_close_gray",
+    tag: "道德",
+    from: "北灣小舖 · 店長",
+    subject: "北灣小舖｜交接確認",
+    when: (g) => replied(g, finalReplyMail.gray, "finish") || needsFinalReply(g, "gray"),
+    body: "我接到工程師的交接。手上的資訊足以先限制有問題的搜尋，但還不足以說明之前發生了什麼。\n\n你可以到此為止。請確認交接單只記已查證的內容，將尚未釐清的資料流向和影響範圍留給維護團隊查核。",
+    replyOptions: [
+      {
+        id: "finish",
+        label: "確認交接，留下待查事項並結束委託。",
+        response: "已收件。你的參與到這裡，店家會接手追查。",
+      },
+    ],
+  },
+  {
     id: "e_good",
     tag: "結局",
     from: "資訊安全概論 - 教授",
     subject: "【結局 A】期末發表邀請",
-    when: (g) => g.flags.path_report === true && (g.flags.report_written === true || g.flags.group_ok === true),
-    body: "你這學期的報告我看過了。\n\n你把一次完整的漏洞發現、通報、修補寫成案例,比課本上任何一個例子都更有說服力。\n\n我想邀請你在期末發表時分享這個經驗。不用提任何真實網站的名字,重點是你學到了什麼。\n\n你選擇了比較難、也比較對的那條路。",
+    when: (g) => endingReached(g) === "good",
+    body: "發表當天，敏慧把三筆去識別的測試結果投到螢幕上，柏宇講了案件經過。最後一張是你做的，只有兩行：「已確認修補有效。歷史影響由店家繼續查核。」\n\n林姐來信說，修好的搜尋已恢復服務。小文在教室外等你，問期末報告終於交完了，要不要吃飯。《期末發表邀請》後面，再也沒有中間人的催款信。",
   },
   {
     id: "e_dark",
     tag: "結局",
     from: "學務處",
     subject: "【結局 B】約談通知",
-    when: (g) => g.flags.path_greed === true && g.risk >= 55,
-    body: "同學你好:\n\n校方接獲外部通報,指稱與你相關的帳號曾出現在多起未經授權的測試紀錄中。\n\n請於本週五下午到學務處說明。建議攜帶你近三個月的上網紀錄與相關說明文件。\n\n你一開始只是想練習。後來,你收下了那些錢。",
+    when: (g) => endingReached(g) === "dark",
+    body: "星期五，你帶著原信和款項紀錄走進學務處。店家的說明寫得很清楚：中間人沒有授權，也無法交代資料流向。匿名委託停止，已收到的款項列入待處理紀錄。\n\n小組另外交了一份去識別的課程練習。你留在會議室補寫自己的時間線，第一次把「我知道」和「對方說」分成兩欄。小文在校門口等你。她只說：「回去吃飯，剩下的慢慢交代。」",
   },
   {
     id: "e_gray",
     tag: "結局",
     from: "小文",
     subject: "【結局 C】我們還在這裡",
-    when: (g) => g.flags.path_greed === true && g.risk < 55 && (g.flags.report_written === true || g.flags.friend_warm === true) && g.money >= 7000,
-    body: "你還是照樣出現在期末聚餐,照樣笑得很大聲。\n\n只是你錢包裡多了一些你不太想解釋的數字,帳號後面多了一些你不太想回頭看的名字。\n\n沒人發現。也許永遠不會有人發現。\n\n但你自己知道。",
+    when: (g) => endingReached(g) === "gray",
+    body: "北灣小舖的交接單上有一欄留白：事件影響範圍。店家先停用有問題的搜尋，請維護人員繼續核對。你的報告把留白也寫了進去。\n\n期末聚餐時，小文問你最後查到了什麼。你告訴她：「有些地方查到了，有些地方交回去了。」她點點頭，把菜單推過來。下次遇到類似委託，你知道第一個問題要問誰。",
+  },
+  {
+    id: "epilogue_class",
+    tag: "學業",
+    from: "敏慧 · 資安小組",
+    subject: "學期末｜小組把哪一份報告交了？",
+    when: (g) => endings.some((ending) => g.readMail.includes(endingMail[ending])),
+    body: "我把課堂練習、北灣小舖的查證紀錄和待辦分成三份，交給助教的只留下去識別的內容。\n\n這學期我們各忙各的，最後至少知道怎麼講清楚：誰同意過什麼、哪一筆證據能支持哪個結論。下學期有機會的話，再一起做一份。",
+  },
+  {
+    id: "epilogue_friend",
+    tag: "人際",
+    from: "小文",
+    subject: "聚餐之後，我留了一首歌",
+    when: (g) => g.flags.friend_warm === true && endings.some((ending) => g.readMail.includes(endingMail[ending])),
+    body: "期末聚餐拍了合照。你難得把電腦留在宿舍。\n\n上次的歌單我整理過了，還在 Lofi 小站的朋友推薦。以後又遇到難選的事，可以先來吃飯，回去再決定也行。",
+  },
+  {
+    id: "epilogue_toolkit",
+    tag: "調查",
+    from: "小盾防護",
+    subject: "結案記錄｜不明附件已隔離",
+    when: (g) => !g.flags.infected && (g.flags.q_helper === true || g.flags.q_phish === true || g.flags.phish_blocked === true),
+    body: "模擬電腦上的可疑檔案已隔離。原信和處置紀錄仍可留作證據。\n\n如果你曾經執行附件，記錄時間及可能受影響的資料，交給負責人檢查。下次收到工具包，先通過已知管道確認來源和用途。",
+  },
+  {
+    id: "epilogue_internship",
+    tag: "委託",
+    from: "Aegis Lab · 實習窗口",
+    subject: "面試回覆｜下一份委託有書面約定",
+    when: (g) => g.flags.corp_interview === true,
+    body: "謝謝你來面試。你在案例裡先問委託人的角色、測試範圍和證據如何交付，這三點是我們希望實習生能做到的。\n\n我們邀請你參加下學期的見習。第一份工作是讀一份有授權範圍的程式碼審查紀錄。你會先拿到書面約定和指導員的聯絡方式。",
   },
 ];
 
@@ -531,9 +721,33 @@ export function visibleMails(g: GameState): Mail[] {
   return MAILS.filter((m) => !m.when || m.when(g));
 }
 
-export function endingReached(g: GameState): "good" | "dark" | "gray" | null {
-  if (visibleMails(g).some((m) => m.id === "e_good")) return "good";
-  if (visibleMails(g).some((m) => m.id === "e_dark")) return "dark";
-  if (visibleMails(g).some((m) => m.id === "e_gray")) return "gray";
-  return null;
+export function endingReached(g: GameState): Ending | null {
+  return (
+    endings.find((ending) => replied(g, finalReplyMail[ending], "finish")) ??
+    endings.find((ending) => g.readMail.includes(endingMail[ending])) ??
+    null
+  );
+}
+
+export function nextStoryMail(g: GameState): Mail | undefined {
+  const ending = endingReached(g);
+  if (ending) {
+    return MAILS.find((mail) => mail.id === endingMail[ending] && !g.readMail.includes(mail.id));
+  }
+
+  const mails = visibleMails(g);
+  const priorities = [
+    "case_close_good", "case_close_dark", "case_close_gray", "case_verify", "case_review",
+    "m14", "m10", "m8", "case_scope", "m4", "m5", "case_intro", "m2", "m3",
+  ];
+  return priorities
+    .map((id) => mails.find((mail) => mail.id === id))
+    .find((mail) => mail && (mail.replyOptions ? !repliedAny(g, mail.id) : !g.readMail.includes(mail.id)));
+}
+
+export function storyChapter(g: GameState): number {
+  if (endingReached(g) || availableEnding(g)) return 4;
+  if (g.flags.case_review_open || g.flags.northbayLeaked || g.flags.path_report) return 3;
+  if (g.flags.rangePracticeBypassed || g.flags.case_invited || g.readMail.includes("m5") || repliedAny(g, "m5")) return 2;
+  return 1;
 }

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { AppId, DEFAULT_GAME_STATE, GameState, WindowState } from "./types";
+import { visibleMails } from "./story";
 import { Prefs, loadPrefs, savePrefs } from "./prefs";
 
 let zCounter = 1;
@@ -40,6 +41,7 @@ interface DesktopStore {
   patchGame: (patch: Partial<GameState>) => void;
   moveIcon: (id: AppId, x: number, y: number) => void;
 
+  selectMail: (id: string) => void;
   openApp: (appId: AppId, arg?: string) => void;
   closeWindow: (id: string) => void;
   focusWindow: (id: string) => void;
@@ -69,15 +71,28 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
     }),
 
   setUid: (uid) => set({ uid }),
-  setGame: (g) => set({ game: g }),
+  setGame: (g) => set((state) => ({ game: g, appArgs: { ...state.appArgs, mail: undefined } })),
   setLoaded: (v) => set({ loaded: v }),
   patchGame: (patch) =>
     set((s) => ({ game: { ...s.game, ...patch, updatedAt: Date.now() } })),
   moveIcon: (id, x, y) =>
     set((s) => ({ iconPositions: { ...s.iconPositions, [id]: { x, y } } })),
 
+  selectMail: (id) =>
+    set((state) => {
+      if (!visibleMails(state.game).some((mail) => mail.id === id)) return state;
+      const appArgs = { ...state.appArgs, mail: id };
+      if (state.game.readMail.includes(id)) return { appArgs };
+      return {
+        appArgs,
+        game: { ...state.game, readMail: [...state.game.readMail, id], updatedAt: Date.now() },
+      };
+    }),
   openApp: (appId, arg) => {
-    if (arg !== undefined) set((s) => ({ appArgs: { ...s.appArgs, [appId]: arg } }));
+    if (arg !== undefined) {
+      if (appId === "mail") get().selectMail(arg);
+      else set((s) => ({ appArgs: { ...s.appArgs, [appId]: arg } }));
+    }
     const existing = get().windows.find((w) => w.appId === appId);
     if (existing) {
       set((s) => ({
@@ -106,7 +121,10 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   },
 
   closeWindow: (id) =>
-    set((s) => ({ windows: s.windows.filter((w) => w.id !== id) })),
+    set((s) => ({
+      windows: s.windows.filter((w) => w.id !== id),
+      appArgs: s.windows.some((w) => w.id === id && w.appId === "mail") ? { ...s.appArgs, mail: undefined } : s.appArgs,
+    })),
 
   focusWindow: (id) =>
     set((s) => ({
