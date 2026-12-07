@@ -10,6 +10,7 @@ import ToastHost from "./ToastHost";
 import StatusIsland from "./StatusIsland";
 import MusicEngine from "./MusicEngine";
 import KnowledgeNote from "./KnowledgeNote";
+import StoryGuideNote from "./StoryGuideNote";
 import StartFlow, { type Stage } from "./StartFlow";
 import { useState } from "react";
 import Wallpaper from "./Wallpaper";
@@ -96,6 +97,7 @@ export default function Desktop() {
           <Taskbar />
           <StatusIsland />
           <KnowledgeNote />
+          <StoryGuideNote />
           <MusicEngine />
           <ToastHost />
         </>

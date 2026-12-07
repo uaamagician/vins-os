@@ -20,13 +20,21 @@ let volume = 0.7;
 const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 function ensure() {
+  // iOS/Safari can silently close a context after the tab backgrounds for a
+  // while; reusing a dead context would mean every call below is a silent
+  // no-op, so a closed one needs to be thrown away and rebuilt.
+  if (ctx && ctx.state === "closed") {
+    ctx = null;
+    master = null;
+    noiseBuf = null;
+  }
   if (!ctx) {
     ctx = new AudioContext();
     master = ctx.createGain();
     master.gain.value = volume;
     const lp = ctx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 2400;
+    lp.frequency.value = 3400;
     master.connect(lp);
     lp.connect(ctx.destination);
     const len = ctx.sampleRate * 2;
@@ -89,8 +97,8 @@ function playStep(n: number, t: number) {
   const inBar = n % 8;
   const chord = spec.chords[Math.floor(n / 8) % spec.chords.length];
 
-  if (inBar === 0) chord.forEach((m, i) => tone(mtof(m), t, barSec * 1.05, "triangle", 0.045 - i * 0.004));
-  if ([0, 2, 3, 5, 7].includes(inBar)) tone(mtof(chord[(n * 3) % chord.length] + 12), t, 0.45, "sine", 0.06);
+  if (inBar === 0) chord.forEach((m, i) => tone(mtof(m), t, barSec * 1.05, "triangle", 0.09 - i * 0.008));
+  if ([0, 2, 3, 5, 7].includes(inBar)) tone(mtof(chord[(n * 3) % chord.length] + 12), t, 0.45, "sine", 0.12);
   if (inBar === 0 || inBar === 5) kick(t);
   if (inBar === 4) noiseHit(t, 0.12, 0.16, 1500); // soft snare
   if (inBar % 2 === 1) noiseHit(t, 0.04, 0.05, 7000); // hat
@@ -138,6 +146,10 @@ export const lofi = {
     timer = setInterval(schedule, 100);
     schedule();
     await resumed;
+    // Some browsers resolve resume() without ever leaving "suspended" when
+    // playback wasn't triggered by a direct user gesture — surface that as
+    // a real failure instead of silently playing nothing.
+    if (context.state !== "running") throw new Error("audio-context-suspended");
   },
   stop() {
     if (timer) clearInterval(timer);
