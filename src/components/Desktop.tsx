@@ -11,6 +11,7 @@ import StatusIsland from "./StatusIsland";
 import MusicEngine from "./MusicEngine";
 import KnowledgeNote from "./KnowledgeNote";
 import StoryGuideNote from "./StoryGuideNote";
+import OnboardingTour from "./OnboardingTour";
 import StartFlow, { type Stage } from "./StartFlow";
 import { useState } from "react";
 import Wallpaper from "./Wallpaper";
@@ -98,6 +99,7 @@ export default function Desktop() {
           <StatusIsland />
           <KnowledgeNote />
           <StoryGuideNote />
+          <OnboardingTour />
           <MusicEngine />
           <ToastHost />
         </>

@@ -102,6 +102,15 @@ export default function Taskbar() {
               <span>NT${money.toLocaleString()}</span>
             </div>
             <button
+              onClick={() => {
+                setMenuOpen(false);
+                useDesktopStore.getState().setTourOpen(true);
+              }}
+              className="mt-1 w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium text-[#1d2b4d] border border-[#9db8ea] bg-gradient-to-b from-white to-[#e3ecfb] hover:brightness-95"
+            >
+              🧭 重新看一次導覽
+            </button>
+            <button
               onClick={shutdown}
               className="mt-1 w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium text-white bg-gradient-to-b from-[#ff8a7a] to-[#d8453a] border border-[#b8352b] hover:brightness-110"
             >
@@ -112,6 +121,7 @@ export default function Taskbar() {
       )}
       <div className="absolute bottom-0 left-0 right-0 h-11 t-task flex items-center pr-2 gap-2 z-[9999]">
         <button
+          data-tour="taskbar-start"
           onClick={() => setMenuOpen((v) => !v)}
           className={`h-full pl-3 pr-5 rounded-r-2xl text-sm font-bold italic text-white tracking-tight [text-shadow:0_1px_2px_rgba(0,50,0,0.6)] t-start border-r-2 border-black/25 shadow-[inset_0_2px_3px_rgba(255,255,255,0.4)] hover:brightness-110 ${
             menuOpen ? "brightness-90" : ""

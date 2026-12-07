@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
 import { hasProgress } from "@/lib/saves";
+import TerminalWindow from "./TerminalWindow";
 
 export type Stage = "boot" | "intro" | "play";
 
@@ -127,42 +128,42 @@ function Intro({ onDone }: { onDone: () => void }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[20000] bg-[#0b1226] text-white flex flex-col items-center justify-center px-8 cursor-pointer"
+      className="fixed inset-0 z-[20000] bg-[#0b0d12] text-[#d8dbe6] flex flex-col items-center justify-center px-6 cursor-pointer vins-grid-bg"
       onClick={next}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
     >
-      <div className="absolute top-8 text-[11px] tracking-[0.3em] text-white/40">序章</div>
       <AnimatePresence mode="wait">
         <motion.div
           key={i}
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-xl text-center"
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.4 }}
+          className="w-full max-w-md cursor-default"
+          onClick={(e) => e.stopPropagation()}
         >
-          <div className="text-3xl font-semibold leading-snug">{INTRO[i].big}</div>
-          <div className="mt-4 text-sm text-white/70 leading-relaxed">{INTRO[i].small}</div>
+          <TerminalWindow title={`memory_0${i + 1}.log — ${i + 1}/${INTRO.length}`}>
+            <div className="font-mono text-[13px] leading-relaxed">
+              <div className="text-[#5a7a8a]">$ cat memory_0{i + 1}.log</div>
+              <div className="mt-2 text-base font-semibold text-[#d8dbe6]">{INTRO[i].big}</div>
+              <div className="mt-2 text-[#9aa0b0] leading-relaxed">{INTRO[i].small}</div>
+            </div>
+          </TerminalWindow>
         </motion.div>
       </AnimatePresence>
 
-      <div className="absolute bottom-10 flex flex-col items-center gap-3">
-        <div className="flex gap-1.5">
-          {INTRO.map((_, k) => (
-            <span key={k} className={`w-1.5 h-1.5 rounded-full ${k === i ? "bg-white" : "bg-white/25"}`} />
-          ))}
-        </div>
-        <div className="text-[11px] text-white/45">{last ? "點一下,進入桌面" : "點一下或按 Enter 繼續"}</div>
+      <div className="mt-5 text-[11px] text-[#5a5f6e] font-mono">
+        {last ? "點一下,進入桌面" : "點一下或按 Enter 繼續"}
       </div>
       <button
         onClick={(e) => {
           e.stopPropagation();
           onDone();
         }}
-        className="absolute top-7 right-8 text-xs text-white/50 hover:text-white"
+        className="absolute top-7 right-8 text-xs text-[#5a5f6e] hover:text-[#9aa0b0] font-mono"
       >
         略過
       </button>

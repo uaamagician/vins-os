@@ -57,6 +57,7 @@ export default function DesktopIcon({
 
   return (
     <button
+      data-tour={`icon-${appId}`}
       style={{ left: x, top: y }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

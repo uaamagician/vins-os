@@ -32,6 +32,8 @@ interface DesktopStore {
   toasts: Toast[];
   pushToast: (text: string, kind?: Toast["kind"]) => void;
   dismissToast: (id: number) => void;
+  tourOpen: boolean;
+  setTourOpen: (v: boolean) => void;
   prefs: Prefs;
   setPrefs: (patch: Partial<Prefs>) => void;
 
@@ -62,6 +64,8 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   pushToast: (text, kind = "info") =>
     set((s) => ({ toasts: [...s.toasts.slice(-3), { id: toastSeq++, text, kind }] })),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  tourOpen: false,
+  setTourOpen: (v) => set({ tourOpen: v }),
   prefs: loadPrefs(),
   setPrefs: (patch) =>
     set((s) => {

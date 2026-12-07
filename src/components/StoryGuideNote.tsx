@@ -26,6 +26,7 @@ export default function StoryGuideNote() {
 
   return (
     <button
+      data-tour="story-note"
       onClick={() => (mail ? openApp("mail", mail.id) : openApp("browser"))}
       className="absolute top-[10.5rem] right-4 z-[10] w-44 text-left -rotate-1 hover:rotate-0 transition-transform bg-[#d9f3ff] border border-[#9fd6ef] shadow-[0_6px_14px_rgba(10,60,80,0.2)] rounded-sm p-2.5 text-[11px] text-[#174a63] select-none"
       title="下一步"

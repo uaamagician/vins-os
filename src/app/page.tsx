@@ -4,8 +4,6 @@ import BootLine from "@/components/BootLine";
 import PlayButton from "@/components/PlayButton";
 import TerminalWindow from "@/components/TerminalWindow";
 
-const BADGES = ["🔒 資安攻防模擬", "🖥️ 虛構沙盒 · 不攻擊真實網站", "📚 從零開始,邊玩邊學 SQL Injection"];
-
 const THREADS = [
   { label: "學業", note: "交報告、小組作業,日常還是要過" },
   { label: "好奇", note: "部落格教學,從看懂原理開始" },
@@ -23,8 +21,8 @@ const PATH = [
 const FAQ = [
   { q: "這遊戲會真的攻擊網站嗎?", a: "不會。所有「入侵」都只發生在你瀏覽器裡的一個假資料庫,不會連到任何真實網站,也不會送出任何資料。" },
   { q: "我完全不會寫程式可以玩嗎?", a: "可以。講義、部落格和終端機提示會一步一步帶你,桌面上永遠有一張「下一步」便利貼提醒你現在該做什麼。遊戲裡學到的觀念會收進桌面上的「知識庫」。" },
-  { q: "遊戲裡的錢是怎麼來的?為什麼查資料庫能賺錢?", a: "資料本身不值錢,付費的是「測試結果」或「解決問題」。遊戲裡有正規的案子、說不清楚的案子和匿名委託,每一種的後果都不同。現實對照在「先備知識」。" },
-  { q: "卡關了怎麼辦?", a: "桌面「下一步」便利貼 → 瀏覽器的講義與部落格 → 終端機失敗幾次後的分級提示 → 備忘錄任務清單 → AI 助手(目前是預設回覆)。" },
+  { q: "遊戲裡的錢是怎麼來的?為什麼查資料庫能賺錢?", a: "委託付的其實是「測試結果」或「解決問題」的錢,不是資料本身。遊戲裡有正規案子、說不清楚的案子、匿名委託三種,後果各不相同,現實對照寫在「先備知識」。" },
+  { q: "卡關了怎麼辦?", a: "先看桌面右上角的「下一步」便利貼,再翻瀏覽器裡的講義與部落格。終端機連續失敗幾次會自動給提示,備忘錄也列著任務清單,還可以問問 AI 助手,不過它目前只會給預設回覆。" },
   { q: "進度會不見嗎?", a: "遊戲自動存檔在這個瀏覽器。開始選單的「關機」會存檔並回到這裡,之後按「繼續遊戲」。換瀏覽器要用設定裡的匯出/匯入存檔。" },
 ];
 
@@ -34,21 +32,12 @@ export default function Home() {
       <SiteNav />
       <div className="vins-grid-bg">
         <main className="max-w-3xl w-full mx-auto px-6 pt-16 pb-6 flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2">
-            {BADGES.map((b) => (
-              <span key={b} className="font-mono text-[11px] text-[#3ddc97] border border-[#3ddc97]/30 bg-[#3ddc97]/5 rounded-full px-2.5 py-1">
-                {b}
-              </span>
-            ))}
-          </div>
-
-          <h1 className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight pt-2">
+          <h1 className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight">
             VINS<span className="text-[#3ddc97]">_</span>OS
           </h1>
           <p className="text-[#9aa0b0] max-w-xl leading-relaxed">
-            一款以「大學生接案打工」為外皮的資安文字遊戲。
-            你會接手一台真的能用的假電腦——信箱、瀏覽器、筆記、終端機都在桌面上,
-            每一個委託、每一次終端機操作,都在教你資安攻防的真實概念。
+            你是數位科技設計系的學生,這學期修了資訊安全概論。登入後,你會接手一台真的能操作的假電腦:
+            信箱、瀏覽器、筆記、終端機都在桌面上。委託接得越多,你在終端機裡打下的指令也越接近真正的 SQL Injection、授權和通報。
           </p>
 
           <TerminalWindow title="vins-os — boot log" className="mt-2">
@@ -57,7 +46,7 @@ export default function Home() {
               <div className="text-[#5a7a8a]">$ whoami</div>
               <div className="text-[#9aa0b0] pl-3">數位科技設計系學生,正在讀資安概論</div>
               <div className="text-[#5a7a8a]">$ cat objective.txt</div>
-              <div className="text-[#9aa0b0] pl-3">學會 SQL Injection、授權、通報 —— 不傷任何真實系統</div>
+              <div className="text-[#9aa0b0] pl-3">在不碰真實系統的前提下,搞懂 SQL Injection 跟它的後果</div>
               <div className="text-[#5a7a8a]">$ connect vins-os</div>
               <div className="text-[#3ddc97] pl-3">已連線。輸入 play 開始。</div>
             </div>

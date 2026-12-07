@@ -36,6 +36,7 @@ export default function KnowledgeNote() {
 
   return (
     <button
+      data-tour="knowledge-note"
       onClick={() => openApp("knowledge", latest?.id)}
       className="absolute top-20 right-4 z-[10] w-44 text-left rotate-[1.5deg] hover:rotate-0 transition-transform bg-[#fff6b8] border border-[#e8d77a] shadow-[0_6px_14px_rgba(60,60,0,0.25)] rounded-sm p-2.5 text-[11px] text-[#5b4d12] select-none"
       title="打開知識庫"

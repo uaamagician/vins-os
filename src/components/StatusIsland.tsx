@@ -21,6 +21,7 @@ export default function StatusIsland() {
   return (
     <div className="absolute top-3 right-4 z-[9000] select-none">
       <button
+        data-tour="status-island"
         onClick={() => setOpen((v) => !v)}
         className={`ml-auto flex items-center gap-3 bg-white/80 backdrop-blur-md border-2 border-white/90 shadow-[0_6px_18px_rgba(0,40,110,0.25)] text-[11px] text-[#1d2b4d] transition-all ${
           open ? "rounded-2xl px-3 py-1.5" : "rounded-full px-3.5 py-1.5 hover:bg-white/90"
