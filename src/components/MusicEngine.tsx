@@ -14,6 +14,7 @@ export default function MusicEngine() {
     let attempt = 0;
     let pendingSeek: number | undefined;
     let synthTimer: ReturnType<typeof setInterval> | undefined;
+    let lastObservedAt = Date.now();
 
     function stopSynth() {
       if (synthTimer !== undefined) clearInterval(synthTimer);
@@ -48,6 +49,7 @@ export default function MusicEngine() {
       pendingSeek = undefined;
     });
     audio.addEventListener("timeupdate", () => {
+      lastObservedAt = Date.now();
       if (activeTrack && pendingSeek === undefined) {
         useMusic.setState({ pos: Math.min(audio.currentTime, activeTrack.len) });
       }
@@ -108,8 +110,24 @@ export default function MusicEngine() {
 
     const unsubscribe = useMusic.subscribe(sync);
     sync(useMusic.getState());
+
+    // Streamed playback can silently stall on a flaky connection: currentTime
+    // stops moving but nothing fires "ended" or "error", so the UI looks fine
+    // while no audio comes out. Reload the element and resume if that happens.
+    const watchdog = setInterval(() => {
+      if (!activeTrack || audio.paused || !useMusic.getState().playing) return;
+      if (Date.now() - lastObservedAt < 4000) return;
+      if (audio.currentTime >= activeTrack.len - 0.5) return;
+      const resumeAt = audio.currentTime;
+      pendingSeek = resumeAt;
+      audio.load();
+      play();
+      lastObservedAt = Date.now();
+    }, 2500);
+
     return () => {
       ++attempt;
+      clearInterval(watchdog);
       unsubscribe();
       stopSynth();
       audio.pause();
