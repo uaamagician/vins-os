@@ -10,6 +10,7 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let bus: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
+let crackle: AudioBufferSourceNode | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let nextTime = 0;
 let step = 0;
@@ -33,7 +34,7 @@ function ensure() {
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  return ctx;
 }
 
 function tone(freq: number, t: number, dur: number, type: OscillatorType, gain: number) {
@@ -107,33 +108,36 @@ function schedule() {
 }
 
 export const lofi = {
-  start(s: LofiSpec) {
-    ensure();
-    if (!ctx || !master) return;
+  async start(s: LofiSpec) {
+    const context = ensure();
+    const resumed = context.state === "running" ? undefined : context.resume();
+    if (!master) return;
     this.stop();
     spec = s;
-    bus = ctx.createGain();
+    bus = context.createGain();
     bus.gain.value = 1;
     bus.connect(master);
     // vinyl crackle
     if (noiseBuf) {
-      const c = ctx.createBufferSource();
+      const c = context.createBufferSource();
+      crackle = c;
       c.buffer = noiseBuf;
       c.loop = true;
-      const f = ctx.createBiquadFilter();
+      const f = context.createBiquadFilter();
       f.type = "bandpass";
       f.frequency.value = 3000;
-      const g = ctx.createGain();
+      const g = context.createGain();
       g.gain.value = 0.012;
       c.connect(f);
       f.connect(g);
       g.connect(bus);
       c.start();
     }
-    nextTime = ctx.currentTime + 0.1;
+    nextTime = context.currentTime + 0.1;
     step = 0;
     timer = setInterval(schedule, 100);
     schedule();
+    await resumed;
   },
   stop() {
     if (timer) clearInterval(timer);
@@ -142,9 +146,12 @@ export const lofi = {
       const old = bus;
       old.gain.cancelScheduledValues(ctx.currentTime);
       old.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+      const source = crackle;
+      source?.stop(ctx.currentTime + 0.25);
       setTimeout(() => old.disconnect(), 400);
     }
     bus = null;
+    crackle = null;
   },
   setVolume(v: number) {
     volume = v;

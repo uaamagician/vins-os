@@ -6,33 +6,20 @@ import { useDesktopStore } from "@/lib/store";
 
 // Keep music playing when the player window closes.
 export default function MusicEngine() {
-  const current = useMusic((state) => state.current);
-  const playing = useMusic((state) => state.playing);
-  const volume = useMusic((state) => state.volume);
-  const track = TRACKS.find((item) => item.id === current);
-
-  useEffect(() => {
-    if (!playing || !track?.spec) return;
-    lofi.start(track.spec);
-    const timer = setInterval(() => useMusic.getState().tick(0.25), 250);
-    return () => {
-      clearInterval(timer);
-      lofi.stop();
-    };
-  }, [track, playing]);
-
-  useEffect(() => {
-    lofi.setVolume(volume);
-  }, [volume]);
-
-  // A stable element lets the store subscription call play() in the original
-  // click or key event, which browsers with stricter media policies require.
+  // Both audio engines start from the same user event that changes the store.
   useEffect(() => {
     const audio = new Audio();
     audio.preload = "metadata";
     let activeTrack: (typeof TRACKS)[number] | undefined;
     let attempt = 0;
     let pendingSeek: number | undefined;
+    let synthTimer: ReturnType<typeof setInterval> | undefined;
+
+    function stopSynth() {
+      if (synthTimer !== undefined) clearInterval(synthTimer);
+      synthTimer = undefined;
+      lofi.stop();
+    }
 
     function reportError() {
       if (!activeTrack || !useMusic.getState().playing) return;
@@ -75,11 +62,27 @@ export default function MusicEngine() {
 
     function sync(state: ReturnType<typeof useMusic.getState>, previous?: ReturnType<typeof useMusic.getState>) {
       const changed = !previous || state.current !== previous.current;
+      const playbackChanged = changed || state.playing !== previous?.playing;
+      const selected = TRACKS.find((item) => item.id === state.current);
+      if (state.volume !== previous?.volume) lofi.setVolume(state.volume);
+
+      if (playbackChanged) {
+        stopSynth();
+        if (state.playing && selected?.spec) {
+          const current = selected.id;
+          void lofi.start(selected.spec).catch(() => {
+            const latest = useMusic.getState();
+            if (!latest.playing || latest.current !== current) return;
+            useMusic.setState({ playing: false });
+            useDesktopStore.getState().pushToast("Lofi 音訊無法啟動，請重新點選歌曲。", "warn");
+          });
+          synthTimer = setInterval(() => useMusic.getState().tick(0.25), 250);
+        }
+      }
       if (changed) {
         ++attempt;
         audio.pause();
         pendingSeek = undefined;
-        const selected = TRACKS.find((item) => item.id === state.current);
         activeTrack = selected?.audio ? selected : undefined;
         if (activeTrack?.audio) {
           audio.src = activeTrack.audio;
@@ -94,7 +97,7 @@ export default function MusicEngine() {
       if (!changed && state.pos !== previous?.pos && state.pos !== Math.min(audio.currentTime, activeTrack.len)) {
         seek(state.pos);
       }
-      if (changed || state.playing !== previous?.playing) {
+      if (playbackChanged) {
         if (state.playing) play();
         else {
           ++attempt;
@@ -108,6 +111,7 @@ export default function MusicEngine() {
     return () => {
       ++attempt;
       unsubscribe();
+      stopSynth();
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
