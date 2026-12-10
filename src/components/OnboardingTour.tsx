@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
-import type { GameState } from "@/lib/types";
+import { APP_META, type AppId, type GameState } from "@/lib/types";
 import { FIRST_QUEST } from "@/lib/quest";
 import AppIcon from "./AppIcon";
 
-// The tour is the first quest itself: 小波 stands next to whichever app the
-// next step needs and waits while the player does it. No lap around every icon.
+// The tour is the first quest itself: a small mission panel that points at
+// whichever app the next step needs and waits while the player does it.
 
 interface Step {
   key: string;
   target: string | null;
-  app?: string;
+  app?: AppId;
   title: string;
   body: string;
   done?: (g: GameState) => boolean;
@@ -24,14 +24,14 @@ const STEPS: Step[] = [
     key: "welcome",
     target: null,
     title: "這是你這學期的電腦",
-    body: "我是小波,住在這台電腦裡。\n\n我們不先介紹一堆按鈕,直接做第一件事:跟組員把期中報告的題目定下來。過程中會用到聊天、郵件、瀏覽器、資料夾和終端機,每一步我都會站在要用的東西旁邊。",
+    body: "不先介紹按鈕,直接做第一件事:跟組員把期中報告的題目定下來。\n\n一共 7 步,下面是會用到的 app。每一步要點的圖示會用黃框標出來,做完會自動往下。",
   },
   ...FIRST_QUEST.map((q) => ({ key: q.id, target: `icon-${q.app}`, app: q.app, title: q.title, body: q.body, done: q.done })),
   {
     key: "outro",
     target: null,
     title: "第一個任務完成",
-    body: "題目定好了,北灣小舖的案子也接下來了。\n\n之後右上角的「下一步」便利貼會跟著劇情更新,旁邊的色條是風險值,做了不該做的事它會變紅。卡住就打開「AI 助手」找我。想重看這段,從左下角選單點「重新看一次導覽」。",
+    body: "題目定好了,北灣小舖的案子也接下來了。\n\n之後右上角的「下一步」便利貼會跟著劇情更新,旁邊的色條是風險值,做了不該做的事它會變紅。卡住可以打開「AI 助手」。想重看這段,從左下角選單點「重新看一次導覽」。",
   },
 ];
 
@@ -55,9 +55,9 @@ function useRect(target: string | null, active: boolean) {
 }
 
 const btnPrimary =
-  "text-xs px-3.5 py-1.5 rounded-md font-bold text-white border border-[#1d4fb8] bg-gradient-to-b from-[#5fa2ff] to-[#2563d8] hover:brightness-105 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]";
+  "text-xs px-4 py-1 rounded-[3px] font-bold text-white border border-[#1d4fb8] bg-gradient-to-b from-[#5fa2ff] to-[#2563d8] hover:brightness-110 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]";
 const btnPlain =
-  "text-xs px-3 py-1.5 rounded-md border border-[#c9b56a] bg-gradient-to-b from-white to-[#f6eecb] text-[#5c4a12] hover:brightness-[1.03]";
+  "text-xs px-3 py-1 rounded-[3px] border border-[#3c5a95] bg-gradient-to-b from-white to-[#dfe6f2] text-[#16233d] hover:brightness-105";
 
 export default function OnboardingTour() {
   const loaded = useDesktopStore((s) => s.loaded);
@@ -145,7 +145,7 @@ export default function OnboardingTour() {
   const busy = windows.some((w) => !w.minimized);
   const vw = typeof window === "undefined" ? 1280 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
-  const cardW = 320;
+  const cardW = 340;
 
   // Next to the icon while the player still has to open it; tucked in the
   // bottom-right corner once the app is open so it never covers the work.
@@ -182,67 +182,86 @@ export default function OnboardingTour() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           style={{ ...pos, width: cardW }}
-          className="absolute pointer-events-auto rounded-xl border border-[#d9c46a] bg-[#fffbe3] text-[#2b2410] shadow-[0_10px_30px_-8px_rgba(70,55,0,0.35)]"
+          className="absolute pointer-events-auto rounded-lg t-border border-[3px] bg-[#f4f7fd] text-[#16233d] shadow-[0_18px_40px_-12px_rgba(10,30,80,0.55)]"
         >
           {tail && (
             <span
-              className="absolute -left-[7px] w-3 h-3 rotate-45 bg-[#fffbe3] border-l border-b border-[#d9c46a]"
-              style={{ top: tailTop }}
+              className="absolute -left-[9px] w-0 h-0 border-y-[8px] border-y-transparent border-r-[9px]"
+              style={{ top: tailTop, borderRightColor: "var(--win-border)" }}
             />
           )}
-          <div className="flex items-start gap-2.5 p-3.5 pb-2">
-            <AppIcon id="assistant" className="w-9 h-9 shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.2)]" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#8a7432]">
-                  {questIndex >= 0 ? `第一個任務 · ${questIndex + 1} / ${FIRST_QUEST.length}` : "小波"}
-                </span>
-                <button onClick={finish} className="text-[#8a7432] hover:text-[#2b2410] text-sm leading-none" title="關掉導覽">
-                  ×
-                </button>
-              </div>
-              <div className="font-bold text-[15px] mt-0.5">{step.title}</div>
+
+          <div className="t-title flex items-center gap-2 px-2.5 py-1.5 rounded-t-[4px] text-white text-xs font-bold [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
+            <span>{questIndex >= 0 ? "第一個任務|期中選題" : step.key === "outro" ? "任務完成" : "開始之前"}</span>
+            {questIndex >= 0 && <span className="ml-auto font-normal opacity-90">{questIndex + 1} / {FIRST_QUEST.length}</span>}
+            <button
+              onClick={finish}
+              title="關掉導覽"
+              aria-label="關掉導覽"
+              className={`${questIndex >= 0 ? "" : "ml-auto"} w-5 h-5 rounded-[3px] border border-white/70 bg-gradient-to-b from-[#e8826a] to-[#c4402a] leading-none text-[13px]`}
+            >
+              ×
+            </button>
+          </div>
+
+          <div className="flex gap-3 px-3.5 pt-3">
+            {step.app && <AppIcon id={step.app} className="w-10 h-10 shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.25)]" />}
+            <div className="min-w-0">
+              {step.app && <div className="text-[11px] text-[#5b6b88]">用「{APP_META[step.app].label}」</div>}
+              <div className="font-bold text-[15px] leading-snug text-[#10254d]">{step.title}</div>
             </div>
           </div>
-          <p className="px-3.5 text-[12.5px] leading-[1.7] whitespace-pre-line text-[#4a3f1c]">{step.body}</p>
+          <p className="px-3.5 pt-2 text-[12.5px] leading-[1.75] whitespace-pre-line text-[#33425f]">{step.body}</p>
 
-          {questIndex >= 0 && (
-            <div className="flex gap-1 px-3.5 mt-2.5">
-              {FIRST_QUEST.map((q, k) => (
-                <span
-                  key={q.id}
-                  className={`h-1.5 flex-1 rounded-full ${
-                    q.done(game) ? "bg-[#f2b230]" : k === questIndex ? "bg-[#f2b230]/45" : "bg-[#e9dfb4]"
-                  }`}
-                />
-              ))}
+          {step.key !== "outro" && (
+            <div className="mx-3.5 mt-3 flex items-center">
+              {FIRST_QUEST.map((q, k) => {
+                const done = q.done(game);
+                const current = k === questIndex;
+                return (
+                  <span key={q.id} className="flex items-center flex-1 last:flex-none">
+                    <span
+                      title={q.title}
+                      className={`relative flex items-center justify-center w-7 h-7 rounded-md ${
+                        current ? "bg-white ring-2 ring-[#ffcf3a]" : ""
+                      } ${!done && !current ? "grayscale opacity-45" : ""}`}
+                    >
+                      <AppIcon id={q.app} className="w-5 h-5" />
+                      {done && (
+                        <span className="absolute -right-1 -bottom-1 w-3.5 h-3.5 rounded-full bg-[#2e9e3e] border border-white text-white text-[8px] leading-[12px] text-center">
+                          ✓
+                        </span>
+                      )}
+                    </span>
+                    {k < FIRST_QUEST.length - 1 && (
+                      <span className={`flex-1 h-0.5 mx-0.5 rounded ${done ? "bg-[#2e9e3e]" : "bg-[#cdd6e6]"}`} />
+                    )}
+                  </span>
+                );
+              })}
             </div>
           )}
 
           {step.done && (
-            <div className={`mx-3.5 mt-2.5 text-[11.5px] flex items-center gap-1.5 ${passed ? "text-[#2e7d32]" : "text-[#8a7432]"}`}>
+            <div className={`mx-3.5 mt-3 text-[11.5px] flex items-center gap-1.5 ${passed ? "text-[#23782f] font-bold" : "text-[#5b6b88]"}`}>
               {passed ? (
-                <>✓ {cameBack === i ? "這一步已經完成了" : "完成!"}</>
+                <>✓ {cameBack === i ? "這一步已經完成了" : "完成"}</>
               ) : (
                 <>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#f2b230] animate-pulse" />
-                  {appOpen ? "照上面說的做,完成後我會自動往下" : "我在旁邊等你"}
+                  {appOpen ? `在「${APP_META[step.app!].label}」裡完成,會自動往下` : `先打開黃框標出的「${APP_META[step.app!].label}」`}
                 </>
               )}
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 px-3.5 py-3">
-            <button
-              onClick={prev}
-              disabled={i === 0}
-              className={`${btnPlain} disabled:opacity-40 disabled:cursor-default`}
-            >
+          <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 border-t border-[#d4dcea] bg-[#e8eef8] rounded-b-[4px]">
+            <button onClick={prev} disabled={i === 0} className={`${btnPlain} disabled:opacity-40 disabled:cursor-default`}>
               ‹ 上一步
             </button>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               {step.done && !passed && (
-                <button onClick={next} className="text-[11px] text-[#8a7432] hover:underline px-1">
+                <button onClick={next} className="text-[11px] text-[#3c5a95] hover:underline px-1">
                   跳過這步
                 </button>
               )}
