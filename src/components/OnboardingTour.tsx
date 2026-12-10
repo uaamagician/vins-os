@@ -66,6 +66,7 @@ export default function OnboardingTour() {
   const setTourOpen = useDesktopStore((s) => s.setTourOpen);
   const tourDone = useDesktopStore((s) => s.game.flags.tour_done === true);
   const patchGame = useDesktopStore((s) => s.patchGame);
+  const openApp = useDesktopStore((s) => s.openApp);
   const game = useDesktopStore((s) => s.game);
   const windows = useDesktopStore((s) => s.windows);
   const [i, setI] = useState(0);
@@ -144,6 +145,19 @@ export default function OnboardingTour() {
   // With any window on screen, stay in the corner: the player is reading or
   // typing in there, and the yellow ring alone is enough to point at the icon.
   const busy = windows.some((w) => !w.minimized);
+  // Is a window lying on top of the icon this step points at? Then the ring
+  // would float over that window's content, so leave it out and say how to
+  // get to the icon instead.
+  const covered =
+    !!rect &&
+    windows.some(
+      (w) =>
+        !w.minimized &&
+        w.x < rect.right &&
+        w.x + w.width > rect.left &&
+        w.y < rect.bottom &&
+        w.y + w.height > rect.top
+    );
   const vw = typeof window === "undefined" ? 1280 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
   const cardW = 340;
@@ -164,7 +178,7 @@ export default function OnboardingTour() {
 
   return (
     <div className="fixed inset-0 z-[19000] pointer-events-none">
-      {rect && !appOpen && !passed && (
+      {rect && !appOpen && !passed && !covered && (
         <motion.div
           key={`ring-${step.key}`}
           className="absolute rounded-xl border-[3px] border-[#ffcf3a]"
@@ -245,10 +259,23 @@ export default function OnboardingTour() {
               ) : (
                 <>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#f2b230] animate-pulse" />
-                  {appOpen ? `在「${APP_META[step.app!].label}」裡完成,會自動往下` : `先打開黃框標出的「${APP_META[step.app!].label}」`}
+                  {appOpen
+                    ? `在「${APP_META[step.app!].label}」裡完成,會自動往下`
+                    : covered
+                      ? `「${APP_META[step.app!].label}」被視窗蓋住了:點桌面空白處把視窗收起來`
+                      : `先打開黃框標出的「${APP_META[step.app!].label}」`}
                 </>
               )}
             </div>
+          )}
+          {step.app && covered && !appOpen && !passed && (
+            <button
+              onClick={() => openApp(step.app!)}
+              className="mx-3.5 mt-2 flex items-center gap-1.5 text-[11.5px] font-bold text-[#1d4fb8] hover:underline"
+            >
+              <AppIcon id={step.app} className="w-4 h-4" />
+              直接打開「{APP_META[step.app].label}」
+            </button>
           )}
 
           <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 border-t border-[#d4dcea] bg-[#e8eef8] rounded-b-[8px]">
