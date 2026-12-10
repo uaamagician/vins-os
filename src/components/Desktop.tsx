@@ -12,7 +12,7 @@ import KnowledgeNote from "./KnowledgeNote";
 import StoryGuideNote from "./StoryGuideNote";
 import OnboardingTour from "./OnboardingTour";
 import StartFlow, { type Stage } from "./StartFlow";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Wallpaper from "./Wallpaper";
 import { THEMES, DEFAULT_PREFS } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
@@ -71,6 +71,7 @@ export default function Desktop() {
   useGameSave();
   const [stage, setStage] = useState<Stage>("boot");
   const windows = useDesktopStore((s) => s.windows);
+  const downOnDesktop = useRef(false);
   const unlockedApps = useDesktopStore((s) => s.game.unlockedApps);
   const loaded = useDesktopStore((s) => s.loaded);
   const openApp = useDesktopStore((s) => s.openApp);
@@ -101,6 +102,21 @@ export default function Desktop() {
     <div
       className="relative w-full h-screen overflow-hidden bg-[#74b9f5]"
       style={THEMES[loaded ? prefs.theme : DEFAULT_PREFS.theme].vars as React.CSSProperties}
+      onMouseDown={(e) => {
+        downOnDesktop.current = e.button === 0 && e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        // A click on bare desktop (not an icon, note or window) tucks every
+        // open window into the taskbar, so the desktop and its notes show.
+        // Both press and release must land on the desktop: dragging a window
+        // and letting go over empty space doesn't count.
+        if (!downOnDesktop.current || e.target !== e.currentTarget) return;
+        downOnDesktop.current = false;
+        const s = useDesktopStore.getState();
+        s.windows.forEach((w) => {
+          if (!w.minimized) s.minimizeWindow(w.id);
+        });
+      }}
       onContextMenu={(e) => {
         const t = e.target as HTMLElement;
         if (t.closest("input, textarea")) return;
@@ -118,13 +134,17 @@ export default function Desktop() {
             );
           })}
 
-          <AnimatePresence>
-            {windows.map((w) => (
-              <Window key={w.id} win={w}>
-                <AppRenderer appId={w.appId} />
-              </Window>
-            ))}
-          </AnimatePresence>
+          {/* Windows get their own layer, so however high their stacking
+              numbers climb they stay under the taskbar, the tour and menus. */}
+          <div className="absolute inset-0 z-[5] pointer-events-none">
+            <AnimatePresence>
+              {windows.map((w) => (
+                <Window key={w.id} win={w}>
+                  <AppRenderer appId={w.appId} />
+                </Window>
+              ))}
+            </AnimatePresence>
+          </div>
 
           <StickyNotes />
           <Taskbar />

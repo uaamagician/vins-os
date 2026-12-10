@@ -11,6 +11,7 @@ import { useContextMenu } from "@/lib/contextMenu";
 import { taskbarMenu, windowMenu } from "@/lib/menus";
 import AppTile from "./AppTile";
 import StatusIsland from "./StatusIsland";
+import { useStoryHint } from "./StoryGuideNote";
 import { VinsMark } from "./VinsChrome";
 import { avActive } from "@/lib/security";
 import { TRACKS, useMusic } from "@/lib/music";
@@ -29,6 +30,8 @@ export default function Taskbar() {
   const shield = game.flags.infected ? "bad" : avActive(game) ? "ok" : game.unlockedApps.includes("antivirus") ? "off" : null;
   const musicPlaying = useMusic((s) => s.playing);
   const musicCur = useMusic((s) => s.current);
+  const hint = useStoryHint();
+  const anyVisible = windows.some((w) => !w.minimized);
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -152,6 +155,16 @@ export default function Taskbar() {
             </button>
           ))}
         </div>
+        {hint && anyVisible && (
+          <button
+            onClick={hint.go}
+            title={`下一步(${hint.title}):${hint.hint}`}
+            className="vins-fadein h-8 max-w-[300px] min-w-0 flex items-center gap-1.5 pl-2 pr-3 rounded-md bg-[#d9f3ff] border border-[#9fd6ef] text-[11.5px] text-[#174a63] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] hover:brightness-105"
+          >
+            <span className="font-bold shrink-0">🧭 下一步</span>
+            <span className="truncate">{hint.hint}</span>
+          </button>
+        )}
         <StatusIsland />
         <div className="flex items-center gap-2 text-white text-xs h-8 px-3 rounded-md t-clock border">
           {musicPlaying && (

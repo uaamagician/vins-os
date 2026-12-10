@@ -112,7 +112,7 @@ export default function Window({
         e.preventDefault();
         e.stopPropagation();
       }}
-      className={`absolute flex flex-col overflow-hidden border-2 ${
+      className={`absolute pointer-events-auto flex flex-col overflow-hidden border-2 ${
         maximized ? "rounded-none" : "rounded-[10px]"
       } ${
         isTop
