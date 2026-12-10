@@ -6,6 +6,7 @@ import { GUIDES, availableGuides } from "@/lib/guides";
 import StoryNext from "../StoryNext";
 import { storyChapter } from "@/lib/story";
 import RiskMeter from "../RiskMeter";
+import AppIcon from "../AppIcon";
 
 // 全部是預先寫好的腳本聊天,不連任何外部服務。
 type Msg =
@@ -44,7 +45,7 @@ function scriptedReply(text: string, g: { risk: number; money: number; flags: Re
   return "這個我還在學習中。按下面的「今天要做什麼?」,我會依你的進度列出可以做的事,一步一步帶你。";
 }
 
-const SUGGESTIONS = ["風險值是什麼意思?", "怎麼避免中毒?", "我賺的這些錢安全嗎?"];
+const SUGGESTIONS = ["風險值是什麼?", "怎麼避免中毒?", "我賺的錢安全嗎?"];
 
 export default function AssistantApp() {
   const game = useDesktopStore((s) => s.game);
@@ -52,7 +53,7 @@ export default function AssistantApp() {
     {
       kind: "text",
       from: "ai",
-      text: "你好,我是這台電腦內建的助手。每天不知道要做什麼的話,問我就好:我會依你的進度列出可以做的事,點一個,我就一步一步帶你。",
+      text: "嗨,我是小波。不知道下一步要做什麼就來問我,我會照你現在的進度列出能做的事,一次給一點提示。\n\n先說好:我的回答不一定都對,重要的事還是要自己判斷。",
     },
     { kind: "menu" },
   ]);
@@ -60,7 +61,7 @@ export default function AssistantApp() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs]);
 
   function ask(text: string) {
@@ -71,7 +72,7 @@ export default function AssistantApp() {
       setMsgs((m) => [
         ...m,
         { kind: "text", from: "me", text: t },
-        { kind: "text", from: "ai", text: "好,依你現在的進度,可以做這些事:" },
+        { kind: "text", from: "ai", text: "好,照你現在的進度,可以做這些:" },
         { kind: "menu" },
       ]);
       return;
@@ -89,32 +90,51 @@ export default function AssistantApp() {
     setMsgs((m) => m.map((x, i) => (i === index && x.kind === "guide" ? { ...x, ...patch } : x)));
   }
 
-  const bubble = "max-w-[88%] rounded-2xl shadow-sm";
-  const btn = "px-3 py-1 text-[11px] rounded-full border border-[#c9d8f5] bg-white text-[#4a5a85] hover:bg-[#eef4ff]";
+  const card = "rounded-2xl rounded-tl-md bg-white border border-[#cfe2f6] shadow-[0_2px_6px_-2px_rgba(20,70,140,0.15)]";
+  const chip =
+    "px-3 py-1 text-[11px] rounded-full border border-[#b8d3f2] bg-white text-[#2f5a94] hover:border-[#3f8cff] hover:bg-[#f0f7ff]";
+
+  const Ai = ({ children, wide }: { children: React.ReactNode; wide?: boolean }) => (
+    <div className="flex items-start gap-2 self-start w-full">
+      <AppIcon id="assistant" className="w-7 h-7 shrink-0 mt-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]" />
+      <div className={`${card} ${wide ? "flex-1 max-w-[88%]" : "max-w-[82%]"}`}>{children}</div>
+    </div>
+  );
 
   return (
-    <div className="flex flex-col h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
-      <div className="flex items-center gap-3 px-3 py-1.5 bg-white border-b border-[#dbe6fb] text-[10px] text-[#6b7ba0]">
-        <span>章節 {storyChapter(game)}</span>
-        <span className="flex items-center gap-1.5">
-          目前處境
-          <RiskMeter risk={game.risk} className="w-16" />
-        </span>
-        <span>錢包 NT${game.money.toLocaleString()}</span>
-      </div>
+    <div
+      className="flex flex-col h-full text-sm text-[#16294a]"
+      style={{ background: "linear-gradient(180deg,#dff0ff 0%,#f2f8ff 120px,#f7fbff 100%)" }}
+    >
+      <header className="flex items-center gap-3 px-4 pt-3 pb-2.5">
+        <AppIcon id="assistant" className="w-12 h-12 drop-shadow-[0_3px_3px_rgba(20,70,140,0.3)]" />
+        <div className="min-w-0 flex-1">
+          <div className="font-black text-[17px] leading-tight">小波</div>
+          <div className="text-[11px] text-[#5b7398]">這台電腦內建的小幫手 · 回答僅供參考</div>
+        </div>
+        <div className="hidden sm:flex flex-col items-end gap-1 text-[10.5px] text-[#4f6a95]">
+          <span className="flex items-center gap-1.5">
+            風險
+            <RiskMeter risk={game.risk} className="w-16" />
+          </span>
+          <span>
+            第 {storyChapter(game)} 章 · 錢包 NT${game.money.toLocaleString()}
+          </span>
+        </div>
+      </header>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 pb-3 flex flex-col gap-2.5">
         <StoryNext />
         {msgs.map((m, i) => {
           if (m.kind === "text") {
-            return (
+            return m.from === "ai" ? (
+              <Ai key={i}>
+                <div className="px-3.5 py-2.5 whitespace-pre-wrap leading-6 text-[13px]">{m.text}</div>
+              </Ai>
+            ) : (
               <div
                 key={i}
-                className={`${bubble} px-3 py-2 whitespace-pre-wrap ${
-                  m.from === "ai"
-                    ? "bg-white border border-[#e3ebfb] self-start rounded-bl-md"
-                    : "bg-[var(--accent)] text-white self-end rounded-br-md"
-                }`}
+                className="self-end max-w-[78%] px-3.5 py-2 rounded-2xl rounded-br-md text-white text-[13px] leading-6 bg-gradient-to-b from-[#4b95ff] to-[#2563d8] shadow-[0_1px_2px_rgba(16,48,95,0.3)]"
               >
                 {m.text}
               </div>
@@ -124,108 +144,112 @@ export default function AssistantApp() {
           if (m.kind === "menu") {
             const list = availableGuides(game);
             return (
-              <div key={i} className={`${bubble} bg-white border border-[#e3ebfb] self-start rounded-bl-md p-2 w-[88%]`}>
-                <div className="px-1 pb-1.5 text-[11px] text-[#6b7ba0]">選一個,我帶你做:</div>
-                <div className="flex flex-col gap-1.5">
-                  {list.map((g) => {
-                    const done = g.done(game);
-                    return (
-                      <button
-                        key={g.id}
-                        onClick={() => pick(g.id)}
-                        className={`text-left px-3 py-2 rounded-xl border hover:bg-[#eef4ff] ${
-                          done ? "border-[#e3ebfb] opacity-65" : "border-[#c9d8f5]"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 font-medium">
-                          {done && <span className="text-[#47c97a]">✓</span>}
-                          {g.title}
-                        </div>
-                        <div className="text-[11px] text-[#6b7ba0]">{g.blurb}</div>
-                      </button>
-                    );
-                  })}
+              <Ai key={i} wide>
+                <div className="p-2">
+                  <div className="px-1.5 pb-1.5 text-[11px] text-[#5b7398]">選一個,我帶你做:</div>
+                  <div className="flex flex-col gap-1">
+                    {list.map((g) => {
+                      const done = g.done(game);
+                      return (
+                        <button
+                          key={g.id}
+                          onClick={() => pick(g.id)}
+                          className={`flex items-start gap-2.5 text-left px-2.5 py-2 rounded-xl hover:bg-[#eef6ff] ${done ? "opacity-60" : ""}`}
+                        >
+                          <span
+                            className={`mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center text-[10px] text-white ${
+                              done ? "bg-[#2e9e3e]" : "bg-[#f2b230]"
+                            }`}
+                          >
+                            {done ? "✓" : "•"}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block font-bold text-[13px]">{g.title}</span>
+                            <span className="block text-[11px] text-[#5b7398]">{g.blurb}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              </Ai>
             );
           }
 
           const g = GUIDES.find((x) => x.id === m.id)!;
           const lastHint = m.step >= g.hints.length - 1;
           return (
-            <div key={i} className={`${bubble} bg-white border border-[#e3ebfb] self-start rounded-bl-md p-3 w-[88%] space-y-2`}>
-              <div className="font-bold">{g.title}</div>
-              {!m.full ? (
-                <>
-                  <div className="text-[10px] text-[#6b7ba0]">
-                    提示 {m.step + 1} / {g.hints.length}
-                  </div>
-                  <div className="leading-6 whitespace-pre-wrap">{g.hints[m.step]}</div>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {!lastHint && (
-                      <button className={btn} onClick={() => patchGuide(i, { step: m.step + 1 })}>
-                        再給我一點提示
-                      </button>
-                    )}
-                    <button className={btn} onClick={() => patchGuide(i, { full: true })}>
-                      給我完整詳解
-                    </button>
-                    <button className={btn} onClick={() => ask("今天要做什麼?")}>
-                      回到選項
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="text-[10px] text-[#6b7ba0]">完整詳解</div>
-                  <div className="leading-6 whitespace-pre-wrap">{g.full}</div>
-                  {g.legal && (
-                    <div className="rounded-xl bg-[#fff3e0] border border-[#f5d68a] p-2.5 text-[12px] leading-5 text-[#6b4a00]">
-                      ⚠ {g.legal}
-                    </div>
+            <Ai key={i} wide>
+              <div className="p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[13.5px]">{g.title}</span>
+                  {!m.full && (
+                    <span className="flex gap-1">
+                      {g.hints.map((_, k) => (
+                        <span key={k} className={`w-1.5 h-1.5 rounded-full ${k <= m.step ? "bg-[#3f8cff]" : "bg-[#cfe2f6]"}`} />
+                      ))}
+                    </span>
                   )}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <button className={btn} onClick={() => patchGuide(i, { full: false, step: 0 })}>
+                </div>
+                <div className="text-[10.5px] text-[#5b7398]">{m.full ? "完整詳解" : `提示 ${m.step + 1} / ${g.hints.length}`}</div>
+                <div className="leading-6 whitespace-pre-wrap text-[13px]">{m.full ? g.full : g.hints[m.step]}</div>
+                {m.full && g.legal && (
+                  <div className="rounded-xl bg-[#fff6dc] border border-[#efd27a] p-2.5 text-[12px] leading-5 text-[#6b4a00]">⚠ {g.legal}</div>
+                )}
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {!m.full && !lastHint && (
+                    <button className={chip} onClick={() => patchGuide(i, { step: m.step + 1 })}>
+                      再給我一點提示
+                    </button>
+                  )}
+                  {!m.full ? (
+                    <button className={chip} onClick={() => patchGuide(i, { full: true })}>
+                      直接看詳解
+                    </button>
+                  ) : (
+                    <button className={chip} onClick={() => patchGuide(i, { full: false, step: 0 })}>
                       回到提示
                     </button>
-                    <button className={btn} onClick={() => ask("今天要做什麼?")}>
-                      回到選項
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
+                  )}
+                  <button className={chip} onClick={() => ask("今天要做什麼?")}>
+                    換一件事
+                  </button>
+                </div>
+              </div>
+            </Ai>
           );
         })}
       </div>
 
-      <div className="flex gap-1.5 px-2 pt-2 flex-wrap">
-        <button
-          onClick={() => ask("今天要做什麼?")}
-          className="px-3 py-1 text-[11px] rounded-full text-white bg-gradient-to-b from-[#6fb1ff] to-[#2f7be0]"
-        >
-          今天要做什麼?
-        </button>
-        {SUGGESTIONS.map((s) => (
-          <button key={s} onClick={() => ask(s)} className={btn}>
-            {s}
+      <div className="border-t border-[#cfe2f6] bg-white/80 px-3 pt-2 pb-2.5 space-y-2">
+        <div className="flex gap-1.5 flex-wrap">
+          <button
+            onClick={() => ask("今天要做什麼?")}
+            className="px-3 py-1 text-[11px] rounded-full font-bold text-[#5c4a12] border border-[#d9b84a] bg-gradient-to-b from-[#fff3c4] to-[#ffd96a] hover:brightness-105"
+          >
+            今天要做什麼?
           </button>
-        ))}
-      </div>
-      <div className="flex gap-2 p-2">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && ask(input)}
-          className="flex-1 bg-white border border-[#c9d8f5] rounded-full px-3 py-1.5 text-xs outline-none placeholder:text-[#9aa5c0]"
-          placeholder="輸入訊息,或按上面的按鈕..."
-        />
-        <button
-          onClick={() => ask(input)}
-          className="px-4 py-1.5 text-xs rounded-full text-white bg-gradient-to-b from-[#6fb1ff] to-[#2f7be0]"
-        >
-          送出
-        </button>
+          {SUGGESTIONS.map((s) => (
+            <button key={s} onClick={() => ask(s)} className={chip}>
+              {s}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && ask(input)}
+            className="flex-1 bg-white border border-[#9fbde6] rounded-lg px-3 py-1.5 text-xs outline-none focus:border-[#3f8cff] placeholder:text-[#9aabc8]"
+            placeholder="問小波,例如:壓縮檔密碼在哪?"
+          />
+          <button
+            onClick={() => ask(input)}
+            className="px-4 py-1.5 text-xs rounded-lg font-bold text-white border border-[#1d4fb8] bg-gradient-to-b from-[#5fa2ff] to-[#2563d8] hover:brightness-105"
+          >
+            送出
+          </button>
+        </div>
       </div>
     </div>
   );

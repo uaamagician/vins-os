@@ -3,80 +3,35 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
-import type { GameState, WindowState } from "@/lib/types";
-import { storyChapter } from "@/lib/story";
+import type { GameState } from "@/lib/types";
+import { FIRST_QUEST } from "@/lib/quest";
+import AppIcon from "./AppIcon";
 
-interface Ctx {
-  game: GameState;
-  windows: WindowState[];
-}
+// The tour is the first quest itself: 小波 stands next to whichever app the
+// next step needs and waits while the player does it. No lap around every icon.
 
 interface Step {
-  target: string | null; // data-tour value to spotlight, or null to center
+  key: string;
+  target: string | null;
+  app?: string;
   title: string;
   body: string;
-  check?: (ctx: Ctx) => boolean; // when set, the step auto-advances once this becomes true instead of waiting for a click
-  waitingLabel?: string; // small status line shown while check() is still false
+  done?: (g: GameState) => boolean;
 }
 
 const STEPS: Step[] = [
-  { target: null, title: "👋 歡迎使用 VINS_OS", body: "這是你這學期要用的電腦。先花一分鐘認識桌面上每個東西,之後我會直接帶你操作,一路做到第一章結束。忘記的話,隨時可以從左下角選單點「重新看一次導覽」。" },
-  { target: "icon-mail", title: "✉️ 郵件", body: "案主的委託、同學的訊息、系統通知都在這裡。" },
-  { target: "icon-browser", title: "🌐 Wave 瀏覽器", body: "查資料、讀課程平台的講義、看部落格教學,說明文件都在這裡找。" },
-  { target: "icon-terminal", title: "⌨️ 終端機", body: "真正「動手」的地方。之後下指令查資料庫、做測試,都在這裡打字輸入。" },
-  { target: "icon-notes", title: "📝 備忘錄", body: "卡關、不知道要幹嘛的時候點開它,裡面的任務清單會列出你現在該做的事。" },
-  { target: "icon-assistant", title: "🤖 AI 助手", body: "問不出答案的時候可以問問看,不過它的回覆不一定可靠。" },
-  { target: "icon-folder", title: "📁 資料夾", body: "下載的檔案、委託給你的素材,都會放在這裡。" },
-  { target: "icon-knowledge", title: "📖 知識庫", body: "遊戲裡學到的資安觀念會自動收進這裡,想複習隨時點開看。" },
-  { target: "icon-gigs", title: "💼 案源", body: "看現在有哪些委託可以接、報酬跟風險各是多少,之後會用到。" },
-  { target: "icon-store", title: "🛍️ Wave 商店", body: "線上商店,可以買東西,也會看到朋友推薦的 App,之後會用到。" },
-  { target: "icon-settings", title: "⚙️ 設定", body: "存檔、換桌布、調音量,都在這裡處理。" },
-  { target: "status-island", title: "💰 狀態列", body: "右上角可以看風險值跟錢包。風險值越高,越容易被人注意到。" },
-  { target: "taskbar-start", title: "▶️ VINS_OS 選單", body: "左下角這顆按鈕可以開啟所有應用程式、看存檔狀態,也可以在這裡安全關機。" },
   {
+    key: "welcome",
     target: null,
-    title: "🖐️ 接下來跟著做",
-    body: "認識完桌面了,接下來不用我講,換你實際操作。我會一步一步看你完成,做到第一章結束為止。",
+    title: "這是你這學期的電腦",
+    body: "我是小波,住在這台電腦裡。\n\n我們不先介紹一堆按鈕,直接做第一件事:跟組員把期中報告的題目定下來。過程中會用到聊天、郵件、瀏覽器、資料夾和終端機,每一步我都會站在要用的東西旁邊。",
   },
+  ...FIRST_QUEST.map((q) => ({ key: q.id, target: `icon-${q.app}`, app: q.app, title: q.title, body: q.body, done: q.done })),
   {
-    target: "icon-mail",
-    title: "第 1 步:打開郵件",
-    body: "雙擊桌面上的「郵件」圖示,把它打開。",
-    waitingLabel: "等你打開郵件…",
-    check: ({ windows }) => windows.some((w) => w.appId === "mail"),
-  },
-  {
-    target: "icon-mail",
-    title: "第 2 步:讀第一封信",
-    body: "點開「歡迎使用 VINS_OS」那一封,讀完它。信裡會提到終端機的第一個指令。",
-    waitingLabel: "等你讀信…",
-    check: ({ game }) => game.readMail.includes("m1"),
-  },
-  {
-    target: "icon-terminal",
-    title: "第 3 步:打開終端機",
-    body: "雙擊桌面上的「終端機」圖示。",
-    waitingLabel: "等你打開終端機…",
-    check: ({ windows }) => windows.some((w) => w.appId === "terminal"),
-  },
-  {
-    target: "icon-terminal",
-    title: "第 4 步:第一次資料庫查詢",
-    body: "在終端機輸入 connect school.library,按 Enter 連線;接著輸入 search 加一個書名關鍵字,例如 search 資料庫,再按 Enter。",
-    waitingLabel: "等你完成查詢…",
-    check: ({ game }) => game.flags.lib_search === true,
-  },
-  {
-    target: "icon-mail",
-    title: "第 5 步:回信箱接案子",
-    body: "資料庫查詢完成後,信箱會收到助教的新信「課堂選題｜店家願意提供審查紀錄」。點開它,選「把北灣小舖列為期中題目」回覆。",
-    waitingLabel: "等你回覆新信…",
-    check: ({ game }) => game.flags.case_invited === true || storyChapter(game) >= 2,
-  },
-  {
+    key: "outro",
     target: null,
-    title: "🎉 第一章完成!",
-    body: "你已經接下北灣小舖的案子,正式進入第二章。接下來桌面右上角的「下一步」便利貼會持續跟著劇情提示,其餘的 app 用到時也都會有說明。忘記怎麼操作,隨時從左下角選單重看這份導覽。",
+    title: "第一個任務完成",
+    body: "題目定好了,北灣小舖的案子也接下來了。\n\n之後右上角的「下一步」便利貼會跟著劇情更新,旁邊的色條是風險值,做了不該做的事它會變紅。卡住就打開「AI 助手」找我。想重看這段,從左下角選單點「重新看一次導覽」。",
   },
 ];
 
@@ -89,15 +44,20 @@ function useRect(target: string | null, active: boolean) {
       setRect(el ? el.getBoundingClientRect() : null);
     }
     measure();
-    const id = setInterval(measure, 200);
+    const id = setInterval(measure, 250);
     window.addEventListener("resize", measure);
     return () => {
       clearInterval(id);
       window.removeEventListener("resize", measure);
     };
   }, [target, active]);
-  return active ? rect : null;
+  return active && target ? rect : null;
 }
+
+const btnPrimary =
+  "text-xs px-3.5 py-1.5 rounded-md font-bold text-white border border-[#1d4fb8] bg-gradient-to-b from-[#5fa2ff] to-[#2563d8] hover:brightness-105 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]";
+const btnPlain =
+  "text-xs px-3 py-1.5 rounded-md border border-[#c9b56a] bg-gradient-to-b from-white to-[#f6eecb] text-[#5c4a12] hover:brightness-[1.03]";
 
 export default function OnboardingTour() {
   const loaded = useDesktopStore((s) => s.loaded);
@@ -108,6 +68,8 @@ export default function OnboardingTour() {
   const game = useDesktopStore((s) => s.game);
   const windows = useDesktopStore((s) => s.windows);
   const [i, setI] = useState(0);
+  // The step the player stepped back onto. Going back never auto-skips forward again.
+  const [cameBack, setCameBack] = useState<number | null>(null);
   const autoTriggered = useRef(false);
 
   useEffect(() => {
@@ -117,11 +79,13 @@ export default function OnboardingTour() {
     }
   }, [loaded, tourDone, setTourOpen]);
 
-  // Reset to the first step whenever the tour transitions from closed to open.
   const [prevTourOpen, setPrevTourOpen] = useState(tourOpen);
   if (tourOpen !== prevTourOpen) {
     setPrevTourOpen(tourOpen);
-    if (tourOpen) setI(0);
+    if (tourOpen) {
+      setI(0);
+      setCameBack(null);
+    }
   }
 
   const step = STEPS[i];
@@ -131,38 +95,40 @@ export default function OnboardingTour() {
     patchGame({ flags: { ...useDesktopStore.getState().game.flags, tour_done: true } });
   }
 
+  // Moving forward lands on the first step that still needs doing.
   function next() {
-    if (i >= STEPS.length - 1) finish();
-    else setI(i + 1);
+    const g = useDesktopStore.getState().game;
+    let j = i + 1;
+    while (j < STEPS.length - 1 && STEPS[j].done?.(g)) j++;
+    if (j >= STEPS.length) finish();
+    else {
+      setI(j);
+      setCameBack(null);
+    }
   }
 
   function prev() {
-    setI((v) => Math.max(0, v - 1));
+    if (i === 0) return;
+    setI(i - 1);
+    setCameBack(i - 1);
   }
 
-  const checkPassed = tourOpen && step?.check ? step.check({ game, windows }) : false;
+  const passed = tourOpen && step?.done ? step.done(game) : false;
 
-  // Auto-advance once the real in-game action behind this step is detected.
   useEffect(() => {
-    if (checkPassed) {
-      const id = setTimeout(next, 500);
-      return () => clearTimeout(id);
-    }
+    if (!passed || cameBack === i) return;
+    const id = setTimeout(next, 700);
+    return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkPassed, i]);
+  }, [passed, i, cameBack]);
 
   useEffect(() => {
     if (!tourOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (step?.check) return; // interactive steps only advance from the real action
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        next();
-      } else if (e.key === "Escape") {
-        finish();
-      } else if (e.key === "ArrowLeft") {
-        prev();
-      }
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+      if (e.key === "Escape") finish();
+      else if (e.key === "ArrowLeft" && e.altKey) prev();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -170,106 +136,119 @@ export default function OnboardingTour() {
   }, [tourOpen, i]);
 
   const rect = useRect(step?.target ?? null, tourOpen);
+  if (!loaded || !tourOpen || !step) return null;
 
-  if (!loaded || !tourOpen) return null;
+  const questIndex = FIRST_QUEST.findIndex((q) => q.id === step.key);
+  const appOpen = !!step.app && windows.some((w) => w.appId === step.app && !w.minimized);
+  // With any window on screen, stay in the corner: the player is reading or
+  // typing in there, and the yellow ring alone is enough to point at the icon.
+  const busy = windows.some((w) => !w.minimized);
+  const vw = typeof window === "undefined" ? 1280 : window.innerWidth;
+  const vh = typeof window === "undefined" ? 800 : window.innerHeight;
+  const cardW = 320;
 
-  const pad = 8;
-  const spot = rect
-    ? { left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }
-    : null;
-
-  // Card placement: prefer below the spotlight, flip above if it would overflow.
-  // Interactive steps open real windows that spawn near the icon area, so pin
-  // those cards to a fixed corner instead of covering the thing to click.
-  const viewportW = typeof window === "undefined" ? 1280 : window.innerWidth;
-  const viewportH = typeof window === "undefined" ? 800 : window.innerHeight;
-  const cardW = 300;
-  let cardTop: number;
-  let cardLeft: number;
-  if (step?.check) {
-    cardLeft = viewportW - cardW - 20;
-    cardTop = viewportH - 230;
-  } else if (spot) {
-    const below = spot.top + spot.height + 16;
-    const fitsBelow = below + 170 < viewportH;
-    cardTop = fitsBelow ? below : Math.max(16, spot.top - 170 - 16);
-    cardLeft = Math.min(Math.max(16, spot.left), viewportW - cardW - 16);
+  // Next to the icon while the player still has to open it; tucked in the
+  // bottom-right corner once the app is open so it never covers the work.
+  let pos: React.CSSProperties;
+  let tail = false;
+  if (!step.target) {
+    pos = { left: vw / 2 - cardW / 2, top: Math.max(24, vh / 2 - 150) };
+  } else if (rect && !appOpen && !busy) {
+    tail = true;
+    pos = { left: Math.min(rect.right + 16, vw - cardW - 12), top: Math.min(Math.max(12, rect.top - 4), vh - 300) };
   } else {
-    cardTop = viewportH / 2 - 100;
-    cardLeft = viewportW / 2 - cardW / 2;
+    pos = { right: 20, bottom: 64 };
   }
+  const tailTop = rect && tail ? Math.max(14, Math.min(rect.top + rect.height / 2 - 6 - (pos.top as number), 120)) : 20;
 
   return (
-    <div className="fixed inset-0 z-[19000]" style={{ pointerEvents: step?.check ? "none" : "auto" }}>
-      {/* Dim just enough for contrast; the wallpaper underneath should still read as daytime.
-          Interactive steps skip the dimming entirely (and let clicks fall through) so an opened
-          window reads normally while the player does the real action inside it. */}
-      {!step?.check && (
+    <div className="fixed inset-0 z-[19000] pointer-events-none">
+      {rect && !appOpen && !passed && (
         <motion.div
-          className="absolute inset-0 bg-black/25"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={next}
+          key={`ring-${step.key}`}
+          className="absolute rounded-xl border-[3px] border-[#ffcf3a]"
+          style={{ left: rect.left - 6, top: rect.top - 6, width: rect.width + 12, height: rect.height + 12 }}
+          initial={{ opacity: 0, scale: 1.15 }}
+          animate={{ opacity: [0.95, 0.5, 0.95], scale: 1, boxShadow: ["0 0 0 0 rgba(255,207,58,0.6)", "0 0 0 10px rgba(255,207,58,0)", "0 0 0 0 rgba(255,207,58,0)"] }}
+          transition={{ duration: 1.6, repeat: Infinity }}
         />
       )}
-      {spot && !step?.check && (
-        <motion.div
-          key={`spot-${i}`}
-          className="absolute rounded-xl ring-2 ring-[#3ddc97] pointer-events-none"
-          style={{ left: spot.left, top: spot.top, width: spot.width, height: spot.height, boxShadow: "0 0 0 9999px rgba(0,0,0,0.3)" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        />
-      )}
+
       <AnimatePresence mode="wait">
         <motion.div
-          key={i}
-          initial={{ opacity: 0, y: 8 }}
+          key={`${step.key}-${tail}`}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          style={{ top: cardTop, left: cardLeft, width: cardW, pointerEvents: "auto" }}
-          className="absolute rounded-xl border border-[#1f232c] bg-[#0f1219] text-[#d8dbe6] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)] p-4"
-          onClick={(e) => e.stopPropagation()}
+          transition={{ duration: 0.2 }}
+          style={{ ...pos, width: cardW }}
+          className="absolute pointer-events-auto rounded-xl border border-[#d9c46a] bg-[#fffbe3] text-[#2b2410] shadow-[0_10px_30px_-8px_rgba(70,55,0,0.35)]"
         >
-          <div className="font-mono text-[10px] text-[#5a5f6e] mb-1">
-            導覽 {i + 1} / {STEPS.length}
+          {tail && (
+            <span
+              className="absolute -left-[7px] w-3 h-3 rotate-45 bg-[#fffbe3] border-l border-b border-[#d9c46a]"
+              style={{ top: tailTop }}
+            />
+          )}
+          <div className="flex items-start gap-2.5 p-3.5 pb-2">
+            <AppIcon id="assistant" className="w-9 h-9 shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.2)]" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[#8a7432]">
+                  {questIndex >= 0 ? `第一個任務 · ${questIndex + 1} / ${FIRST_QUEST.length}` : "小波"}
+                </span>
+                <button onClick={finish} className="text-[#8a7432] hover:text-[#2b2410] text-sm leading-none" title="關掉導覽">
+                  ×
+                </button>
+              </div>
+              <div className="font-bold text-[15px] mt-0.5">{step.title}</div>
+            </div>
           </div>
-          <div className="font-semibold text-sm mb-1.5">{step.title}</div>
-          <p className="text-xs text-[#9aa0b0] leading-5">{step.body}</p>
-          {step.check && (
-            <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[#3ddc97]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#3ddc97] animate-pulse" />
-              {checkPassed ? "完成!繼續…" : step.waitingLabel ?? "等你完成這一步…"}
+          <p className="px-3.5 text-[12.5px] leading-[1.7] whitespace-pre-line text-[#4a3f1c]">{step.body}</p>
+
+          {questIndex >= 0 && (
+            <div className="flex gap-1 px-3.5 mt-2.5">
+              {FIRST_QUEST.map((q, k) => (
+                <span
+                  key={q.id}
+                  className={`h-1.5 flex-1 rounded-full ${
+                    q.done(game) ? "bg-[#f2b230]" : k === questIndex ? "bg-[#f2b230]/45" : "bg-[#e9dfb4]"
+                  }`}
+                />
+              ))}
             </div>
           )}
-          <div className="flex items-center justify-between mt-3.5">
-            <button onClick={finish} className="text-[11px] text-[#5a5f6e] hover:text-[#9aa0b0]">
-              略過導覽
+
+          {step.done && (
+            <div className={`mx-3.5 mt-2.5 text-[11.5px] flex items-center gap-1.5 ${passed ? "text-[#2e7d32]" : "text-[#8a7432]"}`}>
+              {passed ? (
+                <>✓ {cameBack === i ? "這一步已經完成了" : "完成!"}</>
+              ) : (
+                <>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f2b230] animate-pulse" />
+                  {appOpen ? "照上面說的做,完成後我會自動往下" : "我在旁邊等你"}
+                </>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-2 px-3.5 py-3">
+            <button
+              onClick={prev}
+              disabled={i === 0}
+              className={`${btnPlain} disabled:opacity-40 disabled:cursor-default`}
+            >
+              ‹ 上一步
             </button>
             <div className="flex gap-2">
-              {i > 0 && (
-                <button
-                  onClick={prev}
-                  className="text-xs px-3 py-1.5 rounded-md border border-[#2a2e38] text-[#9aa0b0] hover:bg-[#1a1d26]"
-                >
-                  上一步
+              {step.done && !passed && (
+                <button onClick={next} className="text-[11px] text-[#8a7432] hover:underline px-1">
+                  跳過這步
                 </button>
               )}
-              {step.check ? (
-                <button
-                  onClick={next}
-                  className="text-xs px-3 py-1.5 rounded-md border border-[#2a2e38] text-[#5a5f6e] hover:bg-[#1a1d26]"
-                >
-                  已經做過了,跳過
-                </button>
-              ) : (
-                <button
-                  onClick={next}
-                  className="text-xs px-3 py-1.5 rounded-md bg-[#3ddc97] text-[#0b0d12] font-medium hover:brightness-95"
-                >
-                  {i >= STEPS.length - 1 ? "開始吧!" : "下一步"}
+              {(!step.done || (passed && cameBack === i)) && (
+                <button onClick={next} className={btnPrimary}>
+                  {i === 0 ? "開始" : i === STEPS.length - 1 ? "知道了" : "下一步 ›"}
                 </button>
               )}
             </div>

@@ -5,6 +5,7 @@ export type AppId =
   | "notes"
   | "terminal"
   | "assistant"
+  | "chat"
   | "folder"
   | "trash"
   | "wallet"
@@ -58,7 +59,7 @@ export const DEFAULT_GAME_STATE: GameState = {
   chapter: 1,
   risk: 0,
   money: 0,
-  unlockedApps: ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash"],
+  unlockedApps: ["mail", "chat", "browser", "terminal", "assistant", "notes", "folder", "trash"],
   flags: {},
   readMail: [],
   notes: "",
@@ -73,7 +74,8 @@ export const APP_META: Record<AppId, { label: string; icon: string }> = {
   browser: { label: "Wave 瀏覽器", icon: "🌐" },
   notes: { label: "備忘錄", icon: "📝" },
   terminal: { label: "終端機", icon: "⌨️" },
-  assistant: { label: "AI 助手", icon: "🤖" },
+  assistant: { label: "AI 助手", icon: "💧" },
+  chat: { label: "Wave 聊天", icon: "💬" },
   folder: { label: "資料夾", icon: "📁" },
   trash: { label: "垃圾桶", icon: "🗑️" },
   wallet: { label: "錢包", icon: "💰" },

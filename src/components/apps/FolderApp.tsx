@@ -24,7 +24,16 @@ export default function FolderApp() {
   const openApp = useDesktopStore((s) => s.openApp);
   const pushToast = useDesktopStore((s) => s.pushToast);
   const [folder, setFolder] = useState("文件");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelectedRaw] = useState<string | null>(null);
+
+  // Opening a file is remembered (file:<name>) so the story can react to it.
+  function setSelected(name: string | null) {
+    setSelectedRaw(name);
+    if (!name) return;
+    const g = useDesktopStore.getState().game;
+    const key = `file:${name}`;
+    if (!g.flags[key]) patchGame({ flags: { ...g.flags, [key]: true } });
+  }
 
   const trash = game.trashItems;
   const available = FILES.filter((f) => !f.when || f.when(game));

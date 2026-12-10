@@ -121,8 +121,8 @@ export default function StoreApp() {
             ‹ 返回商店
           </button>
           <div className="flex items-center gap-4">
-            <div className={`w-20 h-20 rounded-[22px] bg-gradient-to-b ${selected.tile} flex items-center justify-center shadow-md`}>
-              {!selected.soon && <AppIcon id={id} className="w-11 h-11 text-white" />}
+            <div className="w-20 h-20 flex items-center justify-center">
+              {!selected.soon && <AppIcon id={id} className="w-20 h-20 drop-shadow-[0_3px_4px_rgba(0,0,0,0.3)]" />}
             </div>
             <div className="min-w-0">
               <div className="text-lg font-bold">{selected.name}</div>
@@ -173,7 +173,7 @@ export default function StoreApp() {
             className="w-full text-left rounded-2xl p-4 text-white shadow-md bg-gradient-to-r from-[#2fb468] to-[#4fc3e8] flex items-center gap-4 hover:brightness-105"
           >
             <div className="w-14 h-14 rounded-2xl bg-white/25 flex items-center justify-center">
-              <AppIcon id="antivirus" className="w-8 h-8 text-white" />
+              <AppIcon id="antivirus" className="w-11 h-11" />
             </div>
             <div className="min-w-0">
               <div className="text-[10px] opacity-90">本週精選</div>
@@ -204,8 +204,8 @@ export default function StoreApp() {
               onClick={() => setDetail(c.id)}
               className="cursor-pointer rounded-2xl bg-white border border-[#e3ebfb] p-3 flex items-center gap-3 shadow-sm hover:shadow-md transition-shadow"
             >
-              <div className={`w-12 h-12 shrink-0 rounded-[14px] bg-gradient-to-b ${c.tile} flex items-center justify-center`}>
-                {!c.soon && <AppIcon id={c.id as AppId} className="w-7 h-7 text-white" />}
+              <div className="w-12 h-12 shrink-0 flex items-center justify-center">
+                {!c.soon && <AppIcon id={c.id as AppId} className="w-12 h-12 drop-shadow-[0_2px_3px_rgba(0,0,0,0.25)]" />}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="font-bold truncate">{c.name}</div>

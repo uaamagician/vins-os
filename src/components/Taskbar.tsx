@@ -11,8 +11,8 @@ import AppTile from "./AppTile";
 import { avActive } from "@/lib/security";
 import { TRACKS, useMusic } from "@/lib/music";
 
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs", "knowledge"];
-const MENU_ORDER: AppId[] = ["mail", "browser", "notes", "terminal", "assistant", "folder", "wallet", "gigs", "viewer", "archive", "antivirus", "music", "monitor", "pomodoro", "mines", "snake", "paint", "knowledge", "store", "trash", "settings"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "chat", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs", "knowledge"];
+const MENU_ORDER: AppId[] = ["mail", "chat", "browser", "notes", "terminal", "assistant", "folder", "wallet", "gigs", "viewer", "archive", "antivirus", "music", "monitor", "pomodoro", "mines", "snake", "paint", "knowledge", "store", "trash", "settings"];
 
 export default function Taskbar() {
   const windows = useDesktopStore((s) => s.windows);

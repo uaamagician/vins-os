@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { PAGES } from "@/lib/webpages";
+import AppIcon from "../AppIcon";
 
 interface Tab {
   id: string;
@@ -15,20 +16,25 @@ function makeTab(home: string): Tab {
   return { id: `tab-${tabSeq++}`, history: [home], index: 0 };
 }
 
+type Glyph = "wave" | "blog" | "campus" | "forum" | "news" | "shop" | "course";
+
 interface Site {
   name: string;
   host: string;
   color: string;
+  glyph: Glyph;
+  tagline: string;
 }
 
 const SITES: { match: (u: string) => boolean; site: Site }[] = [
-  { match: (u) => u.startsWith("wave://blog"), site: { name: "資安小學堂", host: "blog.wave", color: "#2f9e5a" } },
-  { match: (u) => u.startsWith("wave://campus"), site: { name: "校園公布欄", host: "campus.wave", color: "#2f74ea" } },
-  { match: (u) => u.startsWith("wave://forum"), site: { name: "夜貓子論壇", host: "forum.wave", color: "#f08a2e" } },
-  { match: (u) => u.startsWith("wave://news"), site: { name: "資安新聞週報", host: "news.wave", color: "#d94a4a" } },
-  { match: (u) => u.startsWith("wave://job"), site: { name: "北灣小舖", host: "northbay.biz", color: "#a1673a" } },
+  { match: (u) => u.startsWith("wave://blog"), site: { name: "資安小學堂", host: "blog.wave", color: "#2f9e5a", glyph: "blog", tagline: "一個過來人寫的資安入門筆記" } },
+  { match: (u) => u.startsWith("wave://course"), site: { name: "課程平台", host: "course.wave", color: "#6a4fd6", glyph: "course", tagline: "資訊安全概論 · 講義與公告" } },
+  { match: (u) => u.startsWith("wave://campus"), site: { name: "校園公布欄", host: "campus.wave", color: "#2f74ea", glyph: "campus", tagline: "活動、停課、宿舍網路公告" } },
+  { match: (u) => u.startsWith("wave://forum"), site: { name: "夜貓子論壇", host: "forum.wave", color: "#e07b22", glyph: "forum", tagline: "半夜不睡的學生都在這裡" } },
+  { match: (u) => u.startsWith("wave://news"), site: { name: "資安新聞週報", host: "news.wave", color: "#d94a4a", glyph: "news", tagline: "每週整理的資安事件" } },
+  { match: (u) => u.startsWith("wave://job"), site: { name: "北灣小舖", host: "northbay.biz", color: "#a1673a", glyph: "shop", tagline: "二手家具 · 露營用品" } },
 ];
-const HOME_SITE: Site = { name: "Wave", host: "wave", color: "#5b8def" };
+const HOME_SITE: Site = { name: "Wave", host: "wave", color: "#1f5fd6", glyph: "wave", tagline: "" };
 
 function siteOf(url: string): Site {
   return SITES.find((s) => s.match(url))?.site ?? HOME_SITE;
@@ -36,18 +42,96 @@ function siteOf(url: string): Site {
 
 const BOOKMARKS = [
   { label: "首頁", url: "wave://home" },
+  { label: "課程平台", url: "wave://course" },
   { label: "資安小學堂", url: "wave://blog" },
   { label: "校園公布欄", url: "wave://campus" },
   { label: "夜貓子論壇", url: "wave://forum" },
   { label: "資安週報", url: "wave://news" },
 ];
 
-function Favicon({ color, size = 14 }: { color: string; size?: number }) {
+const GLYPHS: Record<Glyph, React.ReactNode> = {
+  wave: (
+    <>
+      <path d="M3 10.5c2.2-2.6 4.5-2.6 6.7 0s4.6 2.6 7.3-.2" strokeWidth="2.2" />
+      <path d="M4.5 15c1.8-1.8 3.6-1.8 5.4 0s3.8 1.8 5.8-.1" strokeWidth="1.6" opacity=".8" />
+    </>
+  ),
+  blog: (
+    <>
+      <path d="M5 15.5 14 6.5l2.5 2.5-9 9H5z" />
+      <path d="M12.5 8l2.5 2.5" />
+    </>
+  ),
+  course: (
+    <>
+      <path d="M2.5 8.5 10 5l7.5 3.5L10 12z" />
+      <path d="M5.5 10v3.5c1.2 1.3 2.7 2 4.5 2s3.3-.7 4.5-2V10M17.5 8.5v4.5" />
+    </>
+  ),
+  campus: (
+    <>
+      <path d="M3 16.5h14M4.5 16.5V9M15.5 16.5V9M8 16.5v-4h4v4M2.5 9 10 4.5 17.5 9z" />
+    </>
+  ),
+  forum: (
+    <>
+      <path d="M4.5 6.5 6.5 9M15.5 6.5 13.5 9" />
+      <circle cx="7.3" cy="11" r="2.3" />
+      <circle cx="12.7" cy="11" r="2.3" />
+      <path d="M9.2 14.2 10 15.5l.8-1.3M4.5 9.5c0 4.5 2.5 7 5.5 7s5.5-2.5 5.5-7" />
+    </>
+  ),
+  news: (
+    <>
+      <rect x="3.5" y="4.5" width="13" height="11" rx="1" />
+      <path d="M6 7.5h8M6 10h3.5M6 12.5h3.5M11 10h3v2.5h-3z" />
+    </>
+  ),
+  shop: (
+    <>
+      <path d="M10 4 3 16h14z" />
+      <path d="M10 9.5 7.5 16M10 9.5l2.5 6.5" />
+    </>
+  ),
+};
+
+function SiteGlyph({ site, size = 16, plain = false }: { site: Site; size?: number; plain?: boolean }) {
   return (
     <span
-      className="inline-block rounded-full shrink-0"
-      style={{ width: size, height: size, background: `radial-gradient(circle at 30% 30%, #fff8, ${color} 60%)` }}
-    />
+      className="inline-flex items-center justify-center shrink-0"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.28,
+        background: plain ? "transparent" : `linear-gradient(180deg, ${site.color}cc, ${site.color})`,
+        color: plain ? site.color : "#fff",
+        boxShadow: plain ? undefined : "inset 0 1px 0 rgba(255,255,255,0.35), 0 1px 2px rgba(0,0,0,0.2)",
+      }}
+    >
+      <svg viewBox="0 0 20 20" width={size * 0.78} height={size * 0.78} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        {GLYPHS[site.glyph]}
+      </svg>
+    </span>
+  );
+}
+
+function NavOrb({ dir, disabled, onClick }: { dir: "back" | "fwd"; disabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      title={dir === "back" ? "上一頁" : "下一頁"}
+      className="w-8 h-8 rounded-full flex items-center justify-center border disabled:cursor-default enabled:hover:brightness-110"
+      style={
+        disabled
+          ? { background: "linear-gradient(180deg,#f3f5f9,#d9dee8)", borderColor: "#c3cad8", color: "#aab3c4" }
+          : { background: "radial-gradient(circle at 35% 30%,#9ee89a,#2e9e3e 70%)", borderColor: "#23782f", color: "#fff", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.25)" }
+      }
+    >
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        {dir === "back" ? <path d="M15 10H5.5M9.5 5.5 5 10l4.5 4.5" /> : <path d="M5 10h9.5M10.5 5.5 15 10l-4.5 4.5" />}
+      </svg>
+    </button>
   );
 }
 
@@ -139,8 +223,8 @@ export default function BrowserApp() {
   }, [url]);
 
   const c = dark
-    ? { strip: "#1b1d23", tab: "#2a2d35", tabOn: "#33373f", bar: "#33373f", pill: "#23262d", page: "#1b1e25", text: "#d8dbe6", sub: "#8f95a6", line: "#2f333c", chip: "#2a2d35" }
-    : { strip: "#dee1e6", tab: "#cfd3da", tabOn: "#ffffff", bar: "#ffffff", pill: "#eef1f6", page: "#ffffff", text: "#1f2937", sub: "#6b7280", line: "#e3e6ec", chip: "#eef1f6" };
+    ? { strip: "linear-gradient(180deg,#232a38,#1b2130)", tab: "#2a3242", tabOn: "#323b4e", bar: "linear-gradient(180deg,#2b3343,#232a38)", field: "#1b2130", fieldLine: "#46536e", page: "#161b25", card: "#1f2633", text: "#dde3f0", sub: "#93a0ba", line: "#33405a" }
+    : { strip: "linear-gradient(180deg,#e4eefc,#c9dbf6)", tab: "#d6e3f8", tabOn: "#ffffff", bar: "linear-gradient(180deg,#ffffff,#eaf1fb)", field: "#ffffff", fieldLine: "#7f9db9", page: "#f3f6fb", card: "#ffffff", text: "#1d2638", sub: "#64708a", line: "#d3deef" };
 
   function startLoading() {
     setLoading(true);
@@ -202,32 +286,39 @@ export default function BrowserApp() {
     return PAGES[u]?.title ?? "找不到網頁";
   }
 
-  const navBtn =
-    "w-7 h-7 flex items-center justify-center rounded-full text-sm hover:bg-black/10 disabled:opacity-30 disabled:hover:bg-transparent";
+  const iconBtn =
+    "w-7 h-7 flex items-center justify-center rounded-md hover:bg-black/[0.07] text-[15px]";
 
   const isHome = url === "wave://home";
   const links = page?.links?.filter((l) => !l.flag || flags[l.flag]) ?? [];
 
   return (
     <div className="flex flex-col h-full text-sm" style={{ background: c.page, color: c.text }}>
-      <div className="flex items-end gap-0.5 px-2 pt-1.5" style={{ background: c.strip }}>
+      {/* tabs */}
+      <div className="flex items-end gap-1 px-2 pt-1.5" style={{ background: c.strip }}>
         {tabs.map((t) => {
           const on = t.id === active.id;
+          const ts = siteOf(t.history[t.index]);
           return (
             <div
               key={t.id}
               onClick={() => setActiveId(t.id)}
-              className="group flex items-center gap-1.5 min-w-0 max-w-[170px] flex-1 px-3 py-1.5 rounded-t-lg text-xs cursor-default"
-              style={{ background: on ? c.tabOn : c.tab, color: on ? c.text : c.sub }}
+              className="group relative flex items-center gap-1.5 min-w-0 max-w-[180px] flex-1 px-2.5 py-1.5 rounded-t-lg text-xs cursor-default border border-b-0"
+              style={{
+                background: on ? c.tabOn : c.tab,
+                color: on ? c.text : c.sub,
+                borderColor: on ? c.line : "transparent",
+                boxShadow: on ? `inset 0 2px 0 ${ts.color}` : undefined,
+              }}
             >
-              <Favicon color={siteOf(t.history[t.index]).color} />
+              <SiteGlyph site={ts} size={14} />
               <span className="truncate flex-1">{tabTitle(t)}</span>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   closeTab(t.id);
                 }}
-                className="w-4 h-4 rounded-full leading-none hover:bg-black/15 shrink-0"
+                className="w-4 h-4 rounded leading-none hover:bg-[#e5532d] hover:text-white shrink-0"
                 title="關閉分頁"
               >
                 ×
@@ -235,18 +326,26 @@ export default function BrowserApp() {
             </div>
           );
         })}
-        <button onClick={addTab} className="mb-1 ml-1 w-6 h-6 rounded-full hover:bg-black/10" title="新分頁">
+        <button onClick={addTab} className="mb-1 ml-0.5 w-6 h-6 rounded-md hover:bg-white/60 text-[#3b5a8f]" title="新分頁">
           +
         </button>
       </div>
 
-      <div className="flex items-center gap-1 px-2 py-1.5" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
-        <button onClick={() => step(-1)} disabled={active.index === 0} className={navBtn} title="上一頁">←</button>
-        <button onClick={() => step(1)} disabled={active.index === active.history.length - 1} className={navBtn} title="下一頁">→</button>
-        <button onClick={() => (startLoading(), setTabs((ts) => [...ts]))} className={navBtn} title="重新整理">↻</button>
-        <button onClick={() => go(home)} className={navBtn} title="首頁">⌂</button>
-        <div className="flex-1 flex items-center gap-2 rounded-full px-3 py-1 mx-1" style={{ background: c.pill }}>
-          <span className="text-[11px]" style={{ color: c.sub }}>🔒</span>
+      {/* toolbar */}
+      <div className="flex items-center gap-1.5 px-2 py-1.5" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
+        <NavOrb dir="back" disabled={active.index === 0} onClick={() => step(-1)} />
+        <NavOrb dir="fwd" disabled={active.index === active.history.length - 1} onClick={() => step(1)} />
+        <button onClick={() => (startLoading(), setTabs((ts) => [...ts]))} className={iconBtn} title="重新整理" style={{ color: c.sub }}>
+          ↻
+        </button>
+        <button onClick={() => go(home)} className={iconBtn} title="首頁" style={{ color: c.sub }}>
+          ⌂
+        </button>
+        <div
+          className="flex-1 flex items-center gap-2 rounded-md px-2 h-8 mx-0.5 border"
+          style={{ background: c.field, borderColor: c.fieldLine }}
+        >
+          <SiteGlyph site={site} size={16} />
           <input
             key={`${active.id}-${url}`}
             ref={addressRef}
@@ -258,107 +357,162 @@ export default function BrowserApp() {
             placeholder="輸入網址或搜尋關鍵字"
           />
         </div>
-        <button onClick={goFromBar} className="px-3 py-1 text-xs rounded-full text-white" style={{ background: site.color }}>
+        <button
+          onClick={goFromBar}
+          className="h-8 px-3 text-xs rounded-md text-white font-bold border border-[#23782f] bg-gradient-to-b from-[#6fd36a] to-[#2e9e3e] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] hover:brightness-105"
+        >
           前往
         </button>
       </div>
 
       {prefs.showBookmarks && (
-        <div className="flex items-center gap-1 px-2 py-1 overflow-x-auto" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
+        <div className="flex items-center gap-0.5 px-2 py-1 overflow-x-auto" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
           {BOOKMARKS.map((b) => (
             <button
               key={b.url}
               onClick={() => go(b.url)}
-              className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] whitespace-nowrap hover:bg-black/10"
-              style={{ color: c.sub }}
+              className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] whitespace-nowrap hover:bg-black/[0.06]"
+              style={{ color: c.text }}
             >
-              <Favicon color={siteOf(b.url).color} size={11} />
+              <SiteGlyph site={siteOf(b.url)} size={13} />
               {b.label}
             </button>
           ))}
         </div>
       )}
 
-      <div className="h-0.5 w-full" style={{ background: loading ? undefined : "transparent" }}>
+      <div className="h-0.5 w-full">
         {loading && <div className="h-full vins-progress" style={{ background: site.color }} />}
       </div>
 
-      <div className="flex-1 overflow-auto">
+      {/* keyed by tab + history position so every new page starts at the top */}
+      <div key={`${active.id}-${active.index}`} className="flex-1 overflow-auto">
         {isHome ? (
-          <div className="flex flex-col items-center px-6 pt-8 pb-6">
-            <div className="text-4xl font-bold tracking-tight mb-1" style={{ color: site.color }}>
-              Wave
+          <div
+            className="min-h-full flex flex-col items-center px-6 pt-10 pb-8"
+            style={{ background: dark ? undefined : "radial-gradient(ellipse at 50% 0%, #dff1ff 0%, #f3f6fb 60%)" }}
+          >
+            <div className="flex items-center gap-3 mb-2">
+              <AppIcon id="browser" className="w-14 h-14 drop-shadow-[0_3px_4px_rgba(0,0,0,0.25)]" />
+              <span className="text-5xl font-black tracking-tight bg-gradient-to-b from-[#3f9cff] to-[#1a4fbf] bg-clip-text text-transparent">
+                Wave
+              </span>
             </div>
-            <div className="text-xs mb-5" style={{ color: c.sub }}>
-              想知道什麼?輸入關鍵字,或直接輸入 wave:// 網址
+            <div className="text-xs mb-6" style={{ color: c.sub }}>
+              輸入關鍵字搜尋,或直接打 wave:// 開頭的網址
             </div>
-            <input
-              onKeyDown={(e) => e.key === "Enter" && go(e.currentTarget.value)}
-              placeholder="搜尋 Wave…"
-              className="w-full max-w-sm rounded-full px-4 py-2 text-sm outline-none border"
-              style={{ background: c.pill, borderColor: c.line, color: c.text }}
-            />
-            <div className="grid grid-cols-4 gap-3 mt-7 w-full max-w-md">
+            <div className="w-full max-w-md flex rounded-full border-2 border-[#3f8cff] bg-white overflow-hidden shadow-[0_4px_14px_-4px_rgba(31,95,214,0.35)]">
+              <input
+                onKeyDown={(e) => e.key === "Enter" && go(e.currentTarget.value)}
+                placeholder="搜尋 Wave…"
+                className="flex-1 px-4 py-2.5 text-sm outline-none text-[#1d2638]"
+              />
+              <span className="px-4 flex items-center text-white bg-gradient-to-b from-[#4b95ff] to-[#1d56d0] text-xs font-bold">搜尋</span>
+            </div>
+            <div className="grid grid-cols-5 gap-x-3 gap-y-4 mt-9 w-full max-w-lg">
               {BOOKMARKS.slice(1).map((b) => (
-                <button key={b.url} onClick={() => go(b.url)} className="flex flex-col items-center gap-1.5 group">
-                  <span
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-lg font-bold shadow group-hover:scale-105 transition-transform"
-                    style={{ background: siteOf(b.url).color }}
-                  >
-                    {b.label[0]}
+                <button key={b.url} onClick={() => go(b.url)} className="flex flex-col items-center gap-2 group">
+                  <span className="group-hover:-translate-y-0.5 transition-transform">
+                    <SiteGlyph site={siteOf(b.url)} size={48} />
                   </span>
-                  <span className="text-[11px] text-center" style={{ color: c.sub }}>{b.label}</span>
+                  <span className="text-[11px] text-center" style={{ color: c.text }}>
+                    {b.label}
+                  </span>
                 </button>
               ))}
             </div>
           </div>
         ) : isSearch ? (
-          <div className="max-w-xl mx-auto px-6 py-5">
-            <div className="text-xs mb-3" style={{ color: c.sub }}>搜尋「{query}」</div>
+          <div className="max-w-2xl mx-auto px-6 py-5">
+            <div className="flex items-center gap-2 mb-4">
+              <AppIcon id="browser" className="w-6 h-6" />
+              <span className="text-xs" style={{ color: c.sub }}>
+                「{query}」的搜尋結果
+              </span>
+            </div>
             {searchPages(query).length === 0 ? (
-              <div style={{ color: c.sub }}>找不到相關結果。試試「靶場」「漏洞」「論壇」。</div>
+              <div className="rounded-xl p-4 border" style={{ background: c.card, borderColor: c.line, color: c.sub }}>
+                找不到相關結果。試試「靶場」「漏洞」「論壇」。
+              </div>
             ) : (
               searchPages(query).map(([u, p]) => (
-                <button key={u} onClick={() => go(u)} className="block text-left w-full mb-4">
-                  <div className="text-[11px]" style={{ color: c.sub }}>{u}</div>
-                  <div className="text-base font-medium hover:underline" style={{ color: siteOf(u).color }}>{p.title}</div>
-                  <div className="text-xs line-clamp-2" style={{ color: c.sub }}>{p.body.replace(/\s+/g, " ")}</div>
+                <button
+                  key={u}
+                  onClick={() => go(u)}
+                  className="flex gap-3 text-left w-full mb-2 p-3 rounded-xl border hover:shadow-sm"
+                  style={{ background: c.card, borderColor: c.line }}
+                >
+                  <SiteGlyph site={siteOf(u)} size={28} />
+                  <span className="min-w-0">
+                    <span className="block text-[11px]" style={{ color: c.sub }}>
+                      {siteOf(u).name} · {u}
+                    </span>
+                    <span className="block text-[14px] font-bold hover:underline" style={{ color: siteOf(u).color }}>
+                      {p.title}
+                    </span>
+                    <span className="block text-xs line-clamp-2" style={{ color: c.sub }}>
+                      {p.body.replace(/\s+/g, " ")}
+                    </span>
+                  </span>
                 </button>
               ))
             )}
           </div>
         ) : page ? (
-          <div>
-            <div className="flex items-center gap-2 px-6 py-2.5 text-white" style={{ background: site.color }}>
-              <Favicon color="#ffffff" size={12} />
-              <span className="font-bold text-sm">{site.name}</span>
-              <span className="text-[11px] opacity-80">{site.host}</span>
+          <div className="min-h-full" style={{ background: dark ? undefined : `${site.color}0d` }}>
+            <div
+              className="text-white"
+              style={{ background: `linear-gradient(135deg, ${site.color}, ${site.color}cc)` }}
+            >
+              <div className="max-w-2xl mx-auto flex items-center gap-3 px-6 py-4">
+                <span className="rounded-xl bg-white/20 p-1.5">
+                  <SiteGlyph site={site} size={34} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-black text-lg leading-tight">{site.name}</span>
+                  <span className="block text-[11px] opacity-85">
+                    {site.host}
+                    {site.tagline ? ` · ${site.tagline}` : ""}
+                  </span>
+                </span>
+              </div>
             </div>
-            <div className="max-w-xl mx-auto px-6 py-5">
-              <h1 className="text-lg font-bold mb-3">{page.title}</h1>
-              <div className="text-[13px]">{renderBody(page.body, dark)}</div>
+            <div className="max-w-2xl mx-auto px-5 py-5">
+              <article className="rounded-xl border p-6 shadow-[0_2px_10px_-4px_rgba(16,40,90,0.15)]" style={{ background: c.card, borderColor: c.line }}>
+                <h1 className="text-xl font-bold mb-4 leading-snug">{page.title}</h1>
+                <div className="text-[13.5px] leading-7">{renderBody(page.body, dark)}</div>
+              </article>
               {links.length > 0 && (
-                <div className="mt-4 pt-3 flex flex-col gap-1.5" style={{ borderTop: `1px solid ${c.line}` }}>
-                  {links.map((l) => (
+                <nav className="mt-3 rounded-xl border overflow-hidden" style={{ background: c.card, borderColor: c.line }}>
+                  {links.map((l, k) => (
                     <button
                       key={l.url}
                       onClick={() => go(l.url)}
-                      className="text-left text-xs hover:underline"
-                      style={{ color: siteOf(l.url).color }}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-[13px] hover:bg-black/[0.035]"
+                      style={{ borderTop: k ? `1px solid ${c.line}` : undefined }}
                     >
-                      → {l.label}
+                      <SiteGlyph site={siteOf(l.url)} size={18} />
+                      <span className="flex-1" style={{ color: siteOf(l.url).color }}>
+                        {l.label}
+                      </span>
+                      <span style={{ color: c.sub }}>›</span>
                     </button>
                   ))}
-                </div>
+                </nav>
               )}
             </div>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center h-full gap-2 px-6 text-center">
-            <div className="text-4xl">:(</div>
-            <div className="font-medium">找不到這個網頁</div>
-            <div className="text-xs" style={{ color: c.sub }}>檢查一下網址有沒有打錯,或回到首頁。</div>
-            <button onClick={() => go(home)} className="mt-2 px-4 py-1.5 rounded-full text-xs text-white" style={{ background: HOME_SITE.color }}>
+            <AppIcon id="browser" className="w-14 h-14 grayscale opacity-60" />
+            <div className="font-bold text-base mt-1">找不到這個網頁</div>
+            <div className="text-xs" style={{ color: c.sub }}>
+              檢查一下網址有沒有打錯,或回到首頁。
+            </div>
+            <button
+              onClick={() => go(home)}
+              className="mt-2 px-4 py-1.5 rounded-md text-xs text-white font-bold bg-gradient-to-b from-[#4b95ff] to-[#1d56d0]"
+            >
               回到首頁
             </button>
           </div>

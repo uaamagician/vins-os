@@ -15,6 +15,12 @@ export const ZIP_PASSWORD = "night-owl";
 
 export const FILES: FileItem[] = [
   {
+    name: "期中選題筆記.txt", kind: "txt", folder: "文件", size: "1 KB",
+    when: (g) => g.flags["seen:wave://course/w4"] === true || g.flags["file:期中選題筆記.txt"] === true,
+    content: () =>
+      "(柏宇傳來的上課筆記)\n\n期中報告:常見網站漏洞分類\n老師說題目要能「實際觀察」,不要只抄定義。\n\n老師上課示範:\n  connect school.library   ← 連到學校圖書館系統(課堂授權)\n  search 資料庫            ← 用書名關鍵字查館藏\n\n要觀察的:\n1. 我打的字被當成什麼?是「要找的內容」,還是查詢指令的一部分?\n2. 打奇怪的符號(像單引號)會怎樣?\n\n老師:只能在課堂給的環境練習,別人的網站不行!!!",
+  },
+  {
     name: "練習筆記.txt", kind: "txt", folder: "文件", size: "2 KB",
     content: (g) =>
       g.flags.rangePracticeBypassed

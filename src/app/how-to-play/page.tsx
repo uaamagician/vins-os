@@ -6,11 +6,12 @@ import { AppId } from "@/lib/types";
 export const metadata = { title: "玩法說明 · VINS_OS" };
 
 const BUILT_IN: { id: AppId; name: string; desc: string }[] = [
-  { id: "mail", name: "郵件", desc: "任務、同學和教授的信都從這裡來。回信的選擇會改變之後的劇情。" },
+  { id: "chat", name: "Wave 聊天", desc: "組員柏宇、敏慧和朋友小文會在這裡傳訊息給你。第一個任務就從柏宇的訊息開始。" },
+  { id: "mail", name: "郵件", desc: "老師、助教、店家這些正式往來的信。回信的選擇會改變之後的劇情。" },
   { id: "browser", name: "Wave 瀏覽器", desc: "看課程講義、部落格教學、論壇和新聞,卡關時的線索多半在這裡。" },
   { id: "terminal", name: "終端機", desc: "實際操作的地方。輸入指令跟目標互動,打到一半按 Tab 可以自動補完。" },
   { id: "notes", name: "備忘錄", desc: "自己記筆記,任務清單也在這裡。" },
-  { id: "assistant", name: "AI 助手", desc: "可以問問題,風險高的時候它會提醒你。回答不一定可靠。" },
+  { id: "assistant", name: "AI 助手", desc: "住在電腦裡的小幫手「小波」。照你的進度一次給一點提示,回答不一定都對。" },
   { id: "gigs", name: "案源", desc: "審查、教學、代辦、徵才四類委託。接案前先看清楚內容和委託人是誰。" },
   { id: "knowledge", name: "知識庫", desc: "讀講義、做案件、經歷事件會解鎖知識卡,內容和「先備知識」是同一套。" },
   { id: "folder", name: "資料夾", desc: "下載的檔案和委託的素材都放這裡。" },

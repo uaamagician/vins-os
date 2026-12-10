@@ -17,10 +17,12 @@ import { useState } from "react";
 import Wallpaper from "./Wallpaper";
 import { THEMES, DEFAULT_PREFS } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
+import ChatWatcher from "./ChatWatcher";
 import { AppId } from "@/lib/types";
 
 const ALL_ICON_ORDER: AppId[] = [
   "mail",
+  "chat",
   "browser",
   "notes",
   "terminal",
@@ -45,7 +47,7 @@ const ALL_ICON_ORDER: AppId[] = [
 
 // These never needed a story trigger — always show them regardless of what
 // an older save's unlockedApps array happened to contain at the time.
-const ALWAYS_UNLOCKED: AppId[] = ["mail", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs", "knowledge"];
+const ALWAYS_UNLOCKED: AppId[] = ["mail", "chat", "browser", "terminal", "assistant", "notes", "folder", "trash", "settings", "store", "gigs", "knowledge"];
 
 const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;
@@ -106,6 +108,7 @@ export default function Desktop() {
           <StoryGuideNote />
           <OnboardingTour />
           <MusicEngine />
+          <ChatWatcher />
           <ToastHost />
         </>
       )}

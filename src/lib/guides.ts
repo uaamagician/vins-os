@@ -51,7 +51,7 @@ export const GUIDES: Guide[] = [
   {
     id: "range",
     title: "練習靶場:想辦法登入",
-    blurb: "第一章的主線目標。",
+    blurb: "匿名部落格的練習題,做了劇情會往另一個方向走。",
     available: () => true,
     done: (g) => f(g, "rangePracticeBypassed"),
     hints: [

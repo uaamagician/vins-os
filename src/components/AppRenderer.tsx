@@ -3,6 +3,7 @@ import MailApp from "./apps/MailApp";
 import BrowserApp from "./apps/BrowserApp";
 import NotesApp from "./apps/NotesApp";
 import TerminalApp from "./apps/TerminalApp";
+import ChatApp from "./apps/ChatApp";
 import AssistantApp from "./apps/AssistantApp";
 import FolderApp from "./apps/FolderApp";
 import TrashApp from "./apps/TrashApp";
@@ -35,6 +36,8 @@ export default function AppRenderer({ appId }: { appId: AppId }) {
       return <TerminalApp />;
     case "assistant":
       return <AssistantApp />;
+    case "chat":
+      return <ChatApp />;
     case "folder":
       return <FolderApp />;
     case "trash":
