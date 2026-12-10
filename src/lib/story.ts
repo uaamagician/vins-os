@@ -516,55 +516,6 @@ export const MAILS: Mail[] = [
     ],
   },
   {
-    id: "g3",
-    tag: "調查",
-    from: "校園資訊中心",
-    address: "it@campus.edu",
-    subject: "邀請你加入校園資安志工",
-    when: (g) => g.flags.gig_phish === true,
-    body: "謝謝你協助完成釣魚信辨識教材。\n\n我們正在招募「校園資安志工」,工作是協助新生辨識詐騙信、設定兩步驟驗證。不一定有薪水,但會有志工證明,對申請實習也有幫助。",
-    replyOptions: [
-      {
-        id: "join",
-        label: "我想參加。",
-        response: "太好了,下週開始第一次集合,我會把時間寄給你。",
-        effect: { risk: -4, flags: ["volunteer"] },
-      },
-      {
-        id: "pass",
-        label: "這學期可能沒辦法。",
-        response: "了解,有空隨時歡迎。",
-      },
-    ],
-  },
-  {
-    id: "g4",
-    tag: "委託",
-    from: "悶燒鍋小站 · 店長",
-    address: "owner@menshao.example",
-    subject: "想請你當我們的資安顧問",
-    when: (g) => g.flags.gig_bounty === true,
-    body: "你上次的通報信,是我看過寫得最清楚的一封。我們已經把問題修好了,也決定設立正式的漏洞通報專區。\n\n想請你當我們的兼職資安顧問,每個月幫忙看一次網站、給點建議。酬勞不多,但我們是認真的。",
-    replyOptions: [
-      {
-        id: "consult",
-        label: "好,我接這份顧問工作。",
-        response: "太好了!先匯第一個月的顧問費給你。",
-        effect: {
-          money: 1000,
-          risk: -3,
-          flags: ["consultant"],
-          transaction: { label: "悶燒鍋小站 · 顧問費", detail: "正式合約的兼職顧問第一個月。可以大方說出來源的錢。" },
-        },
-      },
-      {
-        id: "decline",
-        label: "謝謝,但我想先專心課業。",
-        response: "沒問題,有需要隨時聯絡。",
-      },
-    ],
-  },
-  {
     id: "g6",
     tag: "道德",
     from: "匿名",

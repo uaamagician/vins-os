@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, LXGW_WenKai_TC } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,16 +12,25 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Headlines on the public site are set in a handwritten kai face so the
+// pages read like the student's own semester notes, not a product brochure.
+const wenkai = LXGW_WenKai_TC({
+  variable: "--font-wenkai",
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "VINS_OS",
-  description: "一個模擬桌面的互動敘事遊戲",
+  description: "在一台假的電腦上學 SQL Injection 的資安敘事遊戲",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="zh-Hant"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${wenkai.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

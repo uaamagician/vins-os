@@ -15,6 +15,11 @@ import AntivirusApp from "./apps/AntivirusApp";
 import MusicApp from "./apps/MusicApp";
 import GigsApp from "./apps/GigsApp";
 import KnowledgeApp from "./apps/KnowledgeApp";
+import MinesApp from "./apps/MinesApp";
+import SnakeApp from "./apps/SnakeApp";
+import PaintApp from "./apps/PaintApp";
+import PomodoroApp from "./apps/PomodoroApp";
+import MonitorApp from "./apps/MonitorApp";
 
 export default function AppRenderer({ appId }: { appId: AppId }) {
   switch (appId) {
@@ -50,6 +55,16 @@ export default function AppRenderer({ appId }: { appId: AppId }) {
       return <MusicApp />;
     case "gigs":
       return <GigsApp />;
+    case "mines":
+      return <MinesApp />;
+    case "snake":
+      return <SnakeApp />;
+    case "paint":
+      return <PaintApp />;
+    case "pomodoro":
+      return <PomodoroApp />;
+    case "monitor":
+      return <MonitorApp />;
     default:
       return null;
   }

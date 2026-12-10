@@ -1,24 +1,25 @@
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
+import SiteFooter from "@/components/SiteFooter";
 import { KNOWLEDGE } from "@/lib/knowledge";
 
 export const metadata = { title: "先備知識 · VINS_OS" };
 
-function Section({ no, title, children }: { no: string; title: string; children: React.ReactNode }) {
+function Section({ no, title, children }: { no?: string; title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-mono text-lg font-semibold border-l-2 border-[#3ddc97]/50 pl-4">
-        <span className="text-[#3ddc97] mr-2">{no}</span>
+      <h2 className="font-hand fs-2 font-bold text-[#0b3fa8] flex gap-3">
+        {no && <span className="font-mono text-[#1f5fd6]">{no}</span>}
         {title}
       </h2>
-      <div className="pl-4 text-sm leading-7 text-[#9aa0b0] max-w-[64ch] flex flex-col gap-3">{children}</div>
+      <div className="leading-8 text-[#4a5878] max-w-prose flex flex-col gap-3">{children}</div>
     </section>
   );
 }
 
 function Code({ children }: { children: string }) {
   return (
-    <pre className="font-mono text-xs leading-6 bg-[#11141b] border border-[#1f232c] rounded px-4 py-3 overflow-x-auto text-[#cfd3e0]">
+    <pre className="font-mono leading-7 bg-[#14161d] border border-[#3a4257] rounded-lg px-4 py-3 overflow-x-auto text-[#d8dbe6]">
       {children}
     </pre>
   );
@@ -39,18 +40,18 @@ const GLOSSARY: [string, string][] = [
 
 export default function LearnPage() {
   return (
-    <div className="flex-1 flex flex-col bg-[#0b0d12] text-[#d8dbe6]">
+    <div className="site flex-1 flex flex-col">
       <SiteNav />
-      <main className="flex-1 max-w-2xl w-full mx-auto px-6 py-16 flex flex-col gap-12">
+      <main className="flex-1 max-w-3xl w-full mx-auto px-5 py-14 sm:py-20 flex flex-col gap-14">
         <div className="flex flex-col gap-3">
-          <h1 className="font-mono text-2xl font-semibold border-l-2 border-[#3ddc97]/50 pl-4">先備知識</h1>
-          <p className="pl-4 text-sm leading-7 text-[#9aa0b0] max-w-[62ch]">
+          <h1 className="font-hand fs-1 font-bold text-[#0b3fa8]">先備知識</h1>
+          <p className="leading-8 text-[#4a5878] max-w-prose">
             不用先會寫程式也能玩。但如果你想知道「遊戲裡的事在現實是怎麼回事」,花十分鐘讀完這頁,
             之後看信件、講義和終端機提示會輕鬆很多。內容以觀念和防禦為主。
           </p>
         </div>
 
-        <Section no="00" title="先講規則">
+        <Section title="先講規則">
           <p>
             這個遊戲裡所有「入侵」都只發生在你瀏覽器裡的一個假資料庫,不會連到任何真實網站。
             但現實中的規則完全不同:沒有擁有者的授權,就不能測試別人的系統。細節見下面的「授權與法律」。
@@ -74,20 +75,18 @@ export default function LearnPage() {
                 ))}
               </ul>
             )}
-            <p className="font-mono text-[11px] text-[#5a5f6e]">
-              [{c.tag}]{c.hint ? ` 遊戲內解鎖:${c.hint}` : " 遊戲內:一開始就有"}
-            </p>
+            <p className="text-[#6b7590]">{c.hint ? `遊戲內解鎖:${c.hint}` : "遊戲內一開始就有這張卡。"}</p>
           </Section>
         ))}
 
-        <Section no="ex" title="遊戲操作先備">
+        <Section title="遊戲操作先備">
           <ul className="list-disc pl-5 flex flex-col gap-1.5">
             <li>
-              終端機指令:<code className="font-mono text-[#9fe8c7]">help</code>、
-              <code className="font-mono text-[#9fe8c7]">status</code>、
-              <code className="font-mono text-[#9fe8c7]">connect &lt;目標&gt;</code>、
-              <code className="font-mono text-[#9fe8c7]">login</code>、
-              <code className="font-mono text-[#9fe8c7]">search &lt;關鍵字&gt;</code>。
+              終端機指令:<code className="font-mono text-[#1f5fd6]">help</code>、
+              <code className="font-mono text-[#1f5fd6]">status</code>、
+              <code className="font-mono text-[#1f5fd6]">connect &lt;目標&gt;</code>、
+              <code className="font-mono text-[#1f5fd6]">login</code>、
+              <code className="font-mono text-[#1f5fd6]">search &lt;關鍵字&gt;</code>。
               輸入時上方會出現建議列,按 Tab 補完、↑↓ 選擇。
             </li>
             <li>卡關時的順序:瀏覽器的講義與部落格 → 終端機的分級提示(多失敗幾次會更明確)→ AI 助手。</li>
@@ -96,29 +95,27 @@ export default function LearnPage() {
           </ul>
         </Section>
 
-        <Section no="ex" title="名詞表">
-          <div className="flex flex-col divide-y divide-[#1a1d26] border-t border-b border-[#1a1d26]">
+        <Section title="名詞表">
+          <div className="flex flex-col divide-y divide-[#d3e0f5] border-t border-b border-[#d3e0f5]">
             {GLOSSARY.map(([k, v]) => (
               <div key={k} className="flex gap-4 py-3">
-                <span className="font-mono text-sm w-28 shrink-0 text-[#9fe8c7]">{k}</span>
-                <span className="text-sm text-[#7a8094] leading-6">{v}</span>
+                <span className="font-bold w-28 shrink-0 text-[#13203f]">{k}</span>
+                <span className="text-[#4a5878] leading-7">{v}</span>
               </div>
             ))}
           </div>
         </Section>
 
-        <div className="pl-4 flex items-center gap-5 pt-2">
-          <Link
-            href="/play"
-            className="px-5 py-2.5 rounded-sm bg-[#3ddc97] text-[#0b0d12] font-mono text-sm font-medium hover:bg-[#5de8ac]"
-          >
+        <div className="flex flex-wrap items-center gap-5 pt-2">
+          <Link href="/play" className="start-btn rounded-r-3xl rounded-l-lg px-6 h-11 inline-flex items-center font-bold italic text-white">
             開始遊戲
           </Link>
-          <Link href="/how-to-play" className="text-sm text-[#9aa0b0] hover:text-[#d8dbe6] underline underline-offset-4 decoration-[#2a2e38]">
+          <Link href="/how-to-play" className="text-[#1f5fd6] hover:underline underline-offset-4">
             看各應用程式的用法
           </Link>
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

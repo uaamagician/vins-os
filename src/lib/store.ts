@@ -8,6 +8,11 @@ let zCounter = 1;
 // apps that need more room than the standard 600×430 window
 const DEFAULT_SIZE: Partial<Record<AppId, { width: number; height: number }>> = {
   music: { width: 880, height: 540 },
+  mines: { width: 340, height: 440 },
+  snake: { width: 460, height: 520 },
+  paint: { width: 760, height: 520 },
+  pomodoro: { width: 360, height: 420 },
+  monitor: { width: 560, height: 440 },
   store: { width: 720, height: 500 },
   gigs: { width: 660, height: 500 },
   knowledge: { width: 720, height: 500 },

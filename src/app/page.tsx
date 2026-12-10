@@ -1,118 +1,205 @@
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
-import BootLine from "@/components/BootLine";
 import PlayButton from "@/components/PlayButton";
-import TerminalWindow from "@/components/TerminalWindow";
+import HeroScene from "@/components/HeroScene";
+import SiteWindow from "@/components/SiteWindow";
+import SiteFooter from "@/components/SiteFooter";
+import AppTile from "@/components/AppTile";
+import type { AppId } from "@/lib/types";
 
-const THREADS = [
-  { label: "學業", note: "交報告、小組作業,日常還是要過" },
-  { label: "好奇", note: "部落格教學,從看懂原理開始" },
-  { label: "賺錢", note: "有人開始願意付錢請你動手" },
-  { label: "調查", note: "錢的另一頭,到底是誰" },
-  { label: "人際", note: "朋友、教授,各自看到不同的你" },
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const STORE_EXTRAS: { id: AppId; name: string; note: string }[] = [
+  { id: "mines", name: "踩地雷", note: "經典的九乘九,右鍵插旗。第一下永遠不會踩到。" },
+  { id: "snake", name: "封包貪食蛇", note: "吃封包、避開防火牆,吃越多跑越快。" },
+  { id: "paint", name: "小畫家", note: "幾支筆、幾個顏色,畫完可以存成桌布。" },
+  { id: "pomodoro", name: "番茄鐘", note: "專心二十五分鐘,休息五分鐘。" },
+  { id: "monitor", name: "系統監視器", note: "看看電腦現在跑著哪些程式,有沒有不認識的。" },
 ];
 
-const PATH = [
-  { step: "STEP 1", title: "先備知識", note: "網站、資料庫、SQL 基礎,以及為什麼要有授權。十分鐘。", href: "/learn" },
-  { step: "STEP 2", title: "玩法說明", note: "桌面上每個應用程式能做什麼,終端機怎麼用。", href: "/how-to-play" },
-  { step: "STEP 3", title: "故事背景", note: "你是誰、這學期發生了什麼事。", href: "/story" },
+const READ_FIRST = [
+  { title: "先備知識", note: "網站、資料庫、SQL 是什麼,以及為什麼測試前一定要有授權。大約十分鐘。", href: "/learn" },
+  { title: "玩法說明", note: "桌面上每個應用程式能做什麼,終端機要怎麼打字。", href: "/how-to-play" },
+  { title: "故事背景", note: "你是誰,這學期發生了什麼事。", href: "/story" },
 ];
 
 const FAQ = [
-  { q: "這遊戲會真的攻擊網站嗎?", a: "不會。所有「入侵」都只發生在你瀏覽器裡的一個假資料庫,不會連到任何真實網站,也不會送出任何資料。" },
-  { q: "我完全不會寫程式可以玩嗎?", a: "可以。講義、部落格和終端機提示會一步一步帶你,桌面上永遠有一張「下一步」便利貼提醒你現在該做什麼。遊戲裡學到的觀念會收進桌面上的「知識庫」。" },
-  { q: "遊戲裡的錢是怎麼來的?為什麼查資料庫能賺錢?", a: "委託付的其實是「測試結果」或「解決問題」的錢,不是資料本身。遊戲裡有正規案子、說不清楚的案子、匿名委託三種,後果各不相同,現實對照寫在「先備知識」。" },
-  { q: "卡關了怎麼辦?", a: "先看桌面右上角的「下一步」便利貼,再翻瀏覽器裡的講義與部落格。終端機連續失敗幾次會自動給提示,備忘錄也列著任務清單,還可以問問 AI 助手,不過它目前只會給預設回覆。" },
-  { q: "進度會不見嗎?", a: "遊戲自動存檔在這個瀏覽器。開始選單的「關機」會存檔並回到這裡,之後按「繼續遊戲」。換瀏覽器要用設定裡的匯出/匯入存檔。" },
+  { q: "這遊戲會真的攻擊網站嗎?", a: "不會。所有攻擊都只打在你瀏覽器裡的一個假資料庫,不會連到任何真實網站,也不會送出任何資料。" },
+  { q: "完全不會寫程式也能玩嗎?", a: "可以。第一次進入遊戲會有手把手導覽,一路帶你做到第一章結束。之後桌面右上角的「下一步」便利貼會跟著劇情提醒你,終端機也會在你卡住時一條一條給提示。" },
+  { q: "遊戲裡的錢是怎麼來的?", a: "委託付的是「測試結果」或「解決問題」的錢,不是資料本身。遊戲裡有正規案子、說不清楚的案子、匿名委託三種,後果各不相同,現實中的對照寫在「先備知識」。" },
+  { q: "卡關了怎麼辦?", a: "先看桌面右上角的「下一步」便利貼,再翻瀏覽器裡的講義和論壇。終端機連續失敗幾次會自動給更明確的提示,備忘錄也列著任務清單。" },
+  { q: "可以用手機玩嗎?", a: "遊戲本體是一台電腦桌面,要拖曳視窗、打指令,目前建議用電腦或平板。這個網站本身在手機上可以正常閱讀。" },
+  { q: "進度會不見嗎?", a: "遊戲會自動存檔在這個瀏覽器。開始選單的「關機」會存檔並回到這裡,下次按「繼續遊戲」。換瀏覽器時,用設定裡的匯出與匯入存檔。" },
 ];
 
 export default function Home() {
   return (
-    <div className="flex-1 flex flex-col bg-[#0b0d12] text-[#d8dbe6]">
+    <div className="site flex-1 flex flex-col">
       <SiteNav />
-      <div className="vins-grid-bg">
-        <main className="max-w-3xl w-full mx-auto px-6 pt-16 pb-6 flex flex-col gap-4">
-          <h1 className="font-mono text-4xl sm:text-5xl font-semibold tracking-tight">
-            VINS<span className="text-[#3ddc97]">_</span>OS
-          </h1>
-          <p className="text-[#9aa0b0] max-w-xl leading-relaxed">
-            你是數位科技設計系的學生,這學期修了資訊安全概論。登入後,你會接手一台真的能操作的假電腦:
-            信箱、瀏覽器、筆記、終端機都在桌面上。委託接得越多,你在終端機裡打下的指令也越接近真正的 SQL Injection、授權和通報。
-          </p>
 
-          <TerminalWindow title="vins-os — boot log" className="mt-2">
-            <div className="flex flex-col gap-1.5 font-mono text-[12px] leading-relaxed">
-              <BootLine text="vins-os login: ready. loading session..." />
-              <div className="text-[#5a7a8a]">$ whoami</div>
-              <div className="text-[#9aa0b0] pl-3">數位科技設計系學生,正在讀資安概論</div>
-              <div className="text-[#5a7a8a]">$ cat objective.txt</div>
-              <div className="text-[#9aa0b0] pl-3">在不碰真實系統的前提下,搞懂 SQL Injection 跟它的後果</div>
-              <div className="text-[#5a7a8a]">$ connect vins-os</div>
-              <div className="text-[#3ddc97] pl-3">已連線。輸入 play 開始。</div>
-            </div>
-          </TerminalWindow>
-
-          <div className="flex items-start gap-5 pt-1">
-            <PlayButton />
-            <Link href="/learn" className="text-sm text-[#9aa0b0] hover:text-[#d8dbe6] underline underline-offset-4 decoration-[#2a2e38] pt-2.5">
-              先備知識
-            </Link>
-            <Link href="/story" className="text-sm text-[#9aa0b0] hover:text-[#d8dbe6] underline underline-offset-4 decoration-[#2a2e38] pt-2.5">
-              了解故事背景
-            </Link>
+      <section
+        className="relative flex flex-col bg-cover bg-bottom min-h-[calc(100svh-3.5rem)]"
+        style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }}
+      >
+        <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-12 sm:pt-16 pb-10 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
+          <div className="flex flex-col gap-5 max-w-xl">
+            <h1 className="font-hand fs-1 font-bold text-[#0b2a6b] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">
+              期中報告寫到一半,有人出錢要你查一家小店的資料庫。
+            </h1>
+            <p className="leading-8 text-[#13203f] bg-white/70 backdrop-blur-sm rounded-lg px-4 py-3">
+              VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。你會拿到一台假的電腦,讀信、接案,在終端機裡搞懂 SQL Injection 是怎麼發生的,
+              再決定查到的東西要交給誰。所有操作都只發生在遊戲內建的假資料庫上。
+            </p>
+            <p className="sm:hidden bg-[#fffbe6] border border-[#e3c86a] rounded-lg px-4 py-2">
+              遊戲畫面是一台電腦桌面,建議用電腦或平板開啟。
+            </p>
           </div>
-        </main>
-      </div>
-
-      <main className="max-w-3xl w-full mx-auto px-6 pb-20 flex flex-col gap-10">
-        <div className="pt-4">
-          <div className="font-mono text-xs text-[#5a5f6e] mb-3">{"// "}同時進行的故事線</div>
-          <TerminalWindow title="story.log">
-            <div className="flex flex-col divide-y divide-[#1a1d26]">
-              {THREADS.map((t) => (
-                <div key={t.label} className="flex items-baseline gap-4 py-2.5 first:pt-0 last:pb-0">
-                  <span className="font-mono text-sm text-[#3ddc97] w-12 shrink-0">{t.label}</span>
-                  <span className="text-sm text-[#9aa0b0]">{t.note}</span>
-                </div>
-              ))}
-            </div>
-          </TerminalWindow>
+          <HeroScene />
         </div>
 
-        <div>
-          <div className="font-mono text-xs text-[#5a5f6e] mb-3">{"// "}開始前,建議這樣讀</div>
-          <div className="grid sm:grid-cols-3 gap-3">
-            {PATH.map((p) => (
-              <Link
-                key={p.href}
-                href={p.href}
-                className="rounded-lg border border-[#1f232c] bg-[#0f1219] p-4 hover:border-[#3ddc97]/40 hover:bg-[#121722] flex flex-col gap-1.5 transition-colors"
-              >
-                <span className="font-mono text-xs text-[#3ddc97]">{p.step}</span>
-                <span className="text-sm text-[#d8dbe6]">{p.title}</span>
-                <span className="text-xs text-[#7a8094] leading-5">{p.note}</span>
-              </Link>
+        <div className="luna-task w-full">
+          <div className="max-w-6xl mx-auto h-14 px-2 sm:px-5 flex items-center gap-2 sm:gap-3 text-white">
+            <PlayButton />
+          </div>
+        </div>
+      </section>
+
+      <main className="w-full max-w-6xl mx-auto px-5">
+        <section className="py-16 sm:py-20 flex flex-col gap-14">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">你在這台電腦上做的事</h2>
+
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="flex flex-col gap-3 max-w-prose">
+              <h3 className="fs-2 font-bold">每天都有新的信</h3>
+              <p className="leading-8 text-[#4a5878]">
+                助教催期中報告,小文問你怎麼都不出來吃飯,匿名的中間人開了價。你回的每一封信,都會改變之後收到什麼。
+              </p>
+            </div>
+            <SiteWindow title="郵件:北灣小舖">
+              <div className="p-4 flex flex-col gap-3">
+                <div>
+                  <div className="font-bold">中間人</div>
+                  <div className="text-[#4a5878]">寄給你</div>
+                </div>
+                <p className="leading-7">
+                  部落格那邊把你的聯絡方式給我了。北灣小舖賣二手家具和露營用品,最近有人說搜尋頁會出現店家內部的資訊。委託人願意先談價錢,名字暫時不公開。
+                </p>
+                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-1">
+                  {["好,我接。", "讓我再想想。", "先從北灣小舖的公開信箱確認授權。"].map((r) => (
+                    <span key={r} className="rounded-md border border-[#9db8ea] bg-[#eef4fc] px-3 py-1.5">
+                      {r}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </SiteWindow>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="flex flex-col gap-3 max-w-prose lg:order-2">
+              <h3 className="fs-2 font-bold">看懂一行查詢怎麼被保護</h3>
+              <p className="leading-8 text-[#4a5878]">
+                終端機連著一個假的資料庫。第一站是校園圖書館:它把你的關鍵字當成參數送出,打什麼符號都只會被當成文字。
+                之後你會遇到寫得沒那麼好的系統,也會在講義和論壇裡讀到它們為什麼出事、該怎麼修。
+              </p>
+            </div>
+            <SiteWindow title="終端機" dark className="lg:order-1">
+              <div className="font-mono px-4 py-3 leading-8 break-all">
+                <div className="text-[#7a8094]">$ connect school.library</div>
+                <div>已連線。這是校園圖書館的館藏查詢。</div>
+                <div className="mt-1">
+                  <span className="text-emerald-400">$ </span>search 資料庫
+                </div>
+                <div className="text-[#9aa0b0]">[館藏系統] 執行的查詢:SELECT title, author FROM books WHERE title LIKE ?</div>
+                <div>  《資料庫系統概論》 陳志宏</div>
+                <div className="text-[#9fe8c7]">[AI 助手] 資料和指令是分開送出的,這就是參數化查詢。</div>
+              </div>
+            </SiteWindow>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="flex flex-col gap-3 max-w-prose">
+              <h3 className="fs-2 font-bold">查到之後,交給誰</h3>
+              <p className="leading-8 text-[#4a5878]">
+                交給付錢的人,寫信通知店家,或交回給助教寫進報告。每個選擇都會收到不同的信,學期末走向三個結局之一。
+              </p>
+            </div>
+            <SiteWindow title="郵件:學期末">
+              <ul>
+                {[
+                  ["資訊安全概論 教授", "期末發表邀請"],
+                  ["學務處", "約談通知"],
+                  ["小文", "我們還在這裡"],
+                ].map(([from, subject]) => (
+                  <li key={subject} className="flex items-center gap-3 px-4 py-3 border-b border-[#e3ebfb] last:border-0">
+                    <span className="w-2 h-2 rounded-full bg-[#1f5fd6] shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block font-bold truncate">{from}</span>
+                      <span className="block text-[#4a5878] truncate">{subject}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </SiteWindow>
+          </div>
+        </section>
+
+        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <div className="flex flex-col gap-4 max-w-prose">
+            <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">累了就去商店逛逛</h2>
+            <p className="leading-8 text-[#4a5878]">
+              Wave 商店裡除了劇情會用到的工具,也有幾個跟主線無關的小程式。報告寫不下去的時候,掃個雷、畫張圖,番茄鐘響了再回來。
+            </p>
+          </div>
+          <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+            {STORE_EXTRAS.map((a) => (
+              <li key={a.id} className="flex gap-4 items-start">
+                <AppTile id={a.id} size={44} />
+                <span className="flex flex-col gap-1">
+                  <span className="font-bold">{a.name}</span>
+                  <span className="text-[#4a5878] leading-7">{a.note}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] flex flex-col gap-8">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">開始前,可以照這個順序讀</h2>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {READ_FIRST.map((p, i) => (
+              <li key={p.href}>
+                <Link href={p.href} className="group flex gap-4 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">
+                  <span className="font-mono font-bold text-[#1f5fd6] pt-0.5">{i + 1}</span>
+                  <span className="flex flex-col gap-1.5">
+                    <span className="font-bold group-hover:underline underline-offset-4">{p.title}</span>
+                    <span className="text-[#4a5878] leading-7">{p.note}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">常見問題</h2>
+          <div className="flex flex-col divide-y divide-[#d3e0f5] border-y border-[#d3e0f5]">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="cursor-pointer font-bold list-none flex justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span className="text-[#1f5fd6] group-open:rotate-45 transition-transform" aria-hidden>
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 leading-8 text-[#4a5878] max-w-prose">{f.a}</p>
+              </details>
             ))}
           </div>
-        </div>
-
-        <div>
-          <div className="font-mono text-xs text-[#5a5f6e] mb-3">{"// "}常見問題</div>
-          <TerminalWindow title="faq.md">
-            <div className="flex flex-col divide-y divide-[#1a1d26]">
-              {FAQ.map((f) => (
-                <details key={f.q} className="py-3 first:pt-0 last:pb-0">
-                  <summary className="cursor-pointer text-sm text-[#d8dbe6] marker:text-[#3ddc97]">{f.q}</summary>
-                  <p className="mt-2 text-sm text-[#7a8094] leading-6 max-w-[62ch]">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </TerminalWindow>
-        </div>
+        </section>
       </main>
-      <footer className="text-center text-xs text-[#5a5f6e] py-6 font-mono border-t border-[#1a1d26]">
-        本作品僅供教學與課程作業使用,劇情與系統皆為虛構。
-      </footer>
+
+      <SiteFooter />
     </div>
   );
 }

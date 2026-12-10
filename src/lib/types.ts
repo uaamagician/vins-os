@@ -14,7 +14,12 @@ export type AppId =
   | "viewer"
   | "archive"
   | "antivirus"
-  | "music";
+  | "music"
+  | "mines"
+  | "snake"
+  | "paint"
+  | "pomodoro"
+  | "monitor";
 
 export interface WindowState {
   id: string;
@@ -79,4 +84,9 @@ export const APP_META: Record<AppId, { label: string; icon: string }> = {
   archive: { label: "拉鍊精靈", icon: "🗜️" },
   antivirus: { label: "小盾防護", icon: "🛡️" },
   music: { label: "Lofi 小站", icon: "🎵" },
+  mines: { label: "踩地雷", icon: "💣" },
+  snake: { label: "封包貪食蛇", icon: "🐍" },
+  paint: { label: "小畫家", icon: "🎨" },
+  pomodoro: { label: "番茄鐘", icon: "🍅" },
+  monitor: { label: "系統監視器", icon: "📊" },
 };

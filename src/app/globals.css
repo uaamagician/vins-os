@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0d12;
-  --foreground: #d8dbe6;
+  --background: #eef4fc;
+  --foreground: #13203f;
 }
 
 @theme inline {
@@ -15,23 +15,82 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+}
+
+/* Public site design tokens. Three hues (Luna blue, start-button green,
+   risk red-orange) and three type sizes, shared by every marketing page. */
+.site {
+  --luna: #1f5fd6;
+  --luna-deep: #0b3fa8;
+  --luna-soft: #dbe7fb;
+  --grass: #2e9e3e;
+  --grass-deep: #1d7a2b;
+  --alert: #e5532d;
+  --ink: #13203f;
+  --ink-soft: #4a5878;
+  --mist: #eef4fc;
+  --fs-1: clamp(2.1rem, 4.4vw, 3.6rem);
+  --fs-2: 1.375rem;
+  --fs-3: 1rem;
+  background: var(--mist);
+  color: var(--ink);
+  font-size: var(--fs-3);
+}
+.font-hand {
+  font-family: var(--font-wenkai), "Kaiti TC", "DFKai-SB", serif;
+}
+.fs-1 { font-size: var(--fs-1); line-height: 1.2; }
+.fs-2 { font-size: var(--fs-2); line-height: 1.4; }
+.fs-3 { font-size: var(--fs-3); }
+
+/* XP-style chrome reused by the hero scene, nav and taskbar. */
+.luna-bar {
+  background: linear-gradient(180deg, #3d8bf2 0%, #1f5fd6 45%, #184fb8 100%);
+}
+.luna-task {
+  background: linear-gradient(180deg, #3a80ee 0%, #245edc 12%, #1f55c9 88%, #17409b 100%);
+}
+.start-btn {
+  background: linear-gradient(180deg, #5bc65f 0%, #3aa53f 45%, #2b8a30 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset -2px 0 4px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.start-btn:hover { filter: brightness(1.08); }
+.start-btn:active { filter: brightness(0.95); }
+.task-btn {
+  background: linear-gradient(180deg, #4b93f5 0%, #3474e0 100%);
+  border: 1px solid #1a49ad;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.task-btn:hover { filter: brightness(1.1); }
+
+.site :focus-visible {
+  outline: 3px solid #ffb21e;
+  outline-offset: 2px;
+}
+
+@keyframes vins-caret {
+  50% { opacity: 0; }
+}
+.vins-caret {
+  animation: vins-caret 1s steps(1) infinite;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #343a49 transparent;
+  scrollbar-color: #8fa3c7 transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #343a49;
+  background: #8fa3c7;
   border-radius: 4px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: #464e62;
+  background: #6f86b0;
 }
 
 @keyframes vins-pulse {

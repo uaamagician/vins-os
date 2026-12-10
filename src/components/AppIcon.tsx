@@ -120,6 +120,42 @@ const PATHS: Record<AppId, React.ReactNode> = {
       <circle cx="15.8" cy="15.5" r="2.2" />
     </>
   ),
+  mines: (
+    <>
+      <circle cx="12" cy="13" r="5.5" />
+      <path d="M12 4v3M12 19v1M5 13H3.5M20.5 13H19M7 8l-1.2-1.2M17 8l1.2-1.2" />
+      <circle cx="10" cy="11" r="1" />
+    </>
+  ),
+  snake: (
+    <>
+      <path d="M5 17.5c0-2.5 2-3.5 4-3.5h6c2 0 4-1 4-3.5S17 7 15 7H9" />
+      <circle cx="7.5" cy="7" r="2" />
+      <path d="M19 17.5h-3" />
+    </>
+  ),
+  paint: (
+    <>
+      <path d="M12 3.5c-4.7 0-8.5 3.5-8.5 7.8 0 3 2.4 4.2 4.3 3.4 1.4-.6 2.6.2 2.4 1.7-.3 2 .9 4.1 3.6 4.1 4 0 6.7-4 6.7-8.7 0-4.7-3.8-8.3-8.5-8.3z" />
+      <circle cx="8" cy="10" r="1" />
+      <circle cx="12" cy="7.5" r="1" />
+      <circle cx="16" cy="10" r="1" />
+    </>
+  ),
+  pomodoro: (
+    <>
+      <circle cx="12" cy="13.5" r="7" />
+      <path d="M12 6.5c0-1.5.8-2.6 2.3-3M9.5 6.8L12 8.5l2.5-1.7" />
+      <path d="M12 10.5v3.2l2 1.5" />
+    </>
+  ),
+  monitor: (
+    <>
+      <rect x="3" y="4.5" width="18" height="12" rx="1.5" />
+      <path d="M6 13l3-3.5 2.5 2 3.5-4.5L18 10" />
+      <path d="M9 20h6M12 16.5V20" />
+    </>
+  ),
 };
 
 export default function AppIcon({ id, className, style }: { id: AppId; className?: string; style?: React.CSSProperties }) {

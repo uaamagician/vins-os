@@ -36,6 +36,11 @@ const ALL_ICON_ORDER: AppId[] = [
   "antivirus",
   "music",
   "knowledge",
+  "monitor",
+  "pomodoro",
+  "mines",
+  "snake",
+  "paint",
 ];
 
 // These never needed a story trigger — always show them regardless of what

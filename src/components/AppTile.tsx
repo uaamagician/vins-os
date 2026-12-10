@@ -19,6 +19,11 @@ const TILE: Record<AppId, { bg: string; glyph?: string }> = {
   antivirus: { bg: "linear-gradient(180deg,#34dbc3 0%,#0b7f76 100%)" },
   music: { bg: "linear-gradient(180deg,#ff6a77 0%,#f2183a 100%)" },
   knowledge: { bg: "linear-gradient(180deg,#ffb340 0%,#ff7a00 100%)" },
+  mines: { bg: "linear-gradient(180deg,#d6dbe4 0%,#8a93a6 100%)", glyph: "#1d2433" },
+  snake: { bg: "linear-gradient(180deg,#7ee07a 0%,#22943a 100%)" },
+  paint: { bg: "linear-gradient(180deg,#ff9ad0 0%,#d9409a 100%)" },
+  pomodoro: { bg: "linear-gradient(180deg,#ff8a6b 0%,#e2402a 100%)" },
+  monitor: { bg: "linear-gradient(180deg,#5b6a8c 0%,#253049 100%)" },
 };
 
 export default function AppTile({ id, size = 56 }: { id: AppId; size?: number }) {
