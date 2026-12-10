@@ -44,7 +44,19 @@ export const TRACKS: Track[] = [
     len: 75.179,
     list: "lofi",
     color: "from-[#e2af85] to-[#845954]",
-    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/chen-zao.mp3`,
+    // A new file name on every re-encode: browsers cache media by URL and can
+    // splice cached bytes of an old encode into a new one, which goes silent mid-song.
+    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/chen-zao-v2.mp3`,
+  },
+  {
+    id: "stage-night",
+    title: "舞台現場",
+    artist: "Lofi 小站",
+    album: "錄音選曲",
+    len: 208.307,
+    list: "lofi",
+    color: "from-[#3b63c9] to-[#c2183a]",
+    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/stage-night.mp3`,
   },
   {
     id: "t4", title: "小文的睡前清單", artist: "小文推薦", album: "朋友推薦", len: 48, list: "friend",
