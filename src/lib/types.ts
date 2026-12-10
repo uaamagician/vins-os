@@ -74,7 +74,7 @@ export const APP_META: Record<AppId, { label: string; icon: string }> = {
   browser: { label: "Wave 瀏覽器", icon: "🌐" },
   notes: { label: "備忘錄", icon: "📝" },
   terminal: { label: "終端機", icon: "⌨️" },
-  assistant: { label: "AI 助手", icon: "💧" },
+  assistant: { label: "AI 助手", icon: "💡" },
   chat: { label: "Wave 聊天", icon: "💬" },
   folder: { label: "資料夾", icon: "📁" },
   trash: { label: "垃圾桶", icon: "🗑️" },

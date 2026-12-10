@@ -65,21 +65,30 @@ const ICONS: Record<AppId, Draw> = {
       <rect x="19.5" y="29" width="9" height="2.3" rx="1" fill="#5df28f" />
     </>
   ),
+  // A hint lamp: the assistant hands out one hint at a time, and the
+  // filament inside is drawn as a tiny circuit so it still reads as "AI".
   assistant: (g) => (
     <>
       <defs>
-        <Lin id={g("a")} from="#a6ecff" to="#3c86f0" />
+        <Lin id={g("a")} from="#fffbe0" to="#ffc61f" />
+        <Lin id={g("b")} from="#f2f5fa" to="#8f9cb2" />
       </defs>
-      <path d="M24 5.5S39 19 39 29.5a15 15 0 0 1-30 0C9 19 24 5.5 24 5.5z" fill={`url(#${g("a")})`} stroke="#2563c9" strokeWidth="1.3" />
-      <ellipse cx="17.5" cy="19" rx="3.2" ry="5" fill="#fff" opacity=".55" transform="rotate(28 17.5 19)" />
-      <ellipse cx="19.2" cy="29.5" rx="2" ry="2.7" fill="#10305f" />
-      <ellipse cx="28.8" cy="29.5" rx="2" ry="2.7" fill="#10305f" />
-      <circle cx="19.9" cy="28.5" r=".8" fill="#fff" />
-      <circle cx="29.5" cy="28.5" r=".8" fill="#fff" />
-      <ellipse cx="14.8" cy="34" rx="2.6" ry="1.6" fill="#ff9ec4" opacity=".85" />
-      <ellipse cx="33.2" cy="34" rx="2.6" ry="1.6" fill="#ff9ec4" opacity=".85" />
-      <path d="M21.3 34.2q2.7 2.6 5.4 0" stroke="#10305f" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-      <path d="M39 6.5l1.1 2.9 2.9 1.1-2.9 1.1L39 14.5l-1.1-2.9-2.9-1.1 2.9-1.1z" fill="#ffd34d" stroke="#d99a12" strokeWidth=".7" />
+      <path d="M8 13.5h3.2M36.8 13.5H40M11.5 4.5l2.2 2.2M36.5 4.5l-2.2 2.2" stroke="#ffb300" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M24 4.5a13 13 0 0 0-8.2 23.1c1.7 1.4 2.7 3.2 2.7 5.2h11c0-2 1-3.8 2.7-5.2A13 13 0 0 0 24 4.5z"
+        fill={`url(#${g("a")})`}
+        stroke="#c98a0a"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="18.2" cy="12.5" rx="2.6" ry="4.6" fill="#fff" opacity=".75" transform="rotate(32 18.2 12.5)" />
+      <path d="M24 32.5V24m0 0-4.6-4.6M24 24l4.6-4.6M24 24v-8" stroke="#b25e00" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="19.2" cy="19.2" r="2" fill="#fff" stroke="#b25e00" strokeWidth="1.4" />
+      <circle cx="28.8" cy="19.2" r="2" fill="#fff" stroke="#b25e00" strokeWidth="1.4" />
+      <circle cx="24" cy="15" r="2" fill="#fff" stroke="#b25e00" strokeWidth="1.4" />
+      <rect x="18" y="32.6" width="12" height="3.4" rx="1.2" fill={`url(#${g("b")})`} stroke="#5d6a80" strokeWidth="1" />
+      <rect x="18.6" y="36" width="10.8" height="3.2" rx="1.2" fill={`url(#${g("b")})`} stroke="#5d6a80" strokeWidth="1" />
+      <path d="M20.4 39.2h7.2l-1.6 3.3h-4z" fill="#4d566a" />
     </>
   ),
   chat: () => (
