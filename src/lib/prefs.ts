@@ -2,6 +2,14 @@ export type WallpaperId = "bliss" | "sunset" | "night" | "aurora" | "custom";
 export type ThemeId = "blue" | "green" | "pink" | "purple" | "orange" | "graphite";
 export type IconSizeId = "sm" | "md" | "lg";
 
+export interface Sticky {
+  id: number;
+  x: number;
+  y: number;
+  text: string;
+  color: "yellow" | "pink" | "blue" | "green";
+}
+
 export interface Prefs {
   wallpaper: WallpaperId;
   customWallpaper: string | null;
@@ -10,6 +18,7 @@ export interface Prefs {
   browserHome: string;
   browserDark: boolean;
   showBookmarks: boolean;
+  stickies: Sticky[];
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -20,6 +29,7 @@ export const DEFAULT_PREFS: Prefs = {
   browserHome: "wave://home",
   browserDark: false,
   showBookmarks: true,
+  stickies: [],
 };
 
 export const ICON_SIZES: { id: IconSizeId; label: string; px: number }[] = [

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
+import { useContextMenu, type MenuItem } from "@/lib/contextMenu";
 import { FILES, type FileKind } from "@/lib/files";
 import { avActive, hasApp } from "@/lib/security";
 
@@ -40,6 +41,49 @@ export default function FolderApp() {
   const inTrash = available.filter((f) => trash.includes(f.name));
   const visible = available.filter((f) => f.folder === folder && !trash.includes(f.name));
   const current = available.find((f) => f.name === selected && !trash.includes(f.name)) ?? null;
+
+  // A stable, made-up date per file so 「內容」 always shows the same thing.
+  function fakeDate(name: string, offset = 0) {
+    const h = [...name].reduce((a, c) => a + c.charCodeAt(0), 0);
+    const d = new Date(2026, 8, 1 + ((h + offset) % 70), 9 + (h % 13), h % 60);
+    return d.toLocaleString("zh-TW", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function fileMenu(f: (typeof available)[number]): MenuItem[] {
+    const items: MenuItem[] = [{ label: "開啟", bold: true, onClick: () => setSelected(f.name) }];
+    if (f.kind === "img")
+      items.push({ label: "用喵看圖開啟", disabled: !game.unlockedApps.includes("viewer"), onClick: () => openApp("viewer", f.name) });
+    if (f.kind === "zip")
+      items.push({ label: "用拉鍊精靈開啟", disabled: !game.unlockedApps.includes("archive"), onClick: () => openApp("archive", f.name) });
+    items.push(
+      { sep: true },
+      { label: "丟進垃圾桶", danger: true, onClick: () => moveToTrash(f.name) },
+      { sep: true },
+      {
+        label: "內容",
+        onClick: () =>
+          useContextMenu.getState().showProps({
+            title: `${f.name} 內容`,
+            icon: (
+              <span className={`w-9 h-11 rounded-md bg-gradient-to-b ${KIND_STYLE[f.kind].bg} flex items-end justify-center pb-1 text-[9px] font-bold text-white shadow`}>
+                {KIND_STYLE[f.kind].label}
+              </span>
+            ),
+            heading: f.name,
+            rows: [
+              ["類型", `${KIND_STYLE[f.kind].label} 檔案`],
+              ["位置", `我的電腦\\${f.folder}`],
+              ["大小", f.size],
+              ["建立日期", fakeDate(f.name)],
+              ["修改日期", fakeDate(f.name, 3)],
+              ["屬性", f.kind === "exe" ? "可執行檔(來源不明)" : "一般"],
+            ],
+            note: f.kind === "exe" ? "這個檔案沒有數位簽章。執行之前,想清楚它是從哪來的。" : undefined,
+          }),
+      }
+    );
+    return items;
+  }
 
   function moveToTrash(name: string) {
     patchGame({ trashItems: [...trash, name] });
@@ -136,6 +180,7 @@ export default function FolderApp() {
                 <button
                   key={f.name}
                   onClick={() => setSelected(f.name)}
+                  onContextMenu={(e) => useContextMenu.getState().openMenu(e, fileMenu(f))}
                   className={`flex flex-col items-center gap-1.5 p-2 rounded-lg border ${
                     selected === f.name ? "border-[var(--accent)] bg-white shadow-sm" : "border-transparent hover:bg-white/80"
                   }`}

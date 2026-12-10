@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { writeAutosave } from "@/lib/saves";
 import AppIcon from "./AppIcon";
+import { useContextMenu } from "@/lib/contextMenu";
+import { taskbarMenu, windowMenu } from "@/lib/menus";
 import AppTile from "./AppTile";
 import { avActive } from "@/lib/security";
 import { TRACKS, useMusic } from "@/lib/music";
@@ -119,7 +121,10 @@ export default function Taskbar() {
           </div>
         </>
       )}
-      <div className="absolute bottom-0 left-0 right-0 h-11 t-task flex items-center pr-2 gap-2 z-[9999]">
+      <div
+        className="absolute bottom-0 left-0 right-0 h-11 t-task flex items-center pr-2 gap-2 z-[9999]"
+        onContextMenu={(e) => useContextMenu.getState().openMenu(e, taskbarMenu())}
+      >
         <button
           data-tour="taskbar-start"
           onClick={() => setMenuOpen((v) => !v)}
@@ -134,6 +139,7 @@ export default function Taskbar() {
             <button
               key={w.id}
               onClick={() => focusWindow(w.id)}
+              onContextMenu={(e) => useContextMenu.getState().openMenu(e, windowMenu(w))}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs border ${
                 w.minimized
                   ? "t-taskbtn-off text-white/90"

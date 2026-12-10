@@ -6,6 +6,8 @@ import { useDesktopStore } from "@/lib/store";
 import { ICON_SIZES } from "@/lib/prefs";
 import AppTile from "./AppTile";
 import { unreadChat } from "@/lib/chat";
+import { useContextMenu } from "@/lib/contextMenu";
+import { iconMenu } from "@/lib/menus";
 
 const DRAG_THRESHOLD = 4;
 
@@ -65,7 +67,8 @@ export default function DesktopIcon({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onDoubleClick={() => onOpen(appId)}
-      className="absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none hover:bg-white/20 focus:bg-[#2f6fd8]/40 outline-none touch-none"
+      onContextMenu={(e) => useContextMenu.getState().openMenu(e, iconMenu(appId))}
+      className="vins-fadein absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none hover:bg-white/20 focus:bg-[#2f6fd8]/40 outline-none touch-none"
     >
       <span className="relative">
         <AppTile id={appId} size={px} />

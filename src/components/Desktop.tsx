@@ -18,6 +18,11 @@ import Wallpaper from "./Wallpaper";
 import { THEMES, DEFAULT_PREFS } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
 import ChatWatcher from "./ChatWatcher";
+import ContextMenu from "./ContextMenu";
+import StickyNotes from "./StickyNotes";
+import { useContextMenu } from "@/lib/contextMenu";
+import { desktopMenu } from "@/lib/menus";
+import { useEffect } from "react";
 import { AppId } from "@/lib/types";
 
 const ALL_ICON_ORDER: AppId[] = [
@@ -73,6 +78,21 @@ export default function Desktop() {
   const iconPositions = useDesktopStore((s) => s.iconPositions);
   const moveIcon = useDesktopStore((s) => s.moveIcon);
   const prefs = useDesktopStore((s) => s.prefs);
+  const risk = useDesktopStore((s) => s.game.risk);
+  const infected = useDesktopStore((s) => s.game.flags.infected === true);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refresh = () => setRefreshKey((k) => k + 1);
+
+  // F5 refreshes the desktop instead of reloading the whole page.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "F5") return;
+      e.preventDefault();
+      setRefreshKey((k) => k + 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const icons = ALL_ICON_ORDER.filter(
     (id) => ALWAYS_UNLOCKED.includes(id) || unlockedApps.includes(id)
@@ -82,15 +102,20 @@ export default function Desktop() {
     <div
       className="relative w-full h-screen overflow-hidden bg-[#74b9f5]"
       style={THEMES[loaded ? prefs.theme : DEFAULT_PREFS.theme].vars as React.CSSProperties}
+      onContextMenu={(e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest("input, textarea")) return;
+        useContextMenu.getState().openMenu(e, desktopMenu({ x: e.clientX, y: e.clientY }, refresh));
+      }}
     >
       {loaded && (
         <>
-          <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} />
+          <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} risk={risk} infected={infected} />
 
           {icons.map((id, i) => {
             const pos = iconPositions[id] ?? defaultIconPos(i);
             return (
-              <DesktopIcon key={id} appId={id} x={pos.x} y={pos.y} onOpen={openApp} onMove={moveIcon} />
+              <DesktopIcon key={`${id}-${refreshKey}`} appId={id} x={pos.x} y={pos.y} onOpen={openApp} onMove={moveIcon} />
             );
           })}
 
@@ -102,6 +127,7 @@ export default function Desktop() {
             ))}
           </AnimatePresence>
 
+          <StickyNotes />
           <Taskbar />
           <StatusIsland />
           <KnowledgeNote />
@@ -110,6 +136,7 @@ export default function Desktop() {
           <MusicEngine />
           <ChatWatcher />
           <ToastHost />
+          <ContextMenu />
         </>
       )}
       <StartFlow stage={stage} setStage={setStage} />

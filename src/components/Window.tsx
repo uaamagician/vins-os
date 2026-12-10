@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { WindowState, APP_META } from "@/lib/types";
 import { useDesktopStore } from "@/lib/store";
 import AppIcon from "./AppIcon";
+import { useContextMenu } from "@/lib/contextMenu";
+import { windowMenu } from "@/lib/menus";
 
 const MIN_W = 320;
 const MIN_H = 220;
@@ -105,6 +107,13 @@ export default function Window({
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.15 }}
       onMouseDown={() => focusWindow(win.id)}
+      onContextMenu={(e) => {
+        // Inside a window only text fields get the browser's own menu.
+        const t = e.target as HTMLElement;
+        if (t.closest("input, textarea, [contenteditable=true]")) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       className={`absolute flex flex-col overflow-hidden border-[3px] ${
         maximized ? "rounded-none" : "rounded-t-xl rounded-b-md"
       } ${
@@ -123,6 +132,7 @@ export default function Window({
       <div
         onMouseDown={onDragStart}
         onDoubleClick={() => toggleMaximize(win.id)}
+        onContextMenu={(e) => useContextMenu.getState().openMenu(e, windowMenu(win))}
         className={`flex items-center justify-between px-2.5 py-1.5 select-none ${
           maximized ? "cursor-default" : "cursor-move"
         } ${

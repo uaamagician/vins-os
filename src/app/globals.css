@@ -163,3 +163,10 @@ body {
     transparent 3px
   );
 }
+
+@keyframes vins-fadein {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+.vins-fadein { animation: vins-fadein 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .vins-fadein { animation: none; } }
