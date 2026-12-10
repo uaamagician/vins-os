@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useContextMenu } from "@/lib/contextMenu";
+import { WinControls } from "./VinsChrome";
 
 export default function ContextMenu() {
   const menu = useContextMenu((s) => s.menu);
@@ -94,17 +95,11 @@ export default function ContextMenu() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96 }}
               onMouseDown={(e) => e.stopPropagation()}
-              className="w-[340px] rounded-lg overflow-hidden t-border border-[3px] shadow-[0_18px_40px_-10px_rgba(0,0,0,0.5)] bg-[#f3f6fb]"
+              className="w-[340px] rounded-[10px] overflow-hidden t-border border-2 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.5)] bg-[#f3f6fb]"
             >
-              <div className="t-title flex items-center justify-between px-2.5 py-1.5 text-white text-xs font-bold [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
+              <div className="t-title flex items-center justify-between pl-2.5 pr-1.5 h-8 text-white text-xs font-bold [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
                 <span>{dialog.title}</span>
-                <button
-                  onClick={closeProps}
-                  className="w-5 h-5 rounded-[3px] border border-white/70 bg-gradient-to-b from-[#e8826a] to-[#c4402a] leading-none text-[13px]"
-                  aria-label="關閉"
-                >
-                  ×
-                </button>
+                <WinControls closeOnly onClose={closeProps} />
               </div>
               <div className="p-4 text-[12.5px] text-[#16233d]">
                 <div className="flex items-center gap-3 pb-3 border-b border-[#d4dcea]">

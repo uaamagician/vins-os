@@ -7,7 +7,6 @@ import DesktopIcon from "./DesktopIcon";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
 import ToastHost from "./ToastHost";
-import StatusIsland from "./StatusIsland";
 import MusicEngine from "./MusicEngine";
 import KnowledgeNote from "./KnowledgeNote";
 import StoryGuideNote from "./StoryGuideNote";
@@ -129,7 +128,6 @@ export default function Desktop() {
 
           <StickyNotes />
           <Taskbar />
-          <StatusIsland />
           <KnowledgeNote />
           <StoryGuideNote />
           <OnboardingTour />

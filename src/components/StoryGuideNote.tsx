@@ -31,7 +31,7 @@ export default function StoryGuideNote() {
     <button
       data-tour="story-note"
       onClick={go}
-      className="absolute top-[10.5rem] right-4 z-[10] w-44 text-left -rotate-1 hover:rotate-0 transition-transform bg-[#d9f3ff] border border-[#9fd6ef] shadow-[0_6px_14px_rgba(10,60,80,0.2)] rounded-sm p-2.5 text-[11px] text-[#174a63] select-none"
+      className="absolute top-[6.5rem] right-4 z-[1] w-44 text-left -rotate-1 hover:rotate-0 transition-transform bg-[#d9f3ff] border border-[#9fd6ef] shadow-[0_6px_14px_rgba(10,60,80,0.2)] rounded-sm p-2.5 text-[11px] text-[#174a63] select-none"
       title="下一步"
     >
       <div className="flex items-center justify-between font-bold mb-1">

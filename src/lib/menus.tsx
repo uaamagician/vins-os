@@ -1,4 +1,5 @@
 import { useDesktopStore } from "./store";
+import { VinsMark } from "@/components/VinsChrome";
 import { useContextMenu, type MenuItem } from "./contextMenu";
 import { APP_META, type AppId, type WindowState } from "./types";
 import { APP_INFO } from "./appInfo";
@@ -78,7 +79,7 @@ export function showAbout() {
       : "宿舍網路";
   useContextMenu.getState().showProps({
     title: "系統內容",
-    icon: <span className="text-[26px] font-black italic text-[#1f5fd6]">V</span>,
+    icon: <VinsMark className="w-10 h-10" />,
     heading: "VINS_OS 1.0 學生版",
     rows: [
       ["電腦名稱", "VINS-LAPTOP"],

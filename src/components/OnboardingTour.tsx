@@ -6,6 +6,7 @@ import { useDesktopStore } from "@/lib/store";
 import { APP_META, type AppId, type GameState } from "@/lib/types";
 import { FIRST_QUEST } from "@/lib/quest";
 import AppIcon from "./AppIcon";
+import { WinControls } from "./VinsChrome";
 
 // The tour is the first quest itself: a small mission panel that points at
 // whichever app the next step needs and waits while the player does it.
@@ -31,7 +32,7 @@ const STEPS: Step[] = [
     key: "outro",
     target: null,
     title: "第一個任務完成",
-    body: "題目定好了,北灣小舖的案子也接下來了。\n\n之後右上角的「下一步」便利貼會跟著劇情更新,旁邊的色條是風險值,做了不該做的事它會變紅。卡住可以打開「AI 助手」。想重看這段,從左下角選單點「重新看一次導覽」。",
+    body: "題目定好了,北灣小舖的案子也接下來了。\n\n之後右上角的「下一步」便利貼會跟著劇情更新,工作列右下角的色條是風險值,做了不該做的事它會變紅。卡住可以打開「AI 助手」。想重看這段,從左下角選單點「重新看一次導覽」。",
   },
 ];
 
@@ -182,7 +183,7 @@ export default function OnboardingTour() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           style={{ ...pos, width: cardW }}
-          className="absolute pointer-events-auto rounded-lg t-border border-[3px] bg-[#f4f7fd] text-[#16233d] shadow-[0_18px_40px_-12px_rgba(10,30,80,0.55)]"
+          className="absolute pointer-events-auto rounded-[10px] t-border border-2 bg-[#f4f7fd] text-[#16233d] shadow-[0_18px_40px_-12px_rgba(10,30,80,0.55)]"
         >
           {tail && (
             <span
@@ -191,17 +192,12 @@ export default function OnboardingTour() {
             />
           )}
 
-          <div className="t-title flex items-center gap-2 px-2.5 py-1.5 rounded-t-[4px] text-white text-xs font-bold [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
+          <div className="t-title flex items-center gap-2 pl-2.5 pr-1.5 h-8 rounded-t-[8px] text-white text-xs font-bold [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
             <span>{questIndex >= 0 ? "第一個任務|期中選題" : step.key === "outro" ? "任務完成" : "開始之前"}</span>
             {questIndex >= 0 && <span className="ml-auto font-normal opacity-90">{questIndex + 1} / {FIRST_QUEST.length}</span>}
-            <button
-              onClick={finish}
-              title="關掉導覽"
-              aria-label="關掉導覽"
-              className={`${questIndex >= 0 ? "" : "ml-auto"} w-5 h-5 rounded-[3px] border border-white/70 bg-gradient-to-b from-[#e8826a] to-[#c4402a] leading-none text-[13px]`}
-            >
-              ×
-            </button>
+            <span className={questIndex >= 0 ? "" : "ml-auto"}>
+              <WinControls closeOnly onClose={finish} />
+            </span>
           </div>
 
           <div className="flex gap-3 px-3.5 pt-3">
@@ -255,7 +251,7 @@ export default function OnboardingTour() {
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 border-t border-[#d4dcea] bg-[#e8eef8] rounded-b-[4px]">
+          <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 border-t border-[#d4dcea] bg-[#e8eef8] rounded-b-[8px]">
             <button onClick={prev} disabled={i === 0} className={`${btnPlain} disabled:opacity-40 disabled:cursor-default`}>
               ‹ 上一步
             </button>

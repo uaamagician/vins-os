@@ -10,6 +10,8 @@ import AppIcon from "./AppIcon";
 import { useContextMenu } from "@/lib/contextMenu";
 import { taskbarMenu, windowMenu } from "@/lib/menus";
 import AppTile from "./AppTile";
+import StatusIsland from "./StatusIsland";
+import { VinsMark } from "./VinsChrome";
 import { avActive } from "@/lib/security";
 import { TRACKS, useMusic } from "@/lib/music";
 
@@ -20,7 +22,6 @@ export default function Taskbar() {
   const windows = useDesktopStore((s) => s.windows);
   const focusWindow = useDesktopStore((s) => s.focusWindow);
   const openApp = useDesktopStore((s) => s.openApp);
-  const risk = useDesktopStore((s) => s.game.risk);
   const money = useDesktopStore((s) => s.game.money);
   const unlockedApps = useDesktopStore((s) => s.game.unlockedApps);
   const readMail = useDesktopStore((s) => s.game.readMail);
@@ -57,7 +58,6 @@ export default function Taskbar() {
     return () => clearInterval(id);
   }, []);
 
-  const riskColor = risk >= 70 ? "bg-red-500" : risk >= 35 ? "bg-yellow-500" : "bg-emerald-500";
   const menuApps = MENU_ORDER.filter((id) => ALWAYS_UNLOCKED.includes(id) || unlockedApps.includes(id));
 
   return (
@@ -71,11 +71,7 @@ export default function Taskbar() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="grid grid-cols-2 gap-1.5 mb-5 opacity-90">
-              {["#ff7da0", "#5fd35a", "#4aa8ff", "#ffc94d"].map((c) => (
-                <span key={c} className="w-9 h-9 rounded-lg border-2 border-white/80" style={{ background: c }} />
-              ))}
-            </div>
+            <VinsMark className="w-16 h-16 mb-5 drop-shadow-lg" />
             <div className="font-mono text-xl tracking-[0.25em]">VINS_OS</div>
             <div className="mt-3 text-sm text-white/85">正在關機…進度已自動存檔</div>
           </motion.div>
@@ -84,8 +80,11 @@ export default function Taskbar() {
       {menuOpen && (
         <>
           <div className="fixed inset-0 z-[9998]" onClick={() => setMenuOpen(false)} />
-          <div className="absolute bottom-14 left-3 w-56 z-[9999] rounded-t-xl rounded-b-md border-[3px] t-menu-border bg-[#f4f8ff] p-1.5 shadow-2xl vins-slide-in">
-            <div className="px-2 py-1.5 mb-1 rounded t-menu-head text-xs font-bold text-white">所有程式</div>
+          <div className="absolute bottom-[3.25rem] left-1.5 w-56 z-[9999] rounded-[10px] border-2 t-menu-border bg-[#f4f8ff] p-1.5 shadow-2xl vins-slide-in">
+            <div className="flex items-center gap-2 px-2 py-1.5 mb-1 rounded-md t-menu-head text-xs font-bold text-white">
+              <VinsMark className="w-5 h-5" />
+              所有程式
+            </div>
             {menuApps.map((id) => (
               <button
                 key={id}
@@ -122,17 +121,19 @@ export default function Taskbar() {
         </>
       )}
       <div
-        className="absolute bottom-0 left-0 right-0 h-11 t-task flex items-center pr-2 gap-2 z-[9999]"
+        className="absolute bottom-0 left-0 right-0 h-11 t-task flex items-center pr-1.5 gap-1.5 z-[9999]"
         onContextMenu={(e) => useContextMenu.getState().openMenu(e, taskbarMenu())}
       >
         <button
           data-tour="taskbar-start"
           onClick={() => setMenuOpen((v) => !v)}
-          className={`h-full pl-3 pr-5 rounded-r-2xl text-sm font-bold italic text-white tracking-tight [text-shadow:0_1px_2px_rgba(0,50,0,0.6)] t-start border-r-2 border-black/25 shadow-[inset_0_2px_3px_rgba(255,255,255,0.4)] hover:brightness-110 ${
-            menuOpen ? "brightness-90" : ""
+          aria-label="開始選單"
+          className={`ml-1.5 h-8 flex items-center gap-1.5 pl-1 pr-3 rounded-md text-[13px] font-bold text-white tracking-wide [text-shadow:0_1px_1px_rgba(0,30,90,0.5)] hover:bg-white/15 ${
+            menuOpen ? "bg-white/20" : ""
           }`}
         >
-          VINS_OS
+          <VinsMark className="w-6 h-6 drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]" />
+          VINS
         </button>
         <div className="flex-1 flex items-center gap-2 overflow-x-auto">
           {windows.map((w) => (
@@ -151,7 +152,8 @@ export default function Taskbar() {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 text-white text-xs h-full px-3 rounded-md t-clock border">
+        <StatusIsland />
+        <div className="flex items-center gap-2 text-white text-xs h-8 px-3 rounded-md t-clock border">
           {musicPlaying && (
             <button
               onClick={() => openApp("music")}
@@ -170,7 +172,6 @@ export default function Taskbar() {
               {shield === "ok" ? "🛡️" : shield === "off" ? "⚠️" : "🚨"}
             </button>
           )}
-          <span className={`w-2 h-2 rounded-full ${riskColor}`} title="風險值" />
           <span className="flex flex-col leading-[1.05] text-center">
             <span>{time}</span>
             <span className="text-[9px] opacity-80">{date}</span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VinsMark } from "./VinsChrome";
 
 const LINKS = [
   { href: "/learn", label: "先備知識" },
@@ -11,7 +12,8 @@ export default function SiteNav() {
   return (
     <header className="luna-bar sticky top-0 z-50 w-full text-white shadow-[0_1px_0_#0b3fa8]">
       <nav className="max-w-6xl mx-auto flex items-center justify-between gap-4 px-5 h-14">
-        <Link href="/" className="font-mono font-bold tracking-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
+        <Link href="/" className="flex items-center gap-2 font-bold tracking-wide drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]">
+          <VinsMark className="w-7 h-7" />
           VINS_OS
         </Link>
 
@@ -21,7 +23,7 @@ export default function SiteNav() {
               {l.label}
             </Link>
           ))}
-          <Link href="/play" className="start-btn rounded-r-2xl rounded-l-md px-4 py-1.5 font-bold italic">
+          <Link href="/play" className="start-btn rounded-md px-4 py-1.5 font-bold">
             開始遊戲
           </Link>
         </div>

@@ -5,13 +5,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
 import { hasProgress } from "@/lib/saves";
 import TerminalWindow from "./TerminalWindow";
+import { VinsMark } from "./VinsChrome";
 
 export type Stage = "boot" | "intro" | "play";
 
 const TIPS = [
-  "小提示:左下角的 VINS_OS 按鈕可以開啟應用程式選單。",
+  "小提示:左下角的 VINS 按鈕可以開啟所有程式。",
   "小提示:卡住的時候,備忘錄的任務清單會告訴你下一步。",
-  "小提示:右上角的小膠囊點一下,可以看風險值和錢包。",
+  "小提示:工作列右下角的色條點一下,可以看風險值和錢包。",
   "小提示:風險值越高,越容易被注意到。",
   "小提示:遊戲會自動存檔,關掉分頁也不會歸零。",
 ];
@@ -76,17 +77,9 @@ function Boot({ onDone }: { onDone: () => void }) {
         initial={{ scale: 0.7, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 160, damping: 14 }}
-        className="grid grid-cols-2 gap-1.5 mb-6"
+        className="mb-6"
       >
-        {["#ff7da0", "#5fd35a", "#4aa8ff", "#ffc94d"].map((c, i) => (
-          <motion.span
-            key={c}
-            className="w-11 h-11 rounded-xl border-2 border-white/80 shadow-lg"
-            style={{ background: c }}
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.18 }}
-          />
-        ))}
+        <VinsMark className="w-20 h-20 drop-shadow-[0_8px_16px_rgba(8,30,90,0.45)]" />
       </motion.div>
       <div className="font-mono text-3xl font-bold tracking-[0.25em]">VINS_OS</div>
       <div className="mt-1 text-xs text-white/70 tracking-widest">數位科技設計系 · 學生電腦</div>
@@ -128,7 +121,7 @@ function Intro({ onDone }: { onDone: () => void }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[20000] bg-[#0b0d12] text-[#d8dbe6] flex flex-col items-center justify-center px-6 cursor-pointer vins-grid-bg"
+      className="fixed inset-0 z-[20000] bg-gradient-to-b from-[#1c3f8a] via-[#2f74ea] to-[#74b9f5] text-white flex flex-col items-center justify-center px-6 cursor-pointer"
       onClick={next}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -147,15 +140,15 @@ function Intro({ onDone }: { onDone: () => void }) {
         >
           <TerminalWindow title={`memory_0${i + 1}.log — ${i + 1}/${INTRO.length}`}>
             <div className="font-mono text-[13px] leading-relaxed">
-              <div className="text-[#5a7a8a]">$ cat memory_0{i + 1}.log</div>
-              <div className="mt-2 text-base font-semibold text-[#d8dbe6]">{INTRO[i].big}</div>
-              <div className="mt-2 text-[#9aa0b0] leading-relaxed">{INTRO[i].small}</div>
+              <div className="text-[#6f8fc0]">$ cat memory_0{i + 1}.log</div>
+              <div className="mt-2 text-base font-semibold text-[#eef3ff]">{INTRO[i].big}</div>
+              <div className="mt-2 text-[#b5c3e0] leading-relaxed">{INTRO[i].small}</div>
             </div>
           </TerminalWindow>
         </motion.div>
       </AnimatePresence>
 
-      <div className="mt-5 text-[11px] text-[#5a5f6e] font-mono">
+      <div className="mt-5 text-xs text-white/85">
         {last ? "點一下,進入桌面" : "點一下或按 Enter 繼續"}
       </div>
       <button
@@ -163,7 +156,7 @@ function Intro({ onDone }: { onDone: () => void }) {
           e.stopPropagation();
           onDone();
         }}
-        className="absolute top-7 right-8 text-xs text-[#5a5f6e] hover:text-[#9aa0b0] font-mono"
+        className="absolute top-6 right-7 text-xs text-white/85 hover:text-white px-3 py-1 rounded-md border border-white/40 hover:bg-white/15"
       >
         略過
       </button>

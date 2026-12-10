@@ -32,7 +32,7 @@ function scriptedReply(text: string, g: { risk: number; money: number; flags: Re
     return "來路不明的附件和 .exe 不要隨便開。看寄件網域有沒有拼錯,最保險的是裝個防毒軟體,Wave 商店有「小盾防護」。";
   }
   if (/風險|risk|處境/.test(text))
-    return "右上角的色條代表你被注意到的程度:綠色安全,偏黃、橘要小心,紅色很危險。做乾淨的事、好好過生活會讓它下降。";
+    return "工作列右下角的色條代表你被注意到的程度:綠色安全,偏黃、橘要小心,紅色很危險。做乾淨的事、好好過生活會讓它下降。";
   if (/錢|安全|賺|轉帳/.test(text)) {
     if (g.money === 0) return "你目前沒有任何收入。這不一定是壞事。";
     if (f.path_report) return "你拿到的錢裡,有一部分來自負責任的通報,那是乾淨的。其他的我就不評論了。";

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import AppTile from "./AppTile";
+import { WinControls } from "./VinsChrome";
 
 const PAYLOAD = "露營爐具";
 const TYPE_START = 900;
@@ -17,14 +18,11 @@ const MAIL = [
   { from: "小文", subject: "最近都約不到你", unread: false },
 ];
 
-function TitleBar({ title, dark = false }: { title: string; dark?: boolean }) {
+function TitleBar({ title }: { title: string; dark?: boolean }) {
   return (
-    <div className={`${dark ? "bg-[#2a3142]" : "luna-bar"} flex items-center justify-between px-3 h-8 text-white font-bold rounded-t-lg`}>
-      <span className="truncate">{title}</span>
-      <span className="flex gap-1" aria-hidden>
-        <span className="w-5 h-5 rounded-[4px] bg-white/25 border border-white/40" />
-        <span className="w-5 h-5 rounded-[4px] bg-[#e0573a] border border-white/50" />
-      </span>
+    <div className="luna-bar flex items-center justify-between pl-3 pr-1.5 h-8 text-white font-bold rounded-t-[8px]">
+      <span className="truncate text-sm [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">{title}</span>
+      <WinControls decorative />
     </div>
   );
 }
@@ -64,7 +62,7 @@ export default function HeroScene() {
         ))}
       </div>
 
-      <div className="hidden sm:block absolute left-0 xl:left-[96px] top-0 w-[64%] lg:w-[360px] rounded-lg bg-white shadow-[0_18px_40px_-12px_rgba(11,42,107,0.55)] border border-[#1f5fd6]">
+      <div className="hidden sm:block absolute left-0 xl:left-[96px] top-0 w-[64%] lg:w-[360px] rounded-[10px] bg-white shadow-[0_18px_40px_-12px_rgba(11,42,107,0.55)] border-2 border-[#1f5fd6]">
         <TitleBar title="郵件:收件匣" />
         <ul>
           {MAIL.map((m) => (
@@ -79,7 +77,7 @@ export default function HeroScene() {
         </ul>
       </div>
 
-      <div className="relative sm:absolute right-0 sm:top-[130px] lg:top-[150px] w-full sm:w-[80%] lg:w-[440px] rounded-lg bg-[#14161d] text-[#d8dbe6] shadow-[0_22px_50px_-14px_rgba(0,0,0,0.6)] border border-[#3a4257]">
+      <div className="relative sm:absolute right-0 sm:top-[130px] lg:top-[150px] w-full sm:w-[80%] lg:w-[440px] rounded-[10px] bg-[#121a2e] text-[#d8dbe6] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] border-2 border-[#1f5fd6]">
         <TitleBar title="終端機" dark />
         <div className="font-mono px-4 py-3 leading-relaxed min-h-[200px] break-all">
           <div className="text-[#7a8094]">$ connect northbay.biz</div>

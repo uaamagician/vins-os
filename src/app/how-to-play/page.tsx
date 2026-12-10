@@ -73,7 +73,7 @@ export default function HowToPlayPage() {
         </section>
 
         <p className="rounded-lg bg-white border border-[#c9d9f3] px-5 py-4 leading-8 text-[#4a5878]">
-          右上角的狀態列會顯示風險值和錢包。風險值越高,越容易被人注意到;聽歌、關心朋友、做審查或教學類的案子都能讓它降下來。
+          工作列右下角、時鐘旁邊會顯示風險值和錢包。風險值越高,越容易被人注意到;聽歌、關心朋友、做審查或教學類的案子都能讓它降下來。
         </p>
       </main>
       <SiteFooter />

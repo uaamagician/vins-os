@@ -90,7 +90,7 @@ export default function LearnPage() {
               輸入時上方會出現建議列,按 Tab 補完、↑↓ 選擇。
             </li>
             <li>卡關時的順序:瀏覽器的講義與部落格 → 終端機的分級提示(多失敗幾次會更明確)→ AI 助手。</li>
-            <li>右上角的色條代表你目前的處境,越偏紅越容易被注意到;聽歌、回信關心朋友、做審查或教學類案件可以讓它降下來。</li>
+            <li>工作列右下角的色條代表你目前的處境,越偏紅越容易被注意到;聽歌、回信關心朋友、做審查或教學類案件可以讓它降下來。</li>
             <li>遊戲會自動存檔。左下角開始選單 →「關機」會存檔後回到主選單,下次按「繼續遊戲」接著玩。</li>
           </ul>
         </Section>
@@ -107,7 +107,7 @@ export default function LearnPage() {
         </Section>
 
         <div className="flex flex-wrap items-center gap-5 pt-2">
-          <Link href="/play" className="start-btn rounded-r-3xl rounded-l-lg px-6 h-11 inline-flex items-center font-bold italic text-white">
+          <Link href="/play" className="start-btn rounded-lg px-6 h-11 inline-flex items-center font-bold text-white">
             開始遊戲
           </Link>
           <Link href="/how-to-play" className="text-[#1f5fd6] hover:underline underline-offset-4">

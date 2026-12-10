@@ -20,7 +20,7 @@ function useProgress(): string | null {
   );
 }
 
-const start = "start-btn shrink-0 rounded-r-3xl rounded-l-lg pl-4 pr-6 h-11 font-bold italic text-white flex items-center gap-2";
+const start = "start-btn shrink-0 rounded-lg pl-4 pr-6 h-11 font-bold text-white flex items-center gap-2";
 const task = "task-btn shrink-0 rounded-md px-4 h-9 text-white";
 
 function StartGlyph() {

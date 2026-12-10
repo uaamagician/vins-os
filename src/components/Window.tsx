@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { WindowState, APP_META } from "@/lib/types";
 import { useDesktopStore } from "@/lib/store";
 import AppIcon from "./AppIcon";
+import { WinControls } from "./VinsChrome";
 import { useContextMenu } from "@/lib/contextMenu";
 import { windowMenu } from "@/lib/menus";
 
@@ -97,9 +98,6 @@ export default function Window({
     window.addEventListener("mouseup", onUp);
   }
 
-  const btn =
-    "w-5 h-5 rounded-[5px] border border-white/80 text-xs leading-none text-white hover:brightness-110 flex items-center justify-center";
-
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.92 }}
@@ -114,8 +112,8 @@ export default function Window({
         e.preventDefault();
         e.stopPropagation();
       }}
-      className={`absolute flex flex-col overflow-hidden border-[3px] ${
-        maximized ? "rounded-none" : "rounded-t-xl rounded-b-md"
+      className={`absolute flex flex-col overflow-hidden border-2 ${
+        maximized ? "rounded-none" : "rounded-[10px]"
       } ${
         isTop
           ? "t-border shadow-[0_16px_40px_-8px_rgba(0,0,0,0.5)]"
@@ -133,7 +131,7 @@ export default function Window({
         onMouseDown={onDragStart}
         onDoubleClick={() => toggleMaximize(win.id)}
         onContextMenu={(e) => useContextMenu.getState().openMenu(e, windowMenu(win))}
-        className={`flex items-center justify-between px-2.5 py-1.5 select-none ${
+        className={`flex items-center justify-between pl-2.5 pr-1.5 h-8 shrink-0 select-none ${
           maximized ? "cursor-default" : "cursor-move"
         } ${
           isTop ? "t-title" : "t-title-off"
@@ -143,29 +141,12 @@ export default function Window({
           <AppIcon id={win.appId} className="w-4 h-4 text-white" />
           <span>{meta.label}</span>
         </span>
-        <div className="flex items-center gap-1" onDoubleClick={(e) => e.stopPropagation()}>
-          <button
-            onClick={() => minimizeWindow(win.id)}
-            className={`${btn} t-title`}
-            title="最小化"
-          >
-            _
-          </button>
-          <button
-            onClick={() => toggleMaximize(win.id)}
-            className={`${btn} t-title`}
-            title={maximized ? "還原" : "最大化"}
-          >
-            {maximized ? "❐" : "□"}
-          </button>
-          <button
-            onClick={() => closeWindow(win.id)}
-            className={`${btn} bg-gradient-to-b from-[#ff9a7a] to-[#e0452a]`}
-            title="關閉"
-          >
-            ×
-          </button>
-        </div>
+        <WinControls
+          onMin={() => minimizeWindow(win.id)}
+          onMax={() => toggleMaximize(win.id)}
+          onClose={() => closeWindow(win.id)}
+          maximized={maximized}
+        />
       </div>
       <div className="flex-1 overflow-auto bg-[#f3f7ff] text-[#1d2b4d]">{children}</div>
       {!maximized &&
