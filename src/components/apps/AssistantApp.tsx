@@ -47,6 +47,21 @@ function scriptedReply(text: string, g: { risk: number; money: number; flags: Re
 
 const SUGGESTIONS = ["風險值是什麼?", "怎麼避免中毒?", "我賺的錢安全嗎?"];
 
+const card = "rounded-2xl rounded-tl-md bg-white border border-[#cfe2f6] shadow-[0_2px_6px_-2px_rgba(20,70,140,0.15)]";
+
+// Declared at module level on purpose: a component defined inside render is a
+// new type on every render, so React rebuilds its buttons. Pressing the mouse
+// on a window re-renders the app (the window comes to the front), and the
+// button released on would no longer be the one pressed — the click got lost.
+function Ai({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
+  return (
+    <div className="flex items-start gap-2 self-start w-full">
+      <AppIcon id="assistant" className="w-7 h-7 shrink-0 mt-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]" />
+      <div className={`${card} ${wide ? "flex-1 max-w-[88%]" : "max-w-[82%]"}`}>{children}</div>
+    </div>
+  );
+}
+
 export default function AssistantApp() {
   const game = useDesktopStore((s) => s.game);
   const [msgs, setMsgs] = useState<Msg[]>([
@@ -58,48 +73,52 @@ export default function AssistantApp() {
     { kind: "menu" },
   ]);
   const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  // Show what the player said right away, then answer after a short "typing".
+  function say(mine: string | null, reply: Msg[]) {
+    if (timer.current) clearTimeout(timer.current);
+    if (mine) setMsgs((m) => [...m, { kind: "text", from: "me", text: mine }]);
+    setTyping(true);
+    timer.current = setTimeout(() => {
+      setTyping(false);
+      setMsgs((m) => [...m, ...reply]);
+    }, 550);
+  }
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [msgs]);
+  }, [msgs, typing]);
 
   function ask(text: string) {
     const t = text.trim();
     if (!t) return;
     setInput("");
     if (/做什麼|怎麼辦|下一步|卡住|提示|今天/.test(t)) {
-      setMsgs((m) => [
-        ...m,
-        { kind: "text", from: "me", text: t },
-        { kind: "text", from: "ai", text: "好,照你現在的進度,可以做這些:" },
-        { kind: "menu" },
-      ]);
+      say(t, [{ kind: "text", from: "ai", text: "好,照你現在的進度,可以做這些:" }, { kind: "menu" }]);
       return;
     }
-    setMsgs((m) => [...m, { kind: "text", from: "me", text: t }, { kind: "text", from: "ai", text: scriptedReply(t, game) }]);
+    say(t, [{ kind: "text", from: "ai", text: scriptedReply(t, game) }]);
   }
 
   function pick(id: string) {
     const g = GUIDES.find((x) => x.id === id);
     if (!g) return;
-    setMsgs((m) => [...m, { kind: "text", from: "me", text: `我想做:${g.title}` }, { kind: "guide", id, step: 0, full: false }]);
+    say(`我想做:${g.title}`, [{ kind: "guide", id, step: 0, full: false }]);
   }
 
   function patchGuide(index: number, patch: Partial<{ step: number; full: boolean }>) {
     setMsgs((m) => m.map((x, i) => (i === index && x.kind === "guide" ? { ...x, ...patch } : x)));
   }
 
-  const card = "rounded-2xl rounded-tl-md bg-white border border-[#cfe2f6] shadow-[0_2px_6px_-2px_rgba(20,70,140,0.15)]";
   const chip =
     "px-3 py-1 text-[11px] rounded-full border border-[#b8d3f2] bg-white text-[#2f5a94] hover:border-[#3f8cff] hover:bg-[#f0f7ff]";
 
-  const Ai = ({ children, wide }: { children: React.ReactNode; wide?: boolean }) => (
-    <div className="flex items-start gap-2 self-start w-full">
-      <AppIcon id="assistant" className="w-7 h-7 shrink-0 mt-0.5 drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]" />
-      <div className={`${card} ${wide ? "flex-1 max-w-[88%]" : "max-w-[82%]"}`}>{children}</div>
-    </div>
-  );
 
   return (
     <div
@@ -219,6 +238,19 @@ export default function AssistantApp() {
             </Ai>
           );
         })}
+        {typing && (
+          <Ai>
+            <div className="px-3.5 py-3 flex gap-1" aria-label="小波正在輸入">
+              {[0, 1, 2].map((k) => (
+                <span
+                  key={k}
+                  className="w-1.5 h-1.5 rounded-full bg-[#8fb3e6] animate-bounce"
+                  style={{ animationDelay: `${k * 0.15}s` }}
+                />
+              ))}
+            </div>
+          </Ai>
+        )}
       </div>
 
       <div className="border-t border-[#cfe2f6] bg-white/80 px-3 pt-2 pb-2.5 space-y-2">
