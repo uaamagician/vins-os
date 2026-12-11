@@ -1,4 +1,5 @@
 import type { GameState } from "./types";
+import type { QuizQuestion } from "./gigs";
 
 // 知識卡:遊戲內「知識庫」、桌面小卡、主選單「先備知識」都讀這一份資料,
 // 所以在網站上讀到的、在遊戲裡學到的,是同一套內容。
@@ -13,7 +14,10 @@ export interface KnowledgeCard {
   code?: string;
   unlock: (g: GameState) => boolean;
   hint: string; // 還沒解鎖時,告訴玩家去哪裡學
+  quiz?: QuizQuestion[]; // 小測驗:答對了,這張卡才算「掌握」
 }
+
+export const quizMasteredFlag = (id: string) => `kquiz_${id}`;
 
 export const seen = (g: GameState, url: string) => g.flags[`seen:${url}`] === true;
 const f = (g: GameState, k: string) => g.flags[k] === true;

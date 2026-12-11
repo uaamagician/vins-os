@@ -142,30 +142,51 @@ export interface CurlOutcome {
   status?: number;
 }
 
+export interface DispatchOutcome {
+  response: HttpResponse;
+  patch?: Partial<GameState>;
+  host: string;
+  path: string;
+}
+export interface DispatchError {
+  error: string;
+}
+
+// The shared core behind both the terminal's `curl` and the browser's own
+// interactive page forms: resolve a host + route and run its handler. The
+// terminal formats the result as curl-style text; a browser form renders it
+// as a normal page result instead — same backend, two front ends.
+export async function dispatch(hostName: string, req: HttpRequest, game: GameState): Promise<DispatchOutcome | DispatchError> {
+  const host = findHost(hostName);
+  if (!host) return { error: `這個主機不存在,或你還沒解鎖它:${hostName}` };
+  if (host.unlock && !host.unlock(game)) return { error: "Connection refused" };
+  const route = host.routes.find((r) => r.method === req.method && r.path === req.path);
+  if (!route) {
+    return {
+      response: { status: 404, statusText: "Not Found", headers: {}, body: `找不到路徑:${req.path}` },
+      host: hostName,
+      path: req.path,
+    };
+  }
+  const result = await route.handler(req, game);
+  return { response: result.response, patch: result.patch, host: hostName, path: req.path };
+}
+
 export async function runCurl(argline: string, game: GameState): Promise<CurlOutcome> {
   const parsedResult = parseCurl(argline);
   if (!parsedResult.ok) return { lines: [parsedResult.error] };
   const built = buildRequest(parsedResult.parsed);
   if (!built.ok) return { lines: [built.error] };
 
-  const host = findHost(built.host);
-  if (!host) return { lines: [`curl: (7) Failed to connect to ${built.host}: 這個主機不存在,或你還沒解鎖它。`] };
-  if (host.unlock && !host.unlock(game)) {
-    return { lines: [`curl: (7) Failed to connect to ${built.host}: Connection refused`] };
-  }
-  const route = host.routes.find((r) => r.method === built.req.method && r.path === built.req.path);
-  if (!route) {
-    const res: HttpResponse = { status: 404, statusText: "Not Found", headers: {}, body: `找不到路徑:${built.req.path}` };
-    return { lines: formatResponse(res, parsedResult.parsed.includeHeaders), host: built.host, path: built.req.path, status: 404 };
-  }
+  const outcome = await dispatch(built.host, built.req, game);
+  if ("error" in outcome) return { lines: [`curl: (7) Failed to connect to ${built.host}: ${outcome.error}`] };
 
-  const result = await route.handler(built.req, game);
   return {
-    lines: formatResponse(result.response, parsedResult.parsed.includeHeaders),
-    patch: result.patch,
-    host: built.host,
-    path: built.req.path,
-    status: result.response.status,
+    lines: formatResponse(outcome.response, parsedResult.parsed.includeHeaders),
+    patch: outcome.patch,
+    host: outcome.host,
+    path: outcome.path,
+    status: outcome.response.status,
   };
 }
 

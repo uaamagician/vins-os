@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { PAGES } from "@/lib/webpages";
+import { WIDGETS } from "./BrowserWidgets";
 import AppIcon from "../AppIcon";
 
 interface Tab {
@@ -16,7 +17,7 @@ function makeTab(home: string): Tab {
   return { id: `tab-${tabSeq++}`, history: [home], index: 0 };
 }
 
-type Glyph = "wave" | "blog" | "campus" | "forum" | "news" | "shop" | "course";
+type Glyph = "wave" | "blog" | "campus" | "forum" | "news" | "shop" | "course" | "library" | "lock";
 
 interface Site {
   name: string;
@@ -32,7 +33,9 @@ const SITES: { match: (u: string) => boolean; site: Site }[] = [
   { match: (u) => u.startsWith("wave://campus"), site: { name: "校園公布欄", host: "campus.wave", color: "#2f74ea", glyph: "campus", tagline: "活動、停課、宿舍網路公告" } },
   { match: (u) => u.startsWith("wave://forum"), site: { name: "夜貓子論壇", host: "forum.wave", color: "#e07b22", glyph: "forum", tagline: "半夜不睡的學生都在這裡" } },
   { match: (u) => u.startsWith("wave://news"), site: { name: "資安新聞週報", host: "news.wave", color: "#d94a4a", glyph: "news", tagline: "每週整理的資安事件" } },
-  { match: (u) => u.startsWith("wave://job"), site: { name: "北灣小舖", host: "northbay.biz", color: "#a1673a", glyph: "shop", tagline: "二手家具 · 露營用品" } },
+  { match: (u) => u.startsWith("wave://job") || u.startsWith("wave://northbay"), site: { name: "北灣小舖", host: "northbay.shop", color: "#a1673a", glyph: "shop", tagline: "二手家具 · 露營用品" } },
+  { match: (u) => u.startsWith("wave://library"), site: { name: "校園圖書館", host: "library.campus", color: "#2f74ea", glyph: "library", tagline: "館藏查詢系統" } },
+  { match: (u) => u.startsWith("wave://range"), site: { name: "練習環境", host: "range.lab", color: "#7a5fd0", glyph: "lock", tagline: "資安小學堂的練習靶場" } },
 ];
 const HOME_SITE: Site = { name: "Wave", host: "wave", color: "#1f5fd6", glyph: "wave", tagline: "" };
 
@@ -91,6 +94,19 @@ const GLYPHS: Record<Glyph, React.ReactNode> = {
     <>
       <path d="M10 4 3 16h14z" />
       <path d="M10 9.5 7.5 16M10 9.5l2.5 6.5" />
+    </>
+  ),
+  library: (
+    <>
+      <path d="M4 5.5h4v11H4zM9 5.5h4v11H9z" />
+      <path d="M14.3 6.2 17.5 7l-2.8 10.5-3.2-.8z" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4.5" y="9.5" width="11" height="7.5" rx="1.2" />
+      <path d="M6.5 9.5V7a3.5 3.5 0 0 1 7 0v2.5" />
+      <circle cx="10" cy="13" r="1" />
     </>
   ),
 };
@@ -481,6 +497,10 @@ export default function BrowserApp() {
               <article className="rounded-xl border p-6 shadow-[0_2px_10px_-4px_rgba(16,40,90,0.15)]" style={{ background: c.card, borderColor: c.line }}>
                 <h1 className="text-xl font-bold mb-4 leading-snug">{page.title}</h1>
                 <div className="text-[13.5px] leading-7">{renderBody(page.body, dark)}</div>
+                {page.widget && WIDGETS[page.widget] && (() => {
+                  const Widget = WIDGETS[page.widget];
+                  return <Widget />;
+                })()}
               </article>
               {links.length > 0 && (
                 <nav className="mt-3 rounded-xl border overflow-hidden" style={{ background: c.card, borderColor: c.line }}>

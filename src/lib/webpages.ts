@@ -8,6 +8,7 @@ export interface WebPage {
   title: string;
   body: string;
   links?: PageLink[];
+  widget?: "library-search" | "range-login";
 }
 
 export const PAGES: Record<string, WebPage> = {
@@ -15,6 +16,7 @@ export const PAGES: Record<string, WebPage> = {
     title: "Wave 搜尋",
     body: "輸入網址列的頁面名稱來瀏覽,或從下面的書籤開始。",
     links: [
+      { label: "校園圖書館｜館藏查詢", url: "wave://library" },
       { label: "資安小學堂(部落格)", url: "wave://blog" },
       { label: "課程平台:資訊安全概論", url: "wave://course" },
       { label: "校園公布欄", url: "wave://campus" },
@@ -552,8 +554,13 @@ XD 很多人第一次都卡在這,圖片其實會記錄拍攝時間、裝置,有
 2. OR 1=1 ——1=1 永遠成立,OR 的意思是「只要有一邊成立就算數」。
 3. -- (兩個減號)——在 SQL 裡代表「這之後都是註解」,可以把後面那段密碼檢查整段忽略掉。
 
-三個工具怎麼組合?自己排排看,帳號欄裡就能完成,密碼隨便填都行。`,
-    links: [{ label: "下一課:自己動手,別只是看", url: "wave://blog/post2" }],
+三個工具怎麼組合?自己排排看,帳號欄裡就能完成,密碼隨便填都行。
+
+不想打終端機指令也可以:靶場有一個網頁版的登入表單,打字按按鈕就能試。`,
+    links: [
+      { label: "前往練習環境(網頁版登入表單)", url: "wave://range" },
+      { label: "下一課:自己動手,別只是看", url: "wave://blog/post2" },
+    ],
   },
   "wave://blog/post2": {
     title: "第二課:自己動手,別只是看",
@@ -666,5 +673,22 @@ XD 很多人第一次都卡在這,圖片其實會記錄拍攝時間、裝置,有
 
 請不要在沒有告知我們的情況下,把發現的問題公開或散布出去——給我們一點時間修好它。`,
     links: [{ label: "返回北灣小舖", url: "wave://northbay" }],
+  },
+  "wave://library": {
+    title: "校園圖書館｜館藏查詢",
+    body: `輸入書名關鍵字就能查詢館藏。這個查詢是「參數化查詢」:你打的字只會被當成要找的內容,不會影響查詢本身的結構——這是寫得正確的範例。
+
+下面可以直接查詢,或在終端機打:
+  curl "http://library.campus.test/search?q=<關鍵字>"`,
+    widget: "library-search",
+  },
+  "wave://range": {
+    title: "資安小學堂｜練習環境",
+    body: `一個刻意沒做好輸入檢查的登入頁面,只存在這裡,跟任何真實網站都無關。自己摸索看看——不用照抄任何東西,多試幾種帳號欄位的寫法。
+
+下面可以直接試,或在終端機打:
+  curl -i -X POST -d "username=<帳號>&password=<密碼>" http://range.lab.test/login`,
+    widget: "range-login",
+    links: [{ label: "回部落格第一課看提示", url: "wave://blog/post1" }],
   },
 };
