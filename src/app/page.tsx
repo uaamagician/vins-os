@@ -44,7 +44,8 @@ export default function Home() {
         <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-12 sm:pt-16 pb-10 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
           <div className="flex flex-col gap-5 max-w-xl">
             <h1 className="font-hand fs-1 font-bold text-[#0b2a6b] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">
-              期中報告寫到一半,有人出錢要你查一家小店的資料庫。
+              查得到,<br />
+              不代表可以看。
             </h1>
             <p className="leading-8 text-[#13203f] bg-white/70 backdrop-blur-sm rounded-lg px-4 py-3">
               VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。你會拿到一台假的電腦,讀信、接案,在終端機裡搞懂 SQL Injection 是怎麼發生的,

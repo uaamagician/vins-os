@@ -107,15 +107,13 @@ export default function Desktop() {
       }}
       onClick={(e) => {
         // A click on bare desktop (not an icon, note or window) tucks every
-        // open window into the taskbar, so the desktop and its notes show.
-        // Both press and release must land on the desktop: dragging a window
-        // and letting go over empty space doesn't count.
+        // open window into the taskbar so the desktop and its notes show; a
+        // second click brings those same windows back, in the same stacking
+        // order. Both press and release must land on the desktop: dragging a
+        // window and letting go over empty space doesn't count.
         if (!downOnDesktop.current || e.target !== e.currentTarget) return;
         downOnDesktop.current = false;
-        const s = useDesktopStore.getState();
-        s.windows.forEach((w) => {
-          if (!w.minimized) s.minimizeWindow(w.id);
-        });
+        useDesktopStore.getState().toggleDesktop();
       }}
       onContextMenu={(e) => {
         const t = e.target as HTMLElement;

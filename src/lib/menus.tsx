@@ -131,7 +131,7 @@ export function desktopMenu(at: { x: number; y: number }, refresh: () => void): 
 export function taskbarMenu(): MenuItem[] {
   const s = store();
   return [
-    { label: "顯示桌面", onClick: () => s.windows.forEach((w) => s.minimizeWindow(w.id)) },
+    { label: s.windows.some((w) => !w.minimized) ? "顯示桌面" : "叫回視窗", disabled: s.windows.length === 0, onClick: s.toggleDesktop },
     { label: "關閉所有視窗", disabled: s.windows.length === 0, onClick: () => s.windows.forEach((w) => s.closeWindow(w.id)) },
     { sep: true },
     { label: "系統監視器", disabled: !s.game.unlockedApps.includes("monitor"), onClick: () => s.openApp("monitor") },

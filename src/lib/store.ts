@@ -59,6 +59,10 @@ interface DesktopStore {
   minimizeWindow: (id: string) => void;
   resizeWindow: (id: string, x: number, y: number, width: number, height: number) => void;
   toggleMaximize: (id: string) => void;
+  /** Windows tucked away by the last "show desktop", lowest first. */
+  tucked: string[];
+  /** Show desktop / bring the tucked windows back, like a phone's home bar. */
+  toggleDesktop: () => void;
 }
 
 export const useDesktopStore = create<DesktopStore>((set, get) => ({
@@ -149,6 +153,30 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
     set((s) => ({
       windows: s.windows.map((w) => (w.id === id ? { ...w, x, y } : w)),
     })),
+
+  tucked: [],
+  toggleDesktop: () => {
+    const { windows, tucked } = get();
+    const visible = windows.filter((w) => !w.minimized);
+    if (visible.length > 0) {
+      const ids = [...visible].sort((a, b) => a.zIndex - b.zIndex).map((w) => w.id);
+      set({
+        tucked: ids,
+        windows: windows.map((w) => (w.minimized ? w : { ...w, minimized: true })),
+      });
+      return;
+    }
+    const back = tucked.filter((id) => windows.some((w) => w.id === id));
+    const base = zCounter;
+    zCounter += back.length;
+    set({
+      tucked: [],
+      windows: windows.map((w) => {
+        const k = back.indexOf(w.id);
+        return k < 0 ? w : { ...w, minimized: false, zIndex: base + 1 + k };
+      }),
+    });
+  },
 
   minimizeWindow: (id) =>
     set((s) => ({

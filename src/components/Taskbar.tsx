@@ -32,6 +32,8 @@ export default function Taskbar() {
   const musicCur = useMusic((s) => s.current);
   const hint = useStoryHint();
   const anyVisible = windows.some((w) => !w.minimized);
+  const toggleDesktop = useDesktopStore((s) => s.toggleDesktop);
+  const tuckedCount = useDesktopStore((s) => s.tucked.filter((id) => s.windows.some((w) => w.id === id && w.minimized)).length);
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -124,11 +126,12 @@ export default function Taskbar() {
         </>
       )}
       <div
-        className="absolute bottom-0 left-0 right-0 h-11 t-task flex items-center pr-1.5 gap-1.5 z-[9999]"
+        className="absolute bottom-0 left-0 right-0 h-11 t-task grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 pr-1.5 z-[9999]"
         onContextMenu={(e) => useContextMenu.getState().openMenu(e, taskbarMenu())}
       >
-        <button
-          data-tour="taskbar-start"
+        <div className="min-w-0 flex items-center gap-1.5">
+          <button
+            data-tour="taskbar-start"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label="開始選單"
           className={`ml-1.5 h-8 flex items-center gap-1.5 pl-1 pr-3 rounded-md text-[13px] font-bold text-white tracking-wide [text-shadow:0_1px_1px_rgba(0,30,90,0.5)] hover:bg-white/15 ${
@@ -138,7 +141,7 @@ export default function Taskbar() {
           <VinsMark className="w-6 h-6 drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]" />
           VINS
         </button>
-        <div className="flex-1 flex items-center gap-2 overflow-x-auto">
+          <div className="min-w-0 flex items-center gap-2 overflow-x-auto">
           {windows.map((w) => (
             <button
               key={w.id}
@@ -154,7 +157,31 @@ export default function Taskbar() {
               {APP_META[w.appId].label}
             </button>
           ))}
+          </div>
         </div>
+
+        {/* The home bar: like a phone's, one tap goes back to the desktop and
+            the next tap brings the same windows back. */}
+        <button
+          onClick={toggleDesktop}
+          disabled={windows.length === 0}
+          title={anyVisible ? "回桌面(再按一次叫回視窗)" : tuckedCount ? `叫回 ${tuckedCount} 個視窗` : "回桌面"}
+          aria-label={anyVisible ? "回桌面" : "叫回視窗"}
+          className="group relative h-9 w-28 flex items-center justify-center rounded-full hover:bg-white/15 disabled:hover:bg-transparent disabled:cursor-default"
+        >
+          <span
+            className={`block h-1.5 rounded-full transition-all duration-300 shadow-[0_1px_2px_rgba(0,20,70,0.4)] ${
+              !anyVisible && tuckedCount ? "w-10 bg-[#ffd34d]" : "w-16 bg-white"
+            } ${windows.length === 0 ? "opacity-50" : "group-hover:w-20"}`}
+          />
+          {!anyVisible && tuckedCount > 0 && (
+            <span className="absolute right-2 top-1/2 -translate-y-1/2 min-w-4 h-4 px-1 rounded-full bg-[#ffd34d] text-[#4a3a00] text-[10px] font-bold leading-4">
+              {tuckedCount}
+            </span>
+          )}
+        </button>
+
+        <div className="min-w-0 h-full flex items-center justify-end gap-1.5">
         {hint && anyVisible && (
           <button
             onClick={hint.go}
@@ -189,6 +216,7 @@ export default function Taskbar() {
             <span>{time}</span>
             <span className="text-[9px] opacity-80">{date}</span>
           </span>
+        </div>
         </div>
       </div>
     </>
