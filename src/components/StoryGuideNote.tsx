@@ -1,11 +1,10 @@
 "use client";
 
 import { useDesktopStore } from "@/lib/store";
-import { endingReached, nextStoryMail, storyChapter } from "@/lib/story";
-import { firstQuestStep } from "@/lib/quest";
+import { endingReached, nextStoryMail } from "@/lib/story";
+import { CHAPTER_TITLES, activeQuest } from "@/lib/quest";
 
 // 桌面上永遠看得到的「下一步」便利貼:不用開任何 app 就知道現在該做什麼。
-const TITLES = ["期中前的練習", "北灣小舖的委託", "紀錄要交給誰", "期末與結案"];
 
 // What the player should do next, shared by the desktop note and the taskbar.
 export function useStoryHint() {
@@ -14,14 +13,14 @@ export function useStoryHint() {
   const openApp = useDesktopStore((s) => s.openApp);
   if (!loaded) return null;
 
-  const quest = firstQuestStep(game);
+  const quest = activeQuest(game);
   const mail = quest ? undefined : nextStoryMail(game);
   if (!quest && !mail && endingReached(game)) return null;
 
-  const title = TITLES[storyChapter(game) - 1] ?? TITLES[0];
-  const hint = quest ? quest.note : mail ? `去信箱看「${mail.subject}」` : "看看 Wave 聊天和課程平台有沒有新東西。";
+  const title = CHAPTER_TITLES[quest?.chapter ?? 1] ?? CHAPTER_TITLES[1];
+  const hint = quest ? quest.step.note : mail ? `去信箱看「${mail.subject}」` : "看看 Wave 聊天和課程平台有沒有新東西。";
   const go = () => {
-    if (quest) openApp(quest.app);
+    if (quest) openApp(quest.step.app);
     else if (mail) openApp("mail", mail.id);
     else openApp("chat");
   };

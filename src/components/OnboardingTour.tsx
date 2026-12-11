@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
 import { APP_META, type AppId, type GameState } from "@/lib/types";
-import { FIRST_QUEST } from "@/lib/quest";
+import { CHAPTER_TITLES, questSteps } from "@/lib/quest";
+import { storyChapter } from "@/lib/story";
 import AppIcon from "./AppIcon";
 import { WinControls } from "./VinsChrome";
 
-// The tour is the first quest itself: a small mission panel that points at
-// whichever app the next step needs and waits while the player does it.
+// The tour is the mission panel for whichever chapter the player is in: it
+// points at the app the next step needs and waits while the player does it.
+// Every chapter gets its own short run of this, not just chapter 1.
 
 interface Step {
   key: string;
@@ -20,21 +22,46 @@ interface Step {
   done?: (g: GameState) => boolean;
 }
 
-const STEPS: Step[] = [
-  {
-    key: "welcome",
-    target: null,
+const CHAPTER_INTRO: Record<number, { title: string; body: (n: number) => string }> = {
+  1: {
     title: "這是你這學期的電腦",
-    body: "不先介紹按鈕,直接做第一件事:跟組員把期中報告的題目定下來。\n\n一共 7 步,下面是會用到的 app。每一步要點的圖示會用黃框標出來,做完會自動往下。",
+    body: (n) =>
+      `不先介紹按鈕,直接做第一件事:跟組員把期中報告的題目定下來。\n\n一共 ${n} 步,下面是會用到的 app。每一步要點的圖示會用黃框標出來,做完會自動往下。`,
   },
-  ...FIRST_QUEST.map((q) => ({ key: q.id, target: `icon-${q.app}`, app: q.app, title: q.title, body: q.body, done: q.done })),
-  {
-    key: "outro",
-    target: null,
+  2: {
+    title: "練習靶場:第一次真正的 SQL Injection",
+    body: (n) =>
+      `題目定下來了。接下來這 ${n} 步,會讓你真的繞過一次沒做好的登入檢查,再回頭看懂自己做了什麼、該怎麼防。`,
+  },
+  3: {
+    title: "北灣小舖:有授權的審查",
+    body: (n) =>
+      `店家願意讓你審查搜尋功能。這 ${n} 步會帶你走完確認範圍、動手查、回報結果的完整流程——這次是正式授權的。`,
+  },
+  4: {
+    title: "結案:報告、釣魚、事件應變",
+    body: (n) => `學期快結束了。這 ${n} 步會把報告交出去,也補上釣魚信辨識和帳號被盜之後怎麼辦。`,
+  },
+};
+
+const CHAPTER_OUTRO: Record<number, { title: string; body: string }> = {
+  1: {
     title: "第一個任務完成",
     body: "題目定好了,北灣小舖的案子也接下來了。\n\n之後右上角的「下一步」便利貼會跟著劇情更新,工作列右下角的色條是風險值,做了不該做的事它會變紅。卡住可以打開「AI 助手」。想重看這段,從左下角選單點「重新看一次導覽」。",
   },
-];
+  2: {
+    title: "練習靶場結束",
+    body: "你剛才做的事,專有名詞叫 SQL Injection,是現實中最常見的漏洞之一。接下來北灣小舖的委託會用到同一套觀念,只是這次換成正式授權的審查。",
+  },
+  3: {
+    title: "審查告一段落",
+    body: "搜尋功能的問題找到了,報告也寄出去了。之後就是學期末的收尾:把報告交出去、處理生活裡大大小小的事。",
+  },
+  4: {
+    title: "這學期到這裡",
+    body: "報告交了,結局已經在路上。回頭看知識庫,應該集滿了不少卡片——那些觀念,比任何一個結局都更值得記住。",
+  },
+};
 
 function useRect(target: string | null, active: boolean) {
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -64,7 +91,6 @@ export default function OnboardingTour() {
   const loaded = useDesktopStore((s) => s.loaded);
   const tourOpen = useDesktopStore((s) => s.tourOpen);
   const setTourOpen = useDesktopStore((s) => s.setTourOpen);
-  const tourDone = useDesktopStore((s) => s.game.flags.tour_done === true);
   const patchGame = useDesktopStore((s) => s.patchGame);
   const openApp = useDesktopStore((s) => s.openApp);
   const game = useDesktopStore((s) => s.game);
@@ -72,18 +98,33 @@ export default function OnboardingTour() {
   const [i, setI] = useState(0);
   // The step the player stepped back onto. Going back never auto-skips forward again.
   const [cameBack, setCameBack] = useState<number | null>(null);
-  const autoTriggered = useRef(false);
+  const autoTriggeredChapters = useRef<Set<number>>(new Set());
+
+  const chapter = storyChapter(game);
+  const quest = questSteps(chapter);
+  const tourDone = game.flags[`tour_done_${chapter}`] === true;
+
+  const intro = CHAPTER_INTRO[chapter] ?? CHAPTER_INTRO[1];
+  const outro = CHAPTER_OUTRO[chapter] ?? CHAPTER_OUTRO[1];
+
+  const STEPS: Step[] = [
+    { key: "welcome", target: null, title: intro.title, body: intro.body(quest.length) },
+    ...quest.map((q) => ({ key: q.id, target: `icon-${q.app}`, app: q.app, title: q.title, body: q.body, done: q.done })),
+    { key: "outro", target: null, title: outro.title, body: outro.body },
+  ];
 
   useEffect(() => {
-    if (loaded && !tourDone && !autoTriggered.current) {
-      autoTriggered.current = true;
+    if (loaded && !tourDone && !autoTriggeredChapters.current.has(chapter)) {
+      autoTriggeredChapters.current.add(chapter);
       setTourOpen(true);
     }
-  }, [loaded, tourDone, setTourOpen]);
+  }, [loaded, tourDone, chapter, setTourOpen]);
 
   const [prevTourOpen, setPrevTourOpen] = useState(tourOpen);
-  if (tourOpen !== prevTourOpen) {
+  const [prevChapter, setPrevChapter] = useState(chapter);
+  if (tourOpen !== prevTourOpen || chapter !== prevChapter) {
     setPrevTourOpen(tourOpen);
+    setPrevChapter(chapter);
     if (tourOpen) {
       setI(0);
       setCameBack(null);
@@ -94,7 +135,7 @@ export default function OnboardingTour() {
 
   function finish() {
     setTourOpen(false);
-    patchGame({ flags: { ...useDesktopStore.getState().game.flags, tour_done: true } });
+    patchGame({ flags: { ...useDesktopStore.getState().game.flags, [`tour_done_${chapter}`]: true } });
   }
 
   // Moving forward lands on the first step that still needs doing.
@@ -140,7 +181,7 @@ export default function OnboardingTour() {
   const rect = useRect(step?.target ?? null, tourOpen);
   if (!loaded || !tourOpen || !step) return null;
 
-  const questIndex = FIRST_QUEST.findIndex((q) => q.id === step.key);
+  const questIndex = quest.findIndex((q) => q.id === step.key);
   const appOpen = !!step.app && windows.some((w) => w.appId === step.app && !w.minimized);
   // With any window on screen, stay in the corner: the player is reading or
   // typing in there, and the yellow ring alone is enough to point at the icon.
@@ -207,8 +248,8 @@ export default function OnboardingTour() {
           )}
 
           <div className="t-title flex items-center gap-2 pl-2.5 pr-1.5 h-8 rounded-t-[8px] text-white text-xs font-bold [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
-            <span>{questIndex >= 0 ? "第一個任務|期中選題" : step.key === "outro" ? "任務完成" : "開始之前"}</span>
-            {questIndex >= 0 && <span className="ml-auto font-normal opacity-90">{questIndex + 1} / {FIRST_QUEST.length}</span>}
+            <span>{questIndex >= 0 ? `第 ${chapter} 章｜${CHAPTER_TITLES[chapter] ?? CHAPTER_TITLES[1]}` : step.key === "outro" ? "任務完成" : "開始之前"}</span>
+            {questIndex >= 0 && <span className="ml-auto font-normal opacity-90">{questIndex + 1} / {quest.length}</span>}
             <span className={questIndex >= 0 ? "" : "ml-auto"}>
               <WinControls closeOnly onClose={finish} />
             </span>
@@ -225,7 +266,7 @@ export default function OnboardingTour() {
 
           {step.key !== "outro" && (
             <div className="mx-3.5 mt-3 flex items-center">
-              {FIRST_QUEST.map((q, k) => {
+              {quest.map((q, k) => {
                 const done = q.done(game);
                 const current = k === questIndex;
                 return (
@@ -243,7 +284,7 @@ export default function OnboardingTour() {
                         </span>
                       )}
                     </span>
-                    {k < FIRST_QUEST.length - 1 && (
+                    {k < quest.length - 1 && (
                       <span className={`flex-1 h-0.5 mx-0.5 rounded ${done ? "bg-[#2e9e3e]" : "bg-[#cdd6e6]"}`} />
                     )}
                   </span>
