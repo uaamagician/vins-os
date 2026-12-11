@@ -5,7 +5,7 @@ import { useReducedMotion } from "framer-motion";
 import AppTile from "./AppTile";
 import { WinControls } from "./VinsChrome";
 
-const PAYLOAD = "露營爐具";
+const PAYLOAD = "x' UNION SELECT note,0--";
 const TYPE_START = 900;
 const TYPE_STEP = 220;
 const TYPED_AT = TYPE_START + PAYLOAD.length * TYPE_STEP;
@@ -80,16 +80,15 @@ export default function HeroScene() {
       <div className="relative sm:absolute right-0 sm:top-[130px] lg:top-[150px] w-full sm:w-[80%] lg:w-[440px] rounded-[10px] bg-[#121a2e] text-[#d8dbe6] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] border-2 border-[#1f5fd6]">
         <TitleBar title="終端機" dark />
         <div className="font-mono px-4 py-3 leading-relaxed min-h-[200px] break-all">
-          <div className="text-[#7a8094]">$ connect northbay.biz</div>
-          <div>已連線。這是一個商品搜尋頁面。</div>
+          <div className="text-[#7a8094]">$ curl &quot;http://northbay.shop.test/search?q=...&quot;</div>
           <div className="mt-1">
             <span className="text-emerald-400">$ </span>
-            search {typed}
+            curl &quot;http://northbay.shop.test/search?q={typed}&quot;
             {!doneTyping && <span className="vins-caret">▌</span>}
           </div>
           {leaked && (
             <>
-              <div className="mt-1">  露營爐具　NT$1800</div>
+              <div className="mt-1">  {"{ \"name\": \"這個賣場帳號是用借來的身分證申請的…\" }"}</div>
               <div className="text-[#ff9b7d]">[提醒] 這次連線已經留在對方的存取紀錄裡了。</div>
               <div className="text-[#9fe8c7]">[AI 助手] 委託人到底是誰?店家知道這件事嗎?</div>
             </>

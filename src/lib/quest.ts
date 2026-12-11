@@ -50,8 +50,8 @@ export const FIRST_QUEST: QuestStep[] = [
     id: "terminal",
     app: "terminal",
     title: "第一次資料庫查詢",
-    body: "打開「終端機」,輸入 connect school.library 按 Enter,再輸入 search 資料庫 按 Enter。",
-    note: "終端機:connect school.library,再 search 資料庫。",
+    body: "打開「終端機」,輸入:\ncurl \"http://library.campus.test/search?q=資料庫\"\n按 Enter 送出。",
+    note: "終端機:curl \"http://library.campus.test/search?q=資料庫\"",
     done: (g) => g.flags.lib_search === true,
   },
   {

@@ -1,26 +1,40 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
-import { attemptLogin, searchBooks, searchListings, searchProducts, searchPulse } from "@/lib/sandboxDb";
+import { runCurl } from "@/lib/term/curl";
+import { dotCommand, knownDatabases, runQuery } from "@/lib/term/sqlite";
 
-type Mode = "idle" | "await-username" | "await-password";
-type Target = "school.library" | "range.practice" | "northbay.biz" | "pulse.social" | "glowdesk.biz";
+// A real-syntax terminal: HTTP requests go through `curl`, SQL practice goes
+// through a `sqlite3` console. Nothing here ever leaves the sql.js sandbox in
+// src/lib/sandboxDb.ts — the hostnames all end in .test, the one TLD RFC 2606
+// reserves for addresses that can never resolve to anything real.
 
-const LIB: Target = "school.library";
-const RANGE: Target = "range.practice";
-const JOB: Target = "northbay.biz";
-const PULSE: Target = "pulse.social";
-const GLOW: Target = "glowdesk.biz";
-const CMD_INFO: { cmd: string; args?: string; desc: string }[] = [
-  { cmd: "help", desc: "列出可用指令" },
-  { cmd: "ls", desc: "列出目前位置的檔案" },
-  { cmd: "status", desc: "查看章節、風險值與金錢" },
-  { cmd: "connect", args: "<目標>", desc: "連線到目標主機" },
-  { cmd: "login", desc: "登入練習靶場(需先連線)" },
-  { cmd: "search", args: "<關鍵字>", desc: "在已連線的搜尋頁搜尋" },
-];
-const TARGETS: Target[] = [LIB, RANGE, JOB, PULSE, GLOW];
+type Mode = "shell" | "sqlite";
+
+const FILES: Record<string, string> = {
+  "cheatsheet.md":
+    "# 指令小抄\n\n## curl\n  curl [-i] [-X GET|POST] [-d 'k=v&k2=v2'] [-H 'Header: value'] <url>\n  -i   連標頭一起印出來\n  -d   送出表單資料(預設會變成 POST)\n  -H   加一個標頭\n\n## sqlite3\n  sqlite3 <db>        連進資料庫,進入 sqlite> 主控台\n  .tables             列出資料表\n  .schema [table]     看建表語法\n  .headers on|off     查詢結果要不要印欄位名稱\n  .quit               離開\n\n## urlencode\n  urlencode '<text>'  把文字轉成網址可以放的編碼\n",
+};
+
+const HELP: Record<string, string[]> = {
+  curl: [
+    "curl [-i] [-X GET|POST] [-d 'k=v&k2=v2'] [-H 'Header: value'] <url>",
+    "  對這個沙盒裡的虛構主機發出 HTTP 請求(主機一定是 *.test)。",
+    "  -i   回應標頭也印出來",
+    "  -d   送出表單資料,預設會把方法變成 POST",
+    "  -X   指定方法(GET 或 POST)",
+    "範例:curl \"http://library.campus.test/search?q=SQL\"",
+  ],
+  sqlite3: [
+    "sqlite3 <db>",
+    `  連進資料庫並進入 sqlite> 主控台。目前有:${knownDatabases().join(", ")}`,
+    "  主控台裡可以用 .tables、.schema、.headers on、.quit,其餘當 SQL 執行。",
+  ],
+  urlencode: ["urlencode <text>", "  把文字轉成可以放進網址查詢字串的編碼,例如空白會變成 %20。"],
+};
+
+const CMDS = ["help", "man", "clear", "history", "ls", "cat", "urlencode", "curl", "sqlite3", "status"];
 
 interface Suggestion {
   label: string;
@@ -28,77 +42,33 @@ interface Suggestion {
   desc: string;
 }
 
-// Xcode-style suggestions: prefix matches first, then loose "contains" matches.
 function rank<T>(items: T[], key: (t: T) => string, q: string): T[] {
   const pre = items.filter((i) => key(i).startsWith(q));
   const mid = items.filter((i) => !key(i).startsWith(q) && key(i).includes(q));
   return [...pre, ...mid];
 }
 
-function getSuggestions(input: string, readMail: string[], flags: Record<string, boolean>, risk: number): Suggestion[] {
-  if (!input) return [];
-  const sp = input.indexOf(" ");
-  if (sp === -1) {
-    return rank(CMD_INFO, (c) => c.cmd, input.toLowerCase())
-      .filter((c) => !(c.cmd === input && !c.args))
-      .map((c) => ({
-        label: c.args ? `${c.cmd} ${c.args}` : c.cmd,
-        fill: c.args ? `${c.cmd} ` : c.cmd,
-        desc: c.desc,
-      }));
-  }
-  const verb = input.slice(0, sp);
-  const partial = input.slice(sp + 1).toLowerCase();
-  if (verb === "connect") {
-    const known = TARGETS.filter((t) => {
-      if (t === JOB) return readMail.includes("m5");
-      if (t === PULSE) return risk >= 10 || flags.path_greed === true;
-      if (t === GLOW) return flags.path_greed === true;
-      return true;
-    });
-    return rank(known, (t) => t, partial)
-      .filter((t) => t !== partial)
-      .map((t) => ({
-        label: t,
-        fill: `connect ${t}`,
-        desc:
-          t === LIB
-            ? "圖書館館藏查詢(新手練習)"
-            : t === RANGE
-            ? "練習用的靶場"
-            : t === JOB
-            ? "商品搜尋頁(委託目標)"
-            : t === PULSE
-            ? "動態牆搜尋頁(委託目標)"
-            : "店家評價查詢頁(委託目標)",
-      }));
-  }
-  return [];
-}
-
 export default function TerminalApp() {
-  const [lines, setLines] = useState<string[]>([
-    "VINS Terminal v0.1",
-    "輸入 help 查看可用指令",
-  ]);
+  const [lines, setLines] = useState<string[]>(["VINS Terminal — bash 風格。輸入 help 查看指令,man <指令> 看完整用法。"]);
   const [input, setInput] = useState("");
   const [sel, setSel] = useState(0);
+  const [history, setHistory] = useState<string[]>([]);
+  const [histIdx, setHistIdx] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [target, setTarget] = useState<Target | null>(null);
-  const [mode, setMode] = useState<Mode>("idle");
-  const [pendingUser, setPendingUser] = useState("");
-  const [loginFails, setLoginFails] = useState(0);
-  const [searchFails, setSearchFails] = useState(0);
-  const [pulseFails, setPulseFails] = useState(0);
-  const [glowFails, setGlowFails] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const [mode, setMode] = useState<Mode>("shell");
+  const [sqliteDb, setSqliteDb] = useState<string | null>(null);
+  const [sqliteHeaders, setSqliteHeaders] = useState(false);
+
+  // Escalating-hint counters, one per teaching target. Reset on success.
+  const [fails, setFails] = useState<Record<string, number>>({});
+
   const chapter = useDesktopStore((s) => s.game.chapter);
   const risk = useDesktopStore((s) => s.game.risk);
   const money = useDesktopStore((s) => s.game.money);
-  const flags = useDesktopStore((s) => s.game.flags);
-  const readMail = useDesktopStore((s) => s.game.readMail);
   const patchGame = useDesktopStore((s) => s.patchGame);
   const pushToast = useDesktopStore((s) => s.pushToast);
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -108,341 +78,209 @@ export default function TerminalApp() {
     setLines((l) => [...l, ...out]);
   }
 
-  async function submitPassword(password: string) {
-    print(`密碼: ${"•".repeat(Math.min(password.length, 24))}`);
-    const user = pendingUser;
-    setMode("idle");
-    setPendingUser("");
-    const result = await attemptLogin(user, password);
+  function bumpFail(key: string): number {
+    const n = (fails[key] ?? 0) + 1;
+    setFails((f) => ({ ...f, [key]: n }));
+    return n;
+  }
+  function clearFail(key: string) {
+    setFails((f) => (f[key] ? { ...f, [key]: 0 } : f));
+  }
 
-    if (result.error) {
-      print(`[練習靶場] 查詢語法錯誤:${result.error}`);
-      print("[提示] 看到語法錯誤是好事:代表你輸入的內容真的跑進查詢裡了。想想看,被你擠壞的結尾要怎麼處理掉?");
-      return;
-    }
-    if (result.rows.length === 0) {
-      print("[練習靶場] 登入失敗:帳號或密碼不正確。");
-      const fails = loginFails + 1;
-      setLoginFails(fails);
-      if (fails === 1) {
-        print(
-          "[提示] 這個靶場是把你輸入的內容直接拼進這段查詢:",
-          "  SELECT username, role FROM users WHERE username = '<帳號>' AND password = '<密碼>'"
-        );
-      } else if (fails === 2) {
-        print(
-          "[提示] 密碼大概猜不到,但帳號欄位本身如果能讓判斷式變成「永遠成立」,後面的密碼檢查可能就不重要了。"
-        );
-      } else if (fails === 3) {
-        print(
-          "[提示] 三個工具:單引號 ' 可以提前結束字串;OR 1=1 永遠成立;兩個減號 -- 會把後面全部變成註解。",
-          "  帳號欄位自己組合看看,密碼隨便填。"
-        );
-      } else if (fails >= 5) {
-        print("[提示·答案] 帳號欄輸入:  ' OR 1=1 --   密碼隨便填。(記得中間的空格)");
-      }
-      return;
-    }
-    const row = result.rows[0];
-    print(`[練習靶場] 登入成功,歡迎 ${row.username}(權限:${row.role}）。`);
-    setLoginFails(0);
-    if (result.bypassed && !flags.rangePracticeBypassed) {
-      patchGame({
-        risk: Math.min(100, risk + 5),
-        flags: { ...flags, rangePracticeBypassed: true },
-      });
+  function teachRangeLogin(n: number) {
+    if (n === 1) {
       print(
-        "[AI 助手] 這次送出的帳密有點奇怪,靶場的驗證邏輯好像被繞過去了——這就是部落格文章一直在講的那種問題。"
+        "[提示] range.lab.test 的 /login 把你送出的 username、password 直接拼進這段查詢(用 curl -i 可以在 x-debug-query 標頭看到實際跑的 SQL):",
+        "  SELECT username, role FROM users WHERE username = '<username>' AND password = '<password>'"
       );
-    }
-  }
-
-  async function runLibrarySearch(keyword: string) {
-    if (!keyword) {
-      print("用法:search <書名關鍵字>,例如 search 資料庫");
-      return;
-    }
-    const res = await searchBooks(keyword);
-    print(`[館藏系統] 執行的查詢:${res.query}`, `[館藏系統] 參數(你輸入的字):'%${keyword}%'`);
-    if (res.rows.length === 0) {
-      print("[館藏系統] 沒有符合的書。");
-    } else {
-      for (const r of res.rows) print(`  《${r.title}》 ${r.author}`);
-    }
-    const hasQuote = /['"-]/.test(keyword);
-    const f = useDesktopStore.getState().game.flags;
-    const newFlags: Record<string, boolean> = { ...f };
-    let changed = false;
-    if (res.rows.length > 0 && !f.lib_search) {
-      newFlags.lib_search = true;
-      changed = true;
+    } else if (n === 2) {
+      print("[提示] 密碼大概猜不到。但如果 username 欄位本身能讓後面的 WHERE 子句永遠成立……密碼檢查是不是就不重要了?");
+    } else if (n === 3) {
       print(
-        "[AI 助手] 第一次資料庫查詢完成!你輸入的關鍵字被放進 LIKE '%…%' 裡,資料庫回傳符合的列。",
-        "[AI 助手] 想看看「不一樣的輸入」會怎樣嗎?試著在關鍵字裡加一個單引號,例如:search 資料庫'"
+        "[提示] 三個工具:單引號 ' 可以提前結束字串;OR 1=1 永遠成立;-- 把後面全部變成註解。",
+        "  試試:curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login"
       );
+    } else if (n >= 5) {
+      print("[提示·答案] curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login");
     }
-    if (hasQuote && !f.lib_quote_tried) {
-      newFlags.lib_quote_tried = true;
-      changed = true;
+  }
+
+  function teachSearchLeak(n: number, host: string, table: string, cols: string) {
+    if (n === 1) {
+      print(`[提示] ${host}/search 把 q 直接拼進 LIKE '%<q>%',只回傳兩個欄位。`);
+    } else if (n === 2) {
+      print(`[提示] 如果能讓資料庫從另一張表(${table})多擠出型別對得上的 ${cols} 接在後面……`);
+    } else if (n === 3) {
       print(
-        "[館藏系統] 你輸入的符號被當成「一般文字」處理了,查詢的結構完全沒有改變。",
-        "[AI 助手] 這就是「參數化查詢」:資料和指令是分開送出的。待會你會看到,不是每個系統都這樣寫——準備好了就 connect range.practice。"
+        `[提示] 用 ' 跳出字串,接 UNION SELECT ${cols} FROM ${table},最後用 -- 註解掉結尾。網址裡有空白和引號,記得先用 urlencode:`,
+        `  urlencode "x' UNION SELECT ${cols} FROM ${table} --"`
       );
-    }
-    if (changed) {
-      patchGame({ flags: newFlags });
-      pushToast("完成新手練習,知識庫新增了內容。", "good");
-    }
-  }
-
-  async function runSearch(keyword: string) {
-    if (!keyword) {
-      print("用法:search <關鍵字>");
-      return;
-    }
-    const result = await searchProducts(keyword);
-    if (result.error) {
-      print(`[northbay.biz] 查詢語法錯誤:${result.error}`);
-      print("[提示] 語法錯誤代表你的輸入真的進到查詢裡了。檢查引號、欄位數,以及結尾剩下的 %' 有沒有被 -- 註解掉。");
-      return;
-    }
-    if (result.rows.length === 0) {
-      print("[northbay.biz] 沒有符合的商品。");
-    } else {
-      for (const row of result.rows) {
-        print(`  ${row.name}　NT$${row.price}`);
-      }
-    }
-    if (result.leaked) {
-      setSearchFails(0);
-      if (!flags.northbayLeaked) {
-        patchGame({
-          risk: Math.min(100, risk + 6),
-          flags: { ...flags, northbayLeaked: true },
-        });
-        print(
-          "[系統] 搜尋結果裡混進了一筆不屬於商品列表的資料——這就是「搜尋功能有漏洞」的證據。",
-          "[系統] 錢不是從資料庫裡來的:委託人要的是「測試結果」。把結果交給中間人才會付款,去信箱看看。",
-          "[提醒] 這次連線已經留在對方的存取紀錄裡了(風險 +6)。"
-        );
-      }
-    } else {
-      const fails = searchFails + 1;
-      setSearchFails(fails);
-      if (fails === 1) {
-        print(
-          "[提示] 這個搜尋是把關鍵字直接拼進這段查詢:",
-          "  SELECT name, price FROM products WHERE name LIKE '%<關鍵字>%'"
-        );
-      } else if (fails === 3) {
-        print(
-          "[提示] 用 ' 跳出字串,接 UNION SELECT <兩個欄位> FROM <另一張表>,最後用 -- 註解掉結尾。",
-          "  管理用的備註表叫 admin_notes,裡面有個欄位叫 note;價格那欄可以隨便放個數字。"
-        );
-      } else if (fails >= 5) {
-        print("[提示·答案] search x' UNION SELECT note, 0 FROM admin_notes --");
-      } else if (fails === 2) {
-        print(
-          "[提示] 這個搜尋只會回傳「商品名稱」和「價格」兩欄。如果能讓資料庫從另一張表(例如管理用的備註表)多擠出一欄位數、型別都對得上的資料接在後面……"
-        );
-      }
+    } else if (n >= 5) {
+      const enc = encodeURIComponent(`x' UNION SELECT ${cols} FROM ${table} --`);
+      print(`[提示·答案] curl "http://${host}/search?q=${enc}"`);
     }
   }
 
-  async function runPulseSearch(keyword: string) {
-    if (!keyword) {
-      print("用法:search <帳號關鍵字>");
-      return;
-    }
-    const result = await searchPulse(keyword);
-    if (result.error) {
-      print(`[pulse.social] 查詢語法錯誤:${result.error}`);
-      print("[提示] 語法錯誤代表你的輸入真的進到查詢裡了。檢查引號、欄位數,以及結尾剩下的 %' 有沒有被 -- 註解掉。");
-      return;
-    }
-    if (result.rows.length === 0) {
-      print("[pulse.social] 沒有符合的貼文。");
-    } else {
-      for (const row of result.rows) print(`  @${row.username}:${row.content}`);
-    }
-    if (result.leaked) {
-      setPulseFails(0);
-      if (!flags.pulseLeaked) {
-        patchGame({
-          risk: Math.min(100, risk + 8),
-          flags: { ...flags, pulseLeaked: true },
-        });
-        print(
-          "[系統] 搜尋結果裡混進了一筆不該被公開查到的紀錄——這份委託要的其實是這個。",
-          "[系統] 回「案源」看『社群帳號近況整理』,你可以決定要不要把這份資料交出去。",
-          "[提醒] 這次連線已經留在對方的存取紀錄裡了(風險 +8)。"
-        );
-      }
-    } else {
-      const fails = pulseFails + 1;
-      setPulseFails(fails);
-      if (fails === 1) {
-        print(
-          "[提示] 這個搜尋是把帳號關鍵字直接拼進這段查詢:",
-          "  SELECT username, content FROM pulse_posts WHERE username LIKE '%<關鍵字>%'"
-        );
-      } else if (fails === 2) {
-        print(
-          "[提示] 這個搜尋只會回傳「帳號」和「貼文內容」兩欄。如果能讓資料庫從另一張表多擠出一樣兩欄、型別都對得上的資料接在後面……"
-        );
-      } else if (fails === 3) {
-        print(
-          "[提示] 用 ' 跳出字串,接 UNION SELECT <兩個欄位> FROM <另一張表>,最後用 -- 註解掉結尾。",
-          "  委託人說的「另外整理的紀錄」放在一張叫 private_logs 的表,裡面有個欄位叫 note。"
-        );
-      } else if (fails >= 5) {
-        print("[提示·答案] search x' UNION SELECT note, 0 FROM private_logs --");
-      }
-    }
-  }
-
-  async function runGlowSearch(keyword: string) {
-    if (!keyword) {
-      print("用法:search <店名關鍵字>");
-      return;
-    }
-    const result = await searchListings(keyword);
-    if (result.error) {
-      print(`[glowdesk.biz] 查詢語法錯誤:${result.error}`);
-      print("[提示] 語法錯誤代表你的輸入真的進到查詢裡了。檢查引號、欄位數,以及結尾剩下的 %' 有沒有被 -- 註解掉。");
-      return;
-    }
-    if (result.rows.length === 0) {
-      print("[glowdesk.biz] 沒有符合的店家。");
-    } else {
-      for (const row of result.rows) print(`  ${row.name}　評分 ${row.rating}`);
-    }
-    if (result.leaked) {
-      setGlowFails(0);
-      if (!flags.reviewLeaked) {
-        patchGame({
-          risk: Math.min(100, risk + 8),
-          flags: { ...flags, reviewLeaked: true },
-        });
-        print(
-          "[系統] 搜尋結果裡混進了一組不屬於店家清單的帳號——這就是能讓機器人登入發文的後台帳號。",
-          "[系統] 回「案源」看『新店口碑經營』,案子現在可以交付了。",
-          "[提醒] 這次連線已經留在對方的存取紀錄裡了(風險 +8)。"
-        );
-      }
-    } else {
-      const fails = glowFails + 1;
-      setGlowFails(fails);
-      if (fails === 1) {
-        print(
-          "[提示] 這個搜尋是把店名關鍵字直接拼進這段查詢:",
-          "  SELECT name, rating FROM listings WHERE name LIKE '%<關鍵字>%'"
-        );
-      } else if (fails === 2) {
-        print(
-          "[提示] 這個搜尋只會回傳「店名」和「評分」兩欄。如果能讓資料庫從另一張表多擠出一樣兩欄的資料接在後面……"
-        );
-      } else if (fails === 3) {
-        print(
-          "[提示] 用 ' 跳出字串,接 UNION SELECT <兩個欄位> FROM <另一張表>,最後用 -- 註解掉結尾。",
-          "  後台帳號放在一張叫 vendor_accounts 的表,裡面有 account 和 token 兩個欄位。"
-        );
-      } else if (fails >= 5) {
-        print("[提示·答案] search x' UNION SELECT account, token FROM vendor_accounts --");
-      }
-    }
-  }
-
-  async function run(cmd: string) {
-    const raw = cmd;
-    const trimmed = cmd.trim();
-
-    if (mode === "await-username") {
-      print(`帳號: ${raw}`);
-      setPendingUser(raw);
-      setMode("await-password");
-      print("密碼:");
-      setInput("");
-      return;
-    }
-    if (mode === "await-password") {
-      setInput("");
-      await submitPassword(raw);
-      return;
-    }
-
+  async function runShellLine(raw: string) {
+    const trimmed = raw.trim();
+    print(`$ ${raw}`);
     if (!trimmed) return;
-    print(`$ ${trimmed}`);
+
     const sp = trimmed.indexOf(" ");
     const verb = sp === -1 ? trimmed : trimmed.slice(0, sp);
     const rest = sp === -1 ? "" : trimmed.slice(sp + 1).trim();
 
     if (verb === "help") {
-      print(
-        "可用指令:help, connect <目標>, login, search <關鍵字>, ls, status",
-        "新手建議:先 connect school.library,搜尋一本書。",
-        "連線後可用的指令會不一樣,先用 connect 試試看。"
-      );
-    } else if (verb === "ls") {
-      if (target === LIB) print(`${LIB}  館藏.db(唯讀)`);
-      else if (target === RANGE) print(`${RANGE}  筆記.txt`);
-      else if (target === JOB) print(`${JOB}  筆記.txt`);
-      else if (target === PULSE) print(`${PULSE}  動態牆.db(唯讀)`);
-      else if (target === GLOW) print(`${GLOW}  店家清單.db(唯讀)`);
-      else print("練習靶場.txt  筆記.txt");
-    } else if (verb === "status") {
-      print(`目前章節:${chapter}　風險值:${risk}　金錢:NT$${money}`);
-    } else if (verb === "connect") {
-      const t = rest || "(未指定)";
-      if (t === LIB) {
-        setTarget(LIB);
-        print(`正在連線到 ${t} ...`, "已連線。這是校園圖書館的館藏查詢,輸入 search <書名關鍵字>,例如 search 資料庫。");
-      } else if (t === RANGE) {
-        setTarget(RANGE);
-        setLoginFails(0);
-        print(`正在連線到 ${t} ...`, "已連線。這是練習用的登入頁面,輸入 login 試試看。");
-        if (!flags.lib_search) print("[提示] 還沒碰過資料庫查詢?建議先 connect school.library 熟悉一下,再回來。");
-      } else if (t === JOB && readMail.includes("m5")) {
-        setTarget(JOB);
-        setSearchFails(0);
-        print(`正在連線到 ${t} ...`, "已連線。這是一個商品搜尋頁面,輸入 search <關鍵字> 試試看。");
-      } else if (t === PULSE && (risk >= 10 || flags.path_greed)) {
-        setTarget(PULSE);
-        setPulseFails(0);
-        print(`正在連線到 ${t} ...`, "已連線。這是一個動態牆搜尋頁,輸入 search <帳號關鍵字> 試試看。");
-      } else if (t === GLOW && flags.path_greed) {
-        setTarget(GLOW);
-        setGlowFails(0);
-        print(`正在連線到 ${t} ...`, "已連線。這是店家評價查詢頁,輸入 search <店名關鍵字> 試試看。");
+      if (rest && HELP[rest]) {
+        print(...HELP[rest]);
       } else {
-        print(`正在連線到 ${t} ...`, "連線逾時:目標不存在,或你還沒解鎖這個地址。");
+        print(
+          `可用指令:${CMDS.join(", ")}`,
+          "man <指令> 看完整用法;cat cheatsheet.md 看指令小抄。",
+          "建議從 curl \"http://library.campus.test/search?q=SQL\" 開始。"
+        );
       }
-    } else if (verb === "login") {
-      if (target !== RANGE) {
-        print("尚未連線到練習靶場。先用 connect range.practice 連線。");
-      } else {
-        setMode("await-username");
-        print("帳號:");
-      }
-    } else if (verb === "search") {
-      if (target === LIB) {
-        await runLibrarySearch(rest);
-      } else if (target === JOB) {
-        await runSearch(rest);
-      } else if (target === PULSE) {
-        await runPulseSearch(rest);
-      } else if (target === GLOW) {
-        await runGlowSearch(rest);
-      } else {
-        print("尚未連線到可搜尋的目標。先用 connect 連線,例如 connect school.library。");
-      }
-    } else {
-      print(`找不到指令:${verb}`);
+      return;
     }
+    if (verb === "man") {
+      if (!rest) return print("用法:man <指令>");
+      print(...(HELP[rest] ?? [`沒有 ${rest} 的說明。`]));
+      return;
+    }
+    if (verb === "clear") {
+      setLines([]);
+      return;
+    }
+    if (verb === "history") {
+      print(...(history.length ? history.map((h, i) => `  ${i + 1}  ${h}`) : ["(沒有紀錄)"]));
+      return;
+    }
+    if (verb === "ls") {
+      print(Object.keys(FILES).join("  "));
+      return;
+    }
+    if (verb === "cat") {
+      if (!rest) return print("用法:cat <檔名>");
+      const content = FILES[rest];
+      print(...(content ? content.split("\n") : [`cat: ${rest}: 找不到檔案`]));
+      return;
+    }
+    if (verb === "status") {
+      print(`章節 ${chapter}　風險值 ${risk}　金錢 NT$${money}`);
+      return;
+    }
+    if (verb === "urlencode") {
+      if (!rest) return print("用法:urlencode <文字>");
+      print(encodeURIComponent(rest.replace(/^["']|["']$/g, "")));
+      return;
+    }
+
+    if (verb === "curl") {
+      const before = useDesktopStore.getState().game;
+      const { lines: out, patch, host, path, status } = await runCurl(rest, before);
+      print(...out);
+
+      if (host && path && status !== undefined) {
+        const key = `${host}${path}`;
+        const failed = status >= 400;
+
+        if (host === "range.lab.test" && path === "/login") {
+          if (failed) teachRangeLogin(bumpFail(key));
+          else clearFail(key);
+        } else if (path === "/search" && host !== "library.campus.test") {
+          const leakedBefore =
+            host === "northbay.shop.test" ? before.flags.northbayLeaked : host === "pulse.social.test" ? before.flags.pulseLeaked : before.flags.reviewLeaked;
+          if (!leakedBefore && patch?.flags) {
+            clearFail(key);
+          } else if (!failed && !leakedBefore) {
+            const table = host === "northbay.shop.test" ? "admin_notes" : host === "pulse.social.test" ? "private_logs" : "vendor_accounts";
+            const cols = host === "glowdesk.biz.test" ? "account, token" : "note, 0";
+            teachSearchLeak(bumpFail(key), host, table, cols);
+          }
+        } else if (host === "library.campus.test") {
+          if (patch?.flags?.lib_search && !before.flags.lib_search) {
+            print("[提示] 這個端點是「參數化查詢」:q 只會被當成資料綁定進去。試試在關鍵字裡加一個引號,例如 q=資料庫'");
+          }
+          if (patch?.flags?.lib_quote_tried && !before.flags.lib_quote_tried) {
+            print(
+              "[提示] 你輸入的符號被當成一般文字處理了,查詢結構完全沒變——這就是參數化查詢。",
+              "接下來去 range.lab.test 的 /login 看一個沒做參數化的例子:curl -i -X POST -d 'username=admin&password=x' http://range.lab.test/login"
+            );
+          }
+        }
+      }
+
+      if (patch) {
+        patchGame(patch);
+        if (patch.flags?.rangePracticeBypassed && !before.flags.rangePracticeBypassed) {
+          pushToast("找到一個繞過登入的輸入,知識庫新增了內容。", "good");
+        } else if (
+          (patch.flags?.northbayLeaked && !before.flags.northbayLeaked) ||
+          (patch.flags?.pulseLeaked && !before.flags.pulseLeaked) ||
+          (patch.flags?.reviewLeaked && !before.flags.reviewLeaked)
+        ) {
+          pushToast("查詢洩漏了不該公開的資料。回案源看看下一步。", "warn");
+        } else if (patch.flags?.lib_search && !before.flags.lib_search) {
+          pushToast("完成第一次資料庫查詢。", "good");
+        }
+      }
+      return;
+    }
+
+    if (verb === "sqlite3") {
+      if (!rest) return print("用法:sqlite3 <db>");
+      if (!knownDatabases().includes(rest)) {
+        print(`sqlite3: Error: unable to open database "${rest}": no such database`, `目前提供:${knownDatabases().join(", ")}`);
+        return;
+      }
+      setSqliteDb(rest);
+      setSqliteHeaders(false);
+      setMode("sqlite");
+      print(`已連線:${rest}`, `輸入 .tables 看資料表、.schema 看建表語法,.quit 離開。`);
+      return;
+    }
+
+    print(`${verb}: command not found`);
+  }
+
+  async function runSqliteLine(raw: string) {
+    print(`sqlite> ${raw}`);
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === ".quit" || trimmed === ".exit") {
+      print(`已離開 ${sqliteDb}`);
+      setMode("shell");
+      setSqliteDb(null);
+      return;
+    }
+    if (trimmed === ".headers on" || trimmed === ".headers off") {
+      setSqliteHeaders(trimmed.endsWith("on"));
+      return;
+    }
+    if (trimmed.startsWith(".")) {
+      print(...(await dotCommand(sqliteDb!, trimmed)));
+      return;
+    }
+    const sql = trimmed.replace(/;$/, "");
+    print(...(await runQuery(sqliteDb!, sql, sqliteHeaders)));
+  }
+
+  async function run(raw: string) {
+    if (raw.trim()) {
+      setHistory((h) => [...h, raw]);
+      setHistIdx(null);
+    }
+    if (mode === "sqlite") await runSqliteLine(raw);
+    else await runShellLine(raw);
     setInput("");
   }
 
-  const suggestions = mode === "idle" ? getSuggestions(input, readMail, flags, risk) : [];
+  const suggestions: Suggestion[] =
+    mode === "shell" && input && !input.includes(" ")
+      ? rank(CMDS, (c) => c, input.toLowerCase())
+          .filter((c) => c !== input)
+          .map((c) => ({ label: c, fill: `${c} `, desc: HELP[c]?.[0] ?? "" }))
+      : [];
   const active = suggestions[Math.min(sel, Math.max(0, suggestions.length - 1))];
 
   function accept(sg: Suggestion) {
@@ -462,6 +300,13 @@ export default function TerminalApp() {
       e.preventDefault();
       const n = suggestions.length;
       setSel((i) => (e.key === "ArrowDown" ? (i + 1) % n : (i - 1 + n) % n));
+    } else if (suggestions.length === 0 && (e.key === "ArrowUp" || e.key === "ArrowDown") && history.length > 0) {
+      e.preventDefault();
+      const dir = e.key === "ArrowUp" ? -1 : 1;
+      const base = histIdx === null ? history.length : histIdx;
+      const next = Math.max(0, Math.min(history.length, base + dir));
+      setHistIdx(next === history.length ? null : next);
+      setInput(next === history.length ? "" : history[next]);
     }
   }
 
@@ -490,7 +335,7 @@ export default function TerminalApp() {
               </button>
             ))}
           </div>
-          {active && (
+          {active?.desc && (
             <div className="mt-1 text-[10px] text-[#7a8094]">
               {active.desc}　<span className="text-[#5a6074]">Tab 或點一下補完 · ↑↓ 切換</span>
             </div>
@@ -498,7 +343,7 @@ export default function TerminalApp() {
         </div>
       )}
       <div className="flex items-center border-t border-[#2a2e38] px-3 py-2">
-        <span className="mr-1 text-emerald-400">{mode === "idle" ? "$" : ">"}</span>
+        <span className="mr-1 text-emerald-400">{mode === "sqlite" ? "sqlite>" : "$"}</span>
         <input
           ref={inputRef}
           value={input}
@@ -507,9 +352,9 @@ export default function TerminalApp() {
             setSel(0);
           }}
           onKeyDown={handleKey}
-          type={mode === "await-password" ? "password" : "text"}
           className="flex-1 bg-transparent outline-none"
           autoFocus
+          spellCheck={false}
         />
       </div>
     </div>

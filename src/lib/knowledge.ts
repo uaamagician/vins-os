@@ -51,7 +51,7 @@ SELECT name, price FROM products WHERE price < 2000;
 -- 名稱裡含有「桌」的(% 代表任意字)
 SELECT name, price FROM products WHERE name LIKE '%桌%';`,
     unlock: (g) => f(g, "lib_search") || seen(g, "wave://blog/post1") || seen(g, "wave://course/w1"),
-    hint: "在終端機 connect school.library 搜尋一本書,或讀部落格第一課、課程第 1 週講義。",
+    hint: "在終端機對 library.campus.test/search 發一次請求,或讀部落格第一課、課程第 1 週講義。",
   },
   {
     id: "trust",

@@ -36,7 +36,7 @@ export default function NotesApp() {
   const f = (k: string) => flags[k] === true;
 
   const quests: Quest[] = [
-    { group: "新手", label: "終端機:connect school.library,搜尋一本書(第一次資料庫查詢)", done: f("lib_search") },
+    { group: "新手", label: "終端機:curl library.campus.test/search,查一本書(第一次資料庫查詢)", done: f("lib_search") },
     { group: "新手", label: "試試在關鍵字裡加一個單引號,看看圖書館系統怎麼反應", done: f("lib_quote_tried") },
     { group: "主線", label: "完成課程靶場的網站安全練習", done: f("rangePracticeBypassed") },
     { group: "主線", label: "讀北灣小舖委託，確認要如何處理", done: game.readMail.includes("m5") || f("case_invited") },

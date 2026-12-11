@@ -89,8 +89,95 @@ async function loadDb(): Promise<Database> {
     );
     INSERT INTO vendor_accounts (account, token) VALUES
       ('glowdesk_bot', 'gd-live-7f3a9c2e');
+
+    -- A separate, well-behaved practice database: no injection point here,
+    -- just a schema worth querying with JOIN / WHERE / ORDER BY / GROUP BY.
+    CREATE TABLE students (
+      id INTEGER PRIMARY KEY,
+      name TEXT,
+      email TEXT,
+      year INTEGER
+    );
+    INSERT INTO students (id, name, email, year) VALUES
+      (1, '陳柏宇', 'boyu@campus.test', 2),
+      (2, '林敏慧', 'minhui@campus.test', 2),
+      (3, '王小文', 'wen@campus.test', 3),
+      (4, '周書瑋', 'shuwei@campus.test', 1),
+      (5, '張以安', 'yian@campus.test', 2);
+
+    CREATE TABLE enrollments (
+      id INTEGER PRIMARY KEY,
+      student_id INTEGER,
+      course TEXT,
+      grade INTEGER
+    );
+    INSERT INTO enrollments (student_id, course, grade) VALUES
+      (1, '資訊安全概論', 88),
+      (1, '資料庫系統', 76),
+      (2, '資訊安全概論', 92),
+      (2, '資料庫系統', 85),
+      (3, '資訊安全概論', 71),
+      (4, '資訊安全概論', 95),
+      (5, '資料庫系統', 68),
+      (5, '資訊安全概論', 81);
   `);
   return db;
+}
+
+// Logical "database" names the sqlite3 console can connect to, each scoped
+// to a subset of the shared sql.js tables. Keeping everything in one engine
+// is a simplification; the boundary only matters for what `.tables` and
+// `.schema` show, which is enough for the lesson.
+export const DB_GROUPS: Record<string, string[]> = {
+  "course.db": ["students", "enrollments"],
+  "library.db": ["books"],
+};
+
+export async function listTables(dbName: string): Promise<string[] | null> {
+  return DB_GROUPS[dbName] ?? null;
+}
+
+export async function getSchema(dbName: string, table?: string): Promise<string[] | null> {
+  const tables = DB_GROUPS[dbName];
+  if (!tables) return null;
+  const db = await getSandboxDb();
+  const want = table ? tables.filter((t) => t === table) : tables;
+  const out: string[] = [];
+  for (const t of want) {
+    const res = db.exec(`SELECT sql FROM sqlite_master WHERE type='table' AND name='${t}';`);
+    const sql = res[0]?.values[0]?.[0];
+    if (typeof sql === "string") out.push(`${sql};`);
+  }
+  return out;
+}
+
+export interface ConsoleResult {
+  columns: string[];
+  rows: unknown[][];
+  error: string | null;
+}
+
+// The sqlite3 REPL: runs whatever SQL the student writes, scoped to the
+// tables that belong to the connected logical database. No injection game
+// here — the student is the one writing the query by hand.
+export async function runConsoleQuery(dbName: string, sql: string): Promise<ConsoleResult> {
+  const tables = DB_GROUPS[dbName] ?? [];
+  const db = await getSandboxDb();
+  try {
+    const res = db.exec(sql);
+    if (!res[0]) return { columns: [], rows: [], error: null };
+    const touchesOther = /\b(from|join|into|update)\s+([a-z_]+)/gi;
+    let m: RegExpExecArray | null;
+    while ((m = touchesOther.exec(sql))) {
+      const t = m[2].toLowerCase();
+      if (!tables.includes(t) && t !== "sqlite_master") {
+        return { columns: [], rows: [], error: `Error: no such table: ${m[2]}` };
+      }
+    }
+    return { columns: res[0].columns, rows: res[0].values, error: null };
+  } catch (err) {
+    return { columns: [], rows: [], error: err instanceof Error ? `Error: ${err.message}` : String(err) };
+  }
 }
 
 // Lazily shared across the whole tab: the practice target should feel like

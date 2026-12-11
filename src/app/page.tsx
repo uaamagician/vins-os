@@ -106,14 +106,11 @@ export default function Home() {
             </div>
             <SiteWindow title="終端機" dark className="lg:order-1">
               <div className="font-mono px-4 py-3 leading-8 break-all">
-                <div className="text-[#7a8094]">$ connect school.library</div>
-                <div>已連線。這是校園圖書館的館藏查詢。</div>
-                <div className="mt-1">
-                  <span className="text-emerald-400">$ </span>search 資料庫
-                </div>
-                <div className="text-[#9aa0b0]">[館藏系統] 執行的查詢:SELECT title, author FROM books WHERE title LIKE ?</div>
-                <div>  《資料庫系統概論》 陳志宏</div>
-                <div className="text-[#9fe8c7]">[AI 助手] 資料和指令是分開送出的,這就是參數化查詢。</div>
+                <div className="text-[#7a8094]">$ curl &quot;http://library.campus.test/search?q=資料庫&quot;</div>
+                <div className="text-[#9aa0b0]">執行的查詢(參數化,q 只會被當成資料綁定進去):</div>
+                <div className="text-[#9aa0b0]">  SELECT title, author FROM books WHERE title LIKE ?</div>
+                <div>  {"{ \"title\": \"資料庫系統概論\", \"author\": \"陳志宏\" }"}</div>
+                <div className="text-[#9fe8c7]">[提示] 資料和指令是分開送出的,這就是參數化查詢。</div>
               </div>
             </SiteWindow>
           </div>

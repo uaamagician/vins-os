@@ -62,7 +62,7 @@ export const CHAT: ChatMsg[] = [
     id: "b4",
     contact: "boyu",
     when: f("file:期中選題筆記.txt"),
-    text: "老師說先在學校的圖書館系統做一次「正常」的查詢,看輸入是怎麼被處理的。\n\n終端機打 connect school.library,再打 search 加一個書名,例如 search 資料庫。",
+    text: "老師說先在學校的圖書館系統做一次「正常」的查詢,看輸入是怎麼被處理的。\n\n終端機打 curl \"http://library.campus.test/search?q=資料庫\",讀一下回傳的 SQL。",
   },
   {
     id: "b5",
