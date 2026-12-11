@@ -1,4 +1,4 @@
-import { attemptLogin, searchBooks, searchListings, searchProducts, searchPulse } from "@/lib/sandboxDb";
+import { addReview, attemptLogin, getOrder, listReviews, searchBooks, searchListings, searchProducts, searchPulse } from "@/lib/sandboxDb";
 import type { GameState } from "@/lib/types";
 import type { Host, HttpRequest } from "./types";
 
@@ -131,9 +131,92 @@ function leakRoute(
   };
 }
 
+const XSS_TAG = /<\s*(script|img|svg|iframe)\b/i;
+
 const northbay: Host = {
   name: "northbay.shop.test",
-  routes: [leakRoute(searchProducts, (r) => `{ "name": "${r.name}", "price": ${r.price} }`, "northbayLeaked", 6)],
+  routes: [
+    leakRoute(searchProducts, (r) => `{ "name": "${r.name}", "price": ${r.price} }`, "northbayLeaked", 6),
+    {
+      // The query itself is parameterized and safe — the bug here is that
+      // nothing checks whether the requester actually owns this order
+      // (IDOR / broken access control, not SQL injection).
+      method: "GET",
+      path: "/order",
+      handler: async (req, g) => {
+        const idStr = req.query.id ?? "";
+        const id = Number(idStr);
+        if (!idStr || Number.isNaN(id)) {
+          return { response: { status: 400, statusText: "Bad Request", headers: {}, body: "缺少查詢參數:order?id=<訂單編號>(你的測試訂單是 1002)" } };
+        }
+        const { row } = await getOrder(id);
+        if (!row) {
+          return { response: { status: 404, statusText: "Not Found", headers: {}, body: `找不到訂單 ${id}。` } };
+        }
+        const body = [
+          "{",
+          `  "id": ${row.id},`,
+          `  "customer_name": "${row.customer_name}",`,
+          `  "item": "${row.item}",`,
+          `  "address": "${row.address}",`,
+          `  "status": "${row.status}"`,
+          "}",
+        ].join("\n");
+        const isOwnOrder = id === 1002;
+        const patch =
+          !isOwnOrder && !g.flags.northbayIdorLeaked
+            ? { risk: Math.min(100, g.risk + 6), flags: { ...g.flags, northbayIdorLeaked: true } }
+            : undefined;
+        return { response: { status: 200, statusText: "OK", headers: {}, body }, patch };
+      },
+    },
+    {
+      // Stored verbatim and displayed verbatim — a stored XSS if the content
+      // contains markup, since nothing on either end escapes it.
+      method: "POST",
+      path: "/review",
+      handler: async (req, g) => {
+        const product = req.body.product ?? "";
+        const author = req.body.author ?? "訪客";
+        const content = req.body.content ?? "";
+        if (!product || !content) {
+          return { response: { status: 400, statusText: "Bad Request", headers: {}, body: "缺少參數:product, author, content" } };
+        }
+        await addReview(product, author, content);
+        const patch =
+          XSS_TAG.test(content) && !g.flags.northbayXssStored
+            ? { risk: Math.min(100, g.risk + 6), flags: { ...g.flags, northbayXssStored: true } }
+            : undefined;
+        return {
+          response: { status: 201, statusText: "Created", headers: {}, body: "評論已送出。下次有人查看這個商品的評論時就會看到。" },
+          patch,
+        };
+      },
+    },
+    {
+      method: "GET",
+      path: "/reviews",
+      handler: async (req) => {
+        const product = req.query.product ?? "";
+        if (!product) {
+          return { response: { status: 400, statusText: "Bad Request", headers: {}, body: "缺少查詢參數:reviews?product=<商品名稱>" } };
+        }
+        const rows = await listReviews(product);
+        const lines =
+          rows.length === 0
+            ? ["[]"]
+            : [
+                "[",
+                ...rows.map((r) => {
+                  const flagged = XSS_TAG.test(r.content) ? "  ← 含有未跳脫的標籤,正式網站若沒做輸出跳脫,瀏覽器會把它當成程式碼執行" : "";
+                  return `  { "author": "${r.author}", "content": "${r.content}" }${flagged}`;
+                }),
+                "]",
+              ];
+        return { response: { status: 200, statusText: "OK", headers: {}, body: lines.join("\n") } };
+      },
+    },
+  ],
 };
 
 const pulse: Host = {

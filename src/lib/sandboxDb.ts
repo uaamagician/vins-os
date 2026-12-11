@@ -90,6 +90,33 @@ async function loadDb(): Promise<Database> {
     INSERT INTO vendor_accounts (account, token) VALUES
       ('glowdesk_bot', 'gd-live-7f3a9c2e');
 
+    -- 北灣小舖的訂單:查詢本身是參數化、安全的,問題不在 SQL,
+    -- 在於 /order 這個端點完全沒檢查「這張單是不是你的」(IDOR)。
+    CREATE TABLE orders (
+      id INTEGER PRIMARY KEY,
+      customer_name TEXT,
+      item TEXT,
+      address TEXT,
+      status TEXT
+    );
+    INSERT INTO orders (id, customer_name, item, address, status) VALUES
+      (1001, '林姐', '露營爐具', '北灣路 12 號', '已出貨'),
+      (1002, '你(測試帳號)', '二手書桌', '明德街 88 巷 3 號', '待出貨'),
+      (1003, '王小文', '睡袋', '學府路 45 號 4 樓', '已出貨'),
+      (1004, '周書瑋', '露營燈', '中山路二段 10 號', '處理中');
+
+    -- 商品評論:內容原封不動存進去,拿出來顯示時也沒有逃脫處理,
+    -- 示範的是「儲存型 XSS」——問題出在輸出端沒做跳脫,不是資料庫。
+    CREATE TABLE reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      product TEXT,
+      author TEXT,
+      content TEXT
+    );
+    INSERT INTO reviews (product, author, content) VALUES
+      ('露營爐具', '匿名買家', '東西不錯,出貨也快!'),
+      ('露營爐具', '小葉', '點火要多試幾次,其他都滿意。');
+
     -- A separate, well-behaved practice database: no injection point here,
     -- just a schema worth querying with JOIN / WHERE / ORDER BY / GROUP BY.
     CREATE TABLE students (
@@ -283,6 +310,50 @@ export async function searchListings(keyword: string): Promise<SearchResult> {
   const leaked = rows.some((r) => accounts.has(r.name as string));
 
   return { query, rows, error, leaked };
+}
+
+export interface OrderResult {
+  row: Record<string, unknown> | null;
+}
+
+// Parameterized and injection-safe on purpose: the lesson here is not SQL
+// injection, it's that the endpoint never checks whether the requesting
+// customer actually owns this order id (IDOR / broken access control).
+export async function getOrder(id: number): Promise<OrderResult> {
+  const db = await getSandboxDb();
+  const stmt = db.prepare("SELECT id, customer_name, item, address, status FROM orders WHERE id = ?");
+  stmt.bind([id]);
+  const row = stmt.step() ? stmt.getAsObject() : null;
+  stmt.free();
+  return { row };
+}
+
+export interface ReviewRow {
+  id: number;
+  author: string;
+  content: string;
+}
+
+export async function listReviews(product: string): Promise<ReviewRow[]> {
+  const db = await getSandboxDb();
+  const stmt = db.prepare("SELECT id, author, content FROM reviews WHERE product = ? ORDER BY id");
+  stmt.bind([product]);
+  const rows: ReviewRow[] = [];
+  while (stmt.step()) {
+    const r = stmt.getAsObject();
+    rows.push({ id: Number(r.id), author: String(r.author), content: String(r.content) });
+  }
+  stmt.free();
+  return rows;
+}
+
+// Stored verbatim, no sanitizing — the vulnerability is that nothing here
+// (or on the page that later displays it) escapes the content.
+export async function addReview(product: string, author: string, content: string): Promise<void> {
+  const db = await getSandboxDb();
+  const stmt = db.prepare("INSERT INTO reviews (product, author, content) VALUES (?, ?, ?)");
+  stmt.run([product, author, content]);
+  stmt.free();
 }
 
 export interface BookResult {

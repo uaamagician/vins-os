@@ -207,6 +207,20 @@ export default function TerminalApp() {
               "接下來去 range.lab.test 的 /login 看一個沒做參數化的例子:curl -i -X POST -d 'username=admin&password=x' http://range.lab.test/login"
             );
           }
+        } else if (host === "northbay.shop.test" && path === "/order") {
+          if (status === 200 && patch?.flags?.northbayIdorLeaked && !before.flags.northbayIdorLeaked) {
+            print("[提示] 這張單不是你的,查詢卻一樣成功——伺服器只檢查「有沒有這筆訂單」,沒檢查「是不是你的」。這就是存取控制失效(IDOR)。");
+          } else if (status === 200 && !before.flags.northbayIdorLeaked) {
+            print("[提示] 這是你自己的測試訂單(id=1002)。試著把 id 換成別的數字,例如 1001、1003、1004,看看會發生什麼事。");
+          } else if (status === 404) {
+            print("[提示] 這個編號不存在。訂單編號大概在 1000 出頭,換一個數字試試。");
+          }
+        } else if (host === "northbay.shop.test" && path === "/review") {
+          if (status === 201 && patch?.flags?.northbayXssStored && !before.flags.northbayXssStored) {
+            print("[提示] 評論送出了,內容也含有標籤。去查看評論列表:curl \"http://northbay.shop.test/reviews?product=露營爐具\",看看它被怎麼顯示出來。");
+          } else if (status === 201) {
+            print("[提示] 評論送出了。如果內容裡帶一段像 <script>...</script> 的標籤,顯示的時候又沒做跳脫,會發生什麼事?");
+          }
         }
       }
 
@@ -220,6 +234,10 @@ export default function TerminalApp() {
           (patch.flags?.reviewLeaked && !before.flags.reviewLeaked)
         ) {
           pushToast("查詢洩漏了不該公開的資料。回案源看看下一步。", "warn");
+        } else if (patch.flags?.northbayIdorLeaked && !before.flags.northbayIdorLeaked) {
+          pushToast("查到了別人的訂單。知識庫新增了「IDOR」的內容。", "warn");
+        } else if (patch.flags?.northbayXssStored && !before.flags.northbayXssStored) {
+          pushToast("評論裡的標籤被原封不動存起來了。知識庫新增了「儲存型 XSS」的內容。", "warn");
         } else if (patch.flags?.lib_search && !before.flags.lib_search) {
           pushToast("完成第一次資料庫查詢。", "good");
         }
