@@ -73,12 +73,16 @@ export const FILES: FileItem[] = [
   },
   {
     name: "社團合照.jpg", kind: "img", folder: "圖片", size: "2.4 MB",
-    content: (g) => (g.flags.friend_warm ? "社團聚餐的合照,你笑得很自然。" : "社團聚餐的合照,你站在最邊邊。"),
+    content: (g) => (g.flags.friend_warm ? "大家擠進同一張自拍,你笑得很自然。" : "社團的自拍合照。"),
   },
   {
     name: "路邊的貓.png", kind: "img", folder: "圖片", size: "860 KB",
     content: () => "宿舍樓下常客。圓滾滾的。",
   },
+  ...[1, 2, 3, 4].map((n): FileItem => ({
+    name: `機率筆記_${n}.jpg`, kind: "img", folder: "圖片", size: "500 KB",
+    content: () => "機率筆記:變異數和共變異數。",
+  })),
   {
     name: "部落格存檔.html", kind: "html", folder: "下載", size: "36 KB",
     when: (g) => g.flags.rangePracticeBypassed === true,
@@ -129,6 +133,10 @@ export const FILES: FileItem[] = [
 export const ZIP_CONTENTS = ["手冊.txt", "連線清單.csv", "setup_helper.exe"];
 
 export const IMAGE_META: Record<string, { taken: string; device: string; res: string; note?: string }> = {
+  "機率筆記_1.jpg": { taken: "2026/10/18 21:01", device: "Phone Cam", res: "1200×1600" },
+  "機率筆記_2.jpg": { taken: "2026/10/18 21:02", device: "Phone Cam", res: "1200×1600" },
+  "機率筆記_3.jpg": { taken: "2026/10/18 21:03", device: "Phone Cam", res: "1200×1600" },
+  "機率筆記_4.jpg": { taken: "2026/10/18 21:04", device: "Phone Cam", res: "1200×1600" },
   "截圖.png": { taken: "2026/10/09 22:14", device: "螢幕擷取", res: "1280×720" },
   "宿舍窗外.jpg": {
     taken: "2026/10/14 23:42",
@@ -136,6 +144,6 @@ export const IMAGE_META: Record<string, { taken: string; device: string; res: st
     res: "3024×4032",
     note: `night-owl(拍的時候順手打的,別忘了)`,
   },
-  "社團合照.jpg": { taken: "2026/10/20 19:03", device: "Phone Cam", res: "4032×3024" },
-  "路邊的貓.png": { taken: "2026/10/22 07:55", device: "Phone Cam", res: "2048×2048" },
+  "社團合照.jpg": { taken: "2026/10/20 19:03", device: "Phone Cam", res: "1200×1600" },
+  "路邊的貓.png": { taken: "2026/10/22 07:55", device: "Phone Cam", res: "260×194" },
 };

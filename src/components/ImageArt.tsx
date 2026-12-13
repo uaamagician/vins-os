@@ -1,5 +1,22 @@
+// Real photos in public/photos; everything else below is drawn.
+const PHOTOS: Record<string, string> = {
+  "社團合照.jpg": "club-photo",
+  "路邊的貓.png": "street-cat",
+  "機率筆記_1.jpg": "prob-note-1",
+  "機率筆記_2.jpg": "prob-note-2",
+  "機率筆記_3.jpg": "prob-note-3",
+  "機率筆記_4.jpg": "prob-note-4",
+};
+
 export default function ImageArt({ name, className }: { name: string; className?: string }) {
   const common = { viewBox: "0 0 400 300", className, preserveAspectRatio: "xMidYMid slice" as const };
+
+  if (PHOTOS[name]) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/photos/${PHOTOS[name]}.jpg`} alt={name} draggable={false} className={`object-contain bg-[#eef3fd] ${className ?? ""}`} />
+    );
+  }
 
   if (name === "宿舍窗外.jpg") {
     const lit = [
@@ -46,52 +63,5 @@ export default function ImageArt({ name, className }: { name: string; className?
     );
   }
 
-  if (name === "社團合照.jpg") {
-    const colors = ["#ffb3c6", "#8fd3ff", "#ffe08a", "#c9b6ff", "#a8f0c0"];
-    return (
-      <svg {...common}>
-        <defs>
-          <linearGradient id="partybg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffe3a8" />
-            <stop offset="1" stopColor="#ffb98a" />
-          </linearGradient>
-        </defs>
-        <rect width="400" height="300" fill="url(#partybg)" />
-        <ellipse cx="200" cy="130" rx="150" ry="22" fill="#a0522d" opacity="0.5" />
-        {colors.map((c, i) => (
-          <g key={i} transform={`translate(${70 + i * 65} ${i === 4 ? 160 : 150})`}>
-            <circle r="24" fill="#ffe0c4" />
-            <path d="M-26 50 Q0 20 26 50 L30 110 L-30 110 Z" fill={c} />
-            <circle cx="-8" cy="-3" r="2.4" fill="#4a3a2a" />
-            <circle cx="8" cy="-3" r="2.4" fill="#4a3a2a" />
-            <path d="M-8 8 Q0 15 8 8" stroke="#4a3a2a" strokeWidth="2" fill="none" strokeLinecap="round" />
-          </g>
-        ))}
-      </svg>
-    );
-  }
-
-  return (
-    <svg {...common}>
-      <defs>
-        <linearGradient id="catbg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#cfeaff" />
-          <stop offset="1" stopColor="#bfe3a8" />
-        </linearGradient>
-      </defs>
-      <rect width="400" height="300" fill="url(#catbg)" />
-      <ellipse cx="200" cy="245" rx="120" ry="18" fill="#7fb36a" opacity="0.5" />
-      <ellipse cx="200" cy="190" rx="95" ry="68" fill="#f3b46a" />
-      <path d="M130 140 L140 85 L175 120 Z" fill="#f3b46a" />
-      <path d="M270 140 L260 85 L225 120 Z" fill="#f3b46a" />
-      <circle cx="200" cy="150" r="62" fill="#f6c27f" />
-      <circle cx="176" cy="148" r="7" fill="#3a2a1a" />
-      <circle cx="224" cy="148" r="7" fill="#3a2a1a" />
-      <circle cx="178" cy="146" r="2.4" fill="#fff" />
-      <circle cx="226" cy="146" r="2.4" fill="#fff" />
-      <path d="M192 164 L208 164 L200 172 Z" fill="#ff8fa3" />
-      <path d="M200 172 Q190 184 180 178 M200 172 Q210 184 220 178" stroke="#3a2a1a" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d="M150 158 L120 152 M150 168 L118 172 M250 158 L280 152 M250 168 L282 172" stroke="#3a2a1a" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
+  return null;
 }
