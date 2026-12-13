@@ -65,7 +65,7 @@ export default function Guestbook() {
         <textarea aria-label="留言內容" placeholder="想說什麼?也可以試試打 <script> 看它會怎樣。" maxLength={200} rows={3} value={text} onChange={(e) => setText(e.target.value)} className="rounded-lg bg-[#030a1c] border border-[#1d3a6e] px-4 py-3" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-[#9fc3ff]" aria-live="polite">{status || `${text.length} / 200。留言是公開的,請不要寫個資。`}</span>
-          <button disabled={!uid || busy || !text.trim()} className="glow-btn rounded-lg px-6 py-2 font-bold disabled:opacity-40" style={{ "--hue": "#4fd8ff" } as React.CSSProperties}>貼上便條</button>
+          <button disabled={!uid || busy || !text.trim()} className="go">貼上便條</button>
         </div>
       </form>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/site/course";
 import Explainer from "./Explainer";
 import LearnBrowser from "./LearnBrowser";
@@ -37,13 +37,17 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
   const at = current < 0 ? 0 : current;
   const chapter = CHAPTERS[at];
 
+  const nav = useRef<HTMLElement>(null);
+
   useEffect(() => {
+    // 章節列表自己捲到目前這一篇
+    nav.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
     if (hash) document.getElementById("lesson")?.scrollIntoView({ block: "start" });
   }, [hash]);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-      <nav aria-label="主題" className="lg:sticky lg:top-20 flex lg:flex-col gap-1 overflow-x-auto pb-2">
+      <nav ref={nav} aria-label="主題" className="lg:sticky lg:top-20 flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:max-h-[calc(100dvh-6rem)] lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain">
         {CHAPTERS.map((c, i) => (
           <a key={c.id} href={`#${c.id}`} aria-current={hash !== INDEX && i === at ? "page" : undefined} className="row chapter">
             {c.title}
@@ -124,9 +128,9 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
             <div className="flex flex-wrap justify-between gap-3 border-t border-white/15 pt-6">
               {at > 0 ? <a href={`#${CHAPTERS[at - 1].id}`} className="chip">上一篇:{CHAPTERS[at - 1].title}</a> : <span />}
               {at + 1 < CHAPTERS.length ? (
-                <a href={`#${CHAPTERS[at + 1].id}`} className="chip chip-on">下一篇:{CHAPTERS[at + 1].title}</a>
+                <a href={`#${CHAPTERS[at + 1].id}`} className="go">下一篇:{CHAPTERS[at + 1].title}</a>
               ) : (
-                <a href={process.env.NEXT_PUBLIC_BASE_PATH + "/quiz"} className="chip chip-on">去玩測驗</a>
+                <a href={process.env.NEXT_PUBLIC_BASE_PATH + "/quiz"} className="go">去玩測驗</a>
               )}
             </div>
           </article>

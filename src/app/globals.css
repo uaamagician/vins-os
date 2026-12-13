@@ -294,8 +294,6 @@ body {
 .track-now { background: #fff; }
 .track-ok { background: #4fd8ff; }
 .track-no { background: #ff5470; }
-.go { border-radius: 0.625rem; padding: 0.65rem 2rem; font-weight: 700; color: #fff; background: linear-gradient(180deg, #3d8bf2, #1f5fd6 55%, #184fb8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -10px #2f7bff; transition: filter 0.2s; }
-.go:hover { filter: brightness(1.12); }
 .grow-x { transform-origin: left; animation: grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes grow-x { from { scale: 0 1; } }
 @media (prefers-reduced-motion: reduce) { .mark path, .grow-x { animation: none; } .answer:hover:not(:disabled) { translate: none; } }
@@ -339,14 +337,33 @@ body {
 .pick::before { --c: #4fd8ff; inset: -5px; }
 .frost:hover::before, .pick:hover::before, .pick:focus-visible::before { opacity: 1; scale: 1; }
 .frost { overflow: visible; }
-.go, .play-btn { position: relative; overflow: hidden; }
-.go::after, .play-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent); transition: left 0.5s ease-out; pointer-events: none; }
-.go:hover::after, .play-btn:hover::after { left: 120%; }
 @media (prefers-reduced-motion: reduce) { .frost, .pick { transform: none; } }
 
-/* 首頁的遊戲按鈕 */
-.play-btn, .play-alt { display: inline-flex; align-items: center; gap: 0.6rem; height: 3rem; padding: 0 1.75rem; border-radius: 999px; font-weight: 700; transition: translate 0.2s, box-shadow 0.2s, filter 0.2s; }
-.play-btn { color: #fff; background: linear-gradient(180deg, #3d8bf2, #1f5fd6 55%, #184fb8); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 28px -14px rgba(11, 63, 168, 0.9); }
-.play-alt { color: #0b3fa8; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.85); backdrop-filter: blur(14px); }
-.play-btn:hover, .play-alt:hover { translate: 0 -2px; filter: brightness(1.06); }
-.play-danger { background: #d64541; }
+/* 主要按鈕:切角深色面板,邊線上有封包在跑,滑過去整片通電 */
+.go, .play-btn, .play-alt {
+  --cut: 12px; --edge: #2b8fc4; --spark: #fff; --fill: linear-gradient(135deg, #06102a, #0f2a66 55%, #0a1a44); --charge: linear-gradient(90deg, #4fd8ff, #c9f5ff); --charged-text: #041028;
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  padding: 0.7rem 2rem; font-weight: 700; letter-spacing: 0.06em; color: #eafaff; cursor: pointer;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background:
+    linear-gradient(90deg, transparent, var(--spark), transparent) -60% 0 / 35% 1.5px no-repeat,
+    linear-gradient(90deg, transparent, var(--spark), transparent) 160% 100% / 35% 1.5px no-repeat,
+    var(--edge);
+  animation: packet 2.8s linear infinite;
+  transition: color 0.2s, letter-spacing 0.25s, translate 0.2s, opacity 0.2s;
+}
+.go::before, .play-btn::before, .play-alt::before, .go::after, .play-btn::after, .play-alt::after { content: ""; position: absolute; inset: 1.5px; z-index: -1; pointer-events: none; }
+.go::before, .play-btn::before, .play-alt::before { background: var(--fill); clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.go::after, .play-btn::after, .play-alt::after { right: auto; width: calc(100% + 24px); background: var(--charge); clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); translate: -105% 0; transition: translate 0.35s cubic-bezier(0.7, 0, 0.2, 1); }
+.go:is(:hover, :focus-visible):not(:disabled), .play-btn:is(:hover, :focus-visible), .play-alt:is(:hover, :focus-visible) { color: var(--charged-text); letter-spacing: 0.14em; }
+.go:is(:hover, :focus-visible):not(:disabled)::after, .play-btn:is(:hover, :focus-visible)::after, .play-alt:is(:hover, :focus-visible)::after { translate: -1px 0; }
+.go:active:not(:disabled), .play-btn:active, .play-alt:active { translate: 0 2px; }
+.go:disabled { opacity: 0.45; cursor: default; animation: none; }
+/* 切角會把焦點外框裁掉,鍵盤操作時先拿掉切角 */
+.go:focus-visible, .play-btn:focus-visible, .play-alt:focus-visible { clip-path: none; }
+.go-sm { --cut: 8px; padding: 0.35rem 1rem; letter-spacing: 0; }
+.play-btn, .play-alt { height: 3.1rem; padding: 0 2rem; }
+.play-alt { --edge: #1f5fd6; --spark: #4fd8ff; --fill: rgba(255, 255, 255, 0.9); --charge: linear-gradient(90deg, #0b3fa8, #1f5fd6); --charged-text: #fff; color: #0b3fa8; }
+.play-danger { --edge: #ff5470; --fill: linear-gradient(135deg, #2a0712, #6b1224); --charge: linear-gradient(90deg, #ff5470, #ffc2cc); }
+@keyframes packet { to { background-position: 160% 0, -60% 100%, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .go, .play-btn, .play-alt { animation: none; } }

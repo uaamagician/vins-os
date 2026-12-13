@@ -7,7 +7,7 @@ import type { HttpRequest } from "@/lib/term/types";
 import { DEFAULT_GAME_STATE } from "@/lib/types";
 
 const input = "w-full rounded-md border border-[#9db8ea] bg-white px-3 py-2 text-[#13203f]";
-const button = "rounded-md px-5 py-2 font-bold text-white bg-gradient-to-b from-[#4b95ff] to-[#1d56d0] disabled:opacity-50";
+const button = "go";
 const screen = "font-mono text-[13px] leading-6 rounded-md bg-[#121a2e] text-[#d8dbe6] p-4 whitespace-pre-wrap break-all min-h-24";
 
 interface Exchange {

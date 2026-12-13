@@ -81,7 +81,7 @@ export default function LiveChat() {
       {error && <p className="px-3 text-sm text-[#b3261e]" role="alert">{error}</p>}
       <form onSubmit={send} className="flex gap-2 p-2 border-t border-[#1f5fd6]/15">
         <input aria-label="訊息" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="跟其他訪客說話(公開,勿填個資)" className="flex-1 min-w-0 rounded-full border border-[#9db8ea] bg-white/90 px-3 py-1" />
-        <button disabled={!uid || busy || !text.trim()} className="rounded-full bg-[#1f5fd6] text-white font-bold px-4 disabled:opacity-40">送出</button>
+        <button disabled={!uid || busy || !text.trim()} className="go go-sm">送出</button>
       </form>
     </div>
   );
