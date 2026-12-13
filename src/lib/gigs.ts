@@ -31,6 +31,7 @@ export interface Gig {
   files?: Record<string, string>; // also readable from the terminal
   fields: GigField[];
   hint: string; // offered after two failed checks
+  stuck?: string; // a near-answer, only after five
   check: (values: Record<string, string>) => Promise<CheckResult[]> | CheckResult[];
   doneText: string;
   flag?: string;
@@ -322,6 +323,7 @@ export const GIGS: Gig[] = [
     desc: "外包寫的會員登入,老闆娘說有人用奇怪的名字就登進去了。程式在下面,直接改,改完按「執行檢查」,我們會拿真的資料庫跑五種情況。",
     fields: [{ name: "code", label: "login.js", rows: 11, starter: LOGIN_STARTER }],
     hint: "SQL 裡要放變數的地方寫 ?,值用第二個參數傳:db.query(sql, [name, password])。失敗訊息別把帳號名稱帶出去。",
+    stuck: `const rows = db.query("SELECT * FROM members WHERE name = ? AND password = ?", [name, password]);\n// 下面 return 的訊息,改成不帶名字的「帳號或密碼錯誤」`,
     check: checkLogin,
     doneText: "五個情況都過了。老闆娘傳來一張貓的照片當謝禮,錢也匯了。",
   },

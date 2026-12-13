@@ -221,6 +221,7 @@ function GigDetail({ gig, onBack }: { gig: Gig; onBack: () => void }) {
           </ul>
         )}
         {tries >= 2 && results?.some((r) => !r.ok) && <div className="rounded-lg bg-[#fffbe6] border border-[#e3c86a] px-3 py-2 text-[#6b4a00]">提示:{gig.hint}</div>}
+        {tries >= 5 && gig.stuck && results?.some((r) => !r.ok) && <pre className="whitespace-pre-wrap rounded-lg bg-[#1c2130] px-3 py-2 font-mono text-[11px] text-[#d8e6ff] select-text">{gig.stuck}</pre>}
       </div>
 
       {closing && <div className="rounded-2xl bg-[#e5f8ea] border border-[#9bd8ae] p-3 text-[#1f7a42] leading-relaxed">{closing}</div>}
