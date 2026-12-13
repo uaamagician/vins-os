@@ -123,8 +123,8 @@ export const QUESTS: Record<number, QuestStep[]> = {
       id: "review",
       app: "gigs",
       title: "接一件「程式碼審查」案件",
-      body: "打開「案源」,挑審查類的委託,看一段程式碼,選出哪裡沒做參數化查詢。這是防守方的視角。",
-      note: "到案源完成一件「程式碼審查」委託。",
+      body: "打開「案源」,接「把手作坊的登入修好」:自己改程式,改到五個測試全過。這是防守方的視角。",
+      note: "到案源把手作坊的登入修好。",
       done: (g) => f(g, gigDoneFlag("review")),
     },
     {
@@ -241,8 +241,8 @@ export const QUESTS: Record<number, QuestStep[]> = {
       id: "gig4",
       app: "gigs",
       title: "接一件防禦類的案件",
-      body: "打開「案源」,挑「釣魚信辨識」「密碼健檢」或「帳號被盜之後」任一件來做。",
-      note: "到案源完成一件釣魚信、密碼或事件應變的案件。",
+      body: "打開「案源」,挑「釣魚網域封鎖清單」「密碼稽核」或「防火牆規則」任一件來做。",
+      note: "到案源完成一件釣魚、密碼或防火牆的案件。",
       done: (g) => f(g, gigDoneFlag("phish")) || f(g, gigDoneFlag("password")) || f(g, gigDoneFlag("ir")),
     },
     {

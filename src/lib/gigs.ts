@@ -1,343 +1,488 @@
 import type { GameState } from "./types";
+import { createDb } from "./sandboxDb";
 
-export type GigCategory = "審查" | "教學" | "代辦" | "徵才";
+// Every case is real work: read the files, dig with the terminal or write the
+// code, then hand in something that gets checked by running it.
 
-export interface QuizOption {
-  text: string;
-  correct?: boolean;
-  explain: string;
+export type GigCategory = "審查" | "應變" | "代辦" | "徵才";
+
+export interface GigField {
+  name: string;
+  label: string;
+  placeholder?: string;
+  rows?: number; // more than one line
+  starter?: string;
 }
 
-export interface QuizQuestion {
-  q: string;
-  code?: string;
-  options: QuizOption[];
+export interface CheckResult {
+  name: string;
+  ok: boolean;
+  detail?: string;
 }
 
-interface GigBase {
+export interface Gig {
   id: string;
   title: string;
   client: string;
   category: GigCategory;
   reward: number;
-  risk: number; // applied when the gig is completed
+  risk: number; // applied when the case is closed
   desc: string;
+  files?: Record<string, string>; // also readable from the terminal
+  fields: GigField[];
+  hint: string; // offered after two failed checks
+  check: (values: Record<string, string>) => Promise<CheckResult[]> | CheckResult[];
+  doneText: string;
+  flag?: string;
+  refuse?: { label: string; text: string; risk: number; flag?: string };
   when?: (g: GameState) => boolean;
-  lock?: string; // shown while the gig is not available
+  lock?: string;
 }
-
-export interface QuizGig extends GigBase {
-  kind: "quiz";
-  questions: QuizQuestion[];
-  pass: number; // correct answers needed
-}
-
-export interface ChoiceGig extends GigBase {
-  kind: "choice";
-  acceptLabel: string;
-  declineLabel: string;
-  acceptText: string;
-  declineText: string;
-  declineRisk: number;
-  flag?: string; // set when accepted
-  declineFlag?: string;
-}
-
-export type Gig = QuizGig | ChoiceGig;
 
 export const gigDoneFlag = (id: string) => `gig_${id}`;
+
+const value = (v: Record<string, string>, k: string) => (v[k] ?? "").trim();
+const is = (name: string, ok: boolean, detail?: string): CheckResult => ({ name, ok, detail: ok ? undefined : detail });
+
+// ---------- code review: fix a login function, then run it against a real database
+
+const LOGIN_STARTER = `// db.query(sql, params) 會回傳符合條件的列(陣列)
+function login(db, name, password) {
+  const sql = "SELECT * FROM members WHERE name = '" + name +
+    "' AND password = '" + password + "'";
+  const rows = db.query(sql);
+  if (rows.length === 0) return "找不到會員:" + name;
+  return "ok";
+}`;
+
+async function checkLogin(v: Record<string, string>): Promise<CheckResult[]> {
+  const db = await createDb(`
+    CREATE TABLE members (name TEXT, password TEXT);
+    INSERT INTO members VALUES ('grandma', 'tea-and-thread'), ('O''Brien', 'green-door-42');
+  `);
+  let login: (db: unknown, name: string, password: string) => unknown;
+  try {
+    // The player's own code, run in the player's own browser.
+    login = new Function(`"use strict";\n${v.code ?? ""}\nreturn login;`)();
+  } catch (err) {
+    return [is("程式可以執行", false, String(err))];
+  }
+  const api = {
+    query(sql: string, params?: (string | number)[]) {
+      const stmt = db.prepare(sql);
+      try {
+        if (params) stmt.bind(params);
+        const rows = [];
+        while (stmt.step()) rows.push(stmt.getAsObject());
+        return rows;
+      } finally {
+        stmt.free();
+      }
+    },
+  };
+  const call = (name: string, password: string) => {
+    try {
+      return String(login(api, name, password));
+    } catch (err) {
+      return `例外:${err instanceof Error ? err.message : err}`;
+    }
+  };
+  const fail = "帳號或密碼錯誤";
+  const good = call("grandma", "tea-and-thread");
+  const wrong = call("grandma", "nope");
+  const nobody = call("nobody", "nope");
+  const inject = call("' OR 1=1 --", "x");
+  const quote = call("O'Brien", "green-door-42");
+  return [
+    is("正確的帳密可以登入(回傳 ok)", good === "ok", `得到:${good}`),
+    is(`密碼錯誤回傳「${fail}」`, wrong === fail, `得到:${wrong}`),
+    is("帳號不存在時,訊息和密碼錯誤一模一樣", nobody === fail, `得到:${nobody}`),
+    is("注入字串 ' OR 1=1 -- 進不去", inject === fail, `得到:${inject}`),
+    is("名字有單引號的 O'Brien 能正常登入", quote === "ok", `得到:${quote}`),
+  ];
+}
+
+// ---------- incident response: two logs generated once, always the same
+
+const clock = (sec: number) => [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 60].map((n) => String(n).padStart(2, "0")).join(":");
+
+const ATTACKER = "203.0.113.77";
+
+function authLog(): string {
+  const rows: [number, string][] = [];
+  const add = (t: number, result: string, user: string, ip: string) => rows.push([t, `${clock(t)} ${result} user=${user} ip=${ip}`]);
+  const staff = ["amy", "ben", "chair", "treasurer"];
+  for (let i = 0; i < 28; i++) add(32000 + i * 1377, "OK", staff[(i * 3) % 4], `10.20.${3 + (i % 3)}.${11 + ((i * 3) % 4)}`);
+  // decoy: someone who simply forgot the password
+  for (let i = 0; i < 4; i++) add(81000 + i * 19, "FAIL", "ben", "10.20.3.15");
+  add(81100, "OK", "ben", "10.20.3.15");
+  const guesses = ["admin", "root", "test", "admin", "chair", "chair", "admin"];
+  guesses.forEach((u, i) => add(11000 + i * 2, "FAIL", u, ATTACKER));
+  for (let i = 0; i < 16; i++) add(11820 + i * 2, "FAIL", "treasurer", ATTACKER);
+  add(11862, "OK", "treasurer", ATTACKER); // 03:17:42
+  add(11900, "DOWNLOAD members.csv", "treasurer", ATTACKER);
+  return rows.sort((a, b) => a[0] - b[0]).map((r) => r[1]).join("\n");
+}
+
+const AUTH_LOG = authLog();
+const ATTACK_FAILS = AUTH_LOG.split("\n").filter((l) => l.includes(ATTACKER) && l.includes(" FAIL ")).length;
+
+const BAD_IPS = [ATTACKER, "198.51.100.14", "198.51.100.37", "198.51.100.92", "198.51.100.201"];
+const GOOD_IPS = ["198.51.101.23", "198.51.101.57", "203.0.113.200", "10.20.3.15"];
+
+function trafficLog(): string {
+  const out: string[] = [];
+  const probes = ["/admin 404", "/.env 404", "/login 401", "/backup.zip 404", "/wp-login.php 404"];
+  const pages = ["/events 200", "/ 200", "/photos 200", "/join 200"];
+  for (let i = 0; i < 60; i++) {
+    const bad = i % 3 !== 0;
+    const ip = bad ? BAD_IPS[i % BAD_IPS.length] : GOOD_IPS[(i / 3) % GOOD_IPS.length];
+    out.push(`${clock(43200 + i * 41)} src=${ip} ${bad ? probes[i % probes.length] : pages[i % pages.length]}`);
+  }
+  return out.join("\n");
+}
+
+const ipNumber = (ip: string) => ip.split(".").reduce((n, p) => n * 256 + Number(p), 0);
+
+function checkFirewall(v: Record<string, string>): CheckResult[] {
+  const lines = value(v, "rules").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+  const rules: { base: number; size: number }[] = [];
+  const broken: string[] = [];
+  for (const line of lines) {
+    const m = line.match(/^deny\s+(\d{1,3}(?:\.\d{1,3}){3})(?:\/(\d{1,2}))?$/i);
+    const bits = m ? Number(m[2] ?? 32) : -1;
+    if (!m || bits > 32 || m[1].split(".").some((p) => Number(p) > 255)) {
+      broken.push(line);
+      continue;
+    }
+    const size = 2 ** (32 - bits);
+    rules.push({ base: Math.floor(ipNumber(m[1]) / size), size });
+  }
+  const blocked = (ip: string) => rules.some((r) => Math.floor(ipNumber(ip) / r.size) === r.base);
+  const missed = BAD_IPS.filter((ip) => !blocked(ip));
+  const hurt = GOOD_IPS.filter(blocked);
+  return [
+    is("規則格式正確(deny IP 或 deny 網段/位元)", rules.length > 0 && broken.length === 0, broken.length ? `看不懂:${broken.join("、")}` : "還沒有任何規則"),
+    is("最多兩條規則(設備只剩兩個空位)", lines.length <= 2, `現在有 ${lines.length} 條`),
+    is("掃描和撞庫的來源全部擋掉", missed.length === 0, `還有 ${missed.length} 個來源進得來`),
+    is("沒有誤擋到一般訪客", hurt.length === 0, `被誤擋:${hurt.join("、")}`),
+  ];
+}
+
+// ---------- phishing: read raw headers, write the block list
+
+const eml = (from: string, returnPath: string, spf: string, subject: string, body: string) =>
+  `Return-Path: <${returnPath}>
+Received-SPF: ${spf}
+From: ${from}
+Subject: ${subject}
+
+${body}`;
+
+const MAIL_FILES = {
+  "mail-01.eml": eml("資訊中心 <it@campus.test>", "it@campus.test", "pass", "週六系統維護", "維護期間選課系統暫停,公告在 http://portal.campus.test/notice"),
+  "mail-02.eml": eml("資訊中心 <it@campus.test>", "bounce@campus-verify.test", "fail", "【緊急】帳號一小時後停用", "請立即驗證:http://campus-verify.test/login"),
+  "mail-03.eml": eml("圖書館 <lib@campus-lib.test>", "lib@campus-lib.test", "pass", "借書逾期罰款通知", "線上繳款:http://campus-lib.test/pay"),
+  "mail-04.eml": eml("圖書館 <lib@campus.test>", "lib@campus.test", "pass", "借的書三天後到期", "續借:http://library.campus.test/renew"),
+  "mail-05.eml": eml("系辦 <notice@files-share.test>", "notice@files-share.test", "pass", "獎學金名單", "請看:http://library.campus.test@files-share.test/list"),
+};
+
+const PHISH_DOMAINS = ["campus-verify.test", "campus-lib.test", "files-share.test"];
+const SAFE_DOMAINS = ["campus.test", "library.campus.test", "portal.campus.test"];
+
+function checkPhish(v: Record<string, string>): CheckResult[] {
+  const listed = value(v, "domains").toLowerCase().split(/[\s,、]+/).filter(Boolean);
+  const missed = PHISH_DOMAINS.filter((d) => !listed.includes(d));
+  const hurt = listed.filter((d) => SAFE_DOMAINS.includes(d));
+  const extra = listed.filter((d) => !PHISH_DOMAINS.includes(d) && !SAFE_DOMAINS.includes(d));
+  return [
+    is("三個釣魚網域都列進去了", missed.length === 0, `還漏 ${missed.length} 個。通過 SPF 不代表是好人;網址裡 @ 前面的部分不是主機`),
+    is("沒有封到學校自己的網域", hurt.length === 0, `這些是學校的:${hurt.join("、")}`),
+    is("名單裡沒有多餘的東西(只寫網域)", extra.length === 0, `看不出來是什麼:${extra.join("、")}`),
+  ];
+}
+
+// ---------- password audit: dictionary attack, then guessing from a profile
+
+const HASH_FILES = {
+  "hashes.txt": `chen:c20cf9879666a76500bb136af3d0cf4d15683064b3ef5bdad5ced4ca083926ba
+lin:26eb03d21784775dfd7cc28848f35f46e4e70f7d38f6b10d54b3e7a768997902
+wang:dcd39807b900fbefc306a13bd3376d57dfa86fd08c6fb9dfa9b73f6795c13758`,
+  "wordlist.txt": ["123456", "password", "qwerty", "iloveyou", "abc123", "dragon123", "letmein", "monkey", "11111111", "sunshine", "welcome", "football"].join("\n"),
+  "members.txt": `# 社群上公開看得到的資料
+chen  資工二。帳號創了三年沒改過密碼。
+lin   養了一隻叫 Mochi 的貓,2005 年生。
+wang  吉他社(guitar club)社長,生日 4/27。`,
+};
+
+function checkPasswords(v: Record<string, string>): CheckResult[] {
+  const fix = value(v, "fix");
+  return [
+    is("chen 的密碼", value(v, "chen") === "dragon123", "試試字典攻擊:sha256sum --lines wordlist.txt"),
+    is("lin 的密碼", value(v, "lin") === "mochi2005", "寵物名加出生年,全小寫。算出雜湊來比對"),
+    is("wang 的密碼", value(v, "wang") === "guitar0427", "社團加生日四碼"),
+    is("修法有寫到加鹽的慢雜湊", /鹽|salt|bcrypt|argon2|scrypt/i.test(fix), "只換成更長的 SHA-256 不夠,想想怎麼讓字典攻擊變貴"),
+  ];
+}
+
+// ---------- bounty: reproduce the bug for real and write it up without leaking anyone
+
+const SHOP_JS = `1  app.get("/menu", (req, res) => {
+2    const q = req.query.q || "";
+3    if (q.length > 40) return res.status(400).end();
+4    const sql = "SELECT name, price FROM menu WHERE hidden = 0 AND name LIKE '%" + q + "%'";
+5    db.all(sql, (err, rows) => {
+6      if (err) return res.status(500).send(err.message);
+7      res.json(rows);
+8    });
+9  });`;
+
+const SHOP_LOG = `12:01:09 GET /menu?q=鍋 200  member=0912-345-678 mail=hsu@mail.test
+12:04:51 GET /menu?q=' 500   member=0987-654-321 mail=kuo@mail.test
+12:05:20 GET /menu?q=麵 200`;
+
+async function checkBounty(v: Record<string, string>): Promise<CheckResult[]> {
+  const input = v.input ?? "";
+  const db = await createDb(`
+    CREATE TABLE menu (name TEXT, price INTEGER, hidden INTEGER);
+    INSERT INTO menu VALUES ('悶燒鍋', 180, 0), ('乾麵', 60, 0), ('員工特價餐', 1, 1);
+  `);
+  // Does this input really change what the query does, compared with treating it as text?
+  let reproduced = false;
+  if (input && input.length <= 40) {
+    try {
+      const res = db.exec(`SELECT name, price FROM menu WHERE hidden = 0 AND name LIKE '%${input}%'`);
+      const safe = db.exec("SELECT name, price FROM menu WHERE hidden = 0 AND name LIKE ?", [`%${input}%`]);
+      reproduced = (res[0]?.values.length ?? 0) > (safe[0]?.values.length ?? 0) && JSON.stringify(res[0].values).includes("員工特價餐");
+    } catch {
+      reproduced = false;
+    }
+  }
+  const report = [v.line, v.input, v.impact, v.fix].join("\n");
+  return [
+    is("指出出問題的行號", value(v, "line").replace(/\D/g, "") === "4", "看查詢字串是在哪一行組起來的"),
+    is("重現輸入真的能撈出隱藏的品項(40 字以內)", reproduced, "我們實際跑了一次,沒有多撈到隱藏資料。想辦法讓 hidden = 0 失效"),
+    is("影響有寫清楚(跟資料有關)", value(v, "impact").length >= 10 && /資料|外洩|讀|data/i.test(value(v, "impact")), "一句話講:誰的什麼東西會被看到"),
+    is("修法:參數化查詢", /參數化|prepared|\?|parameter/i.test(value(v, "fix")), "寫出要怎麼改第 4 行"),
+    is("通報信裡沒有任何客人的電話或信箱", !/09\d{2}-?\d{3}-?\d{3}|@mail\.test/.test(report), "log 裡的個資不能抄進通報信"),
+  ];
+}
+
+// ---------- interview: write SQL, graded against two different datasets
+
+const loginRows = (rows: string[][]) => `CREATE TABLE logins (user TEXT, country TEXT, at TEXT);
+  INSERT INTO logins VALUES ${rows.map((r) => `('${r.join("','")}')`).join(",")};`;
+
+const DATASETS = [
+  {
+    expect: "kevin,mei",
+    sql: loginRows([
+      ["kevin", "TW", "2024-11-03 09:00"], ["kevin", "BR", "2024-11-03 09:04"],
+      ["mei", "TW", "2024-11-03 13:20"], ["mei", "RU", "2024-11-03 13:27"],
+      ["joe", "TW", "2024-11-03 08:00"], ["joe", "JP", "2024-11-03 17:30"],
+      ["ann", "TW", "2024-11-03 10:00"], ["ann", "TW", "2024-11-03 10:03"],
+    ]),
+  },
+  {
+    expect: "zoe",
+    sql: loginRows([
+      ["zoe", "US", "2024-12-01 23:55"], ["zoe", "TW", "2024-12-02 00:01"],
+      ["kevin", "TW", "2024-12-01 09:00"], ["kevin", "TW", "2024-12-01 09:04"],
+      ["mei", "TW", "2024-12-01 13:00"], ["mei", "RU", "2024-12-01 15:00"],
+    ]),
+  },
+];
+
+async function checkSql(v: Record<string, string>): Promise<CheckResult[]> {
+  const query = value(v, "sql");
+  if (!/^(select|with)\b/i.test(query)) return [is("是一個 SELECT 查詢", false, "以 SELECT 或 WITH 開頭")];
+  const results: CheckResult[] = [];
+  for (const [i, set] of DATASETS.entries()) {
+    const db = await createDb(set.sql);
+    const name = i === 0 ? "範例資料:找出正確的帳號" : "另一批沒看過的資料也要對";
+    try {
+      const rows = db.exec(query)[0]?.values ?? [];
+      const got = [...new Set(rows.map((r) => String(r[0])))].sort().join(",");
+      results.push(is(name, got === set.expect, i === 0 ? `你撈到:${got || "(沒有)"}` : "條件可能寫死了,或時間算法跨不過午夜"));
+    } catch (err) {
+      results.push(is(name, false, err instanceof Error ? err.message : String(err)));
+    }
+  }
+  return results;
+}
 
 export const GIGS: Gig[] = [
   {
     id: "review",
-    kind: "quiz",
     category: "審查",
-    title: "幫小店檢查網站程式碼",
+    title: "把手作坊的登入修好",
     client: "阿嬤的手作坊",
     reward: 800,
     risk: -2,
-    pass: 2,
-    desc: "手作坊的會員網站是外包做的,老闆娘想請你看看有沒有明顯的設計問題。這是一份程式碼審查(code review)的小工作。",
-    questions: [
-      {
-        q: "會員登入的查詢有兩種寫法,哪一種比較安全?",
-        code: `A: db.query("SELECT * FROM members WHERE name = '" + name + "'")\nB: db.query("SELECT * FROM members WHERE name = ?", [name])`,
-        options: [
-          { text: "A:直接把輸入接進查詢,最直覺", explain: "把使用者輸入跟指令混在同一個字串裡,輸入就有機會改變查詢的意思。這正是輸入驗證類漏洞的根源。" },
-          { text: "B:參數化查詢,輸入只會被當成資料", correct: true, explain: "正確。參數化查詢把「指令」和「資料」分開傳給資料庫,輸入不論長什麼樣子,都不會被當成指令執行。" },
-          { text: "兩種一樣,資料庫會自己處理", explain: "資料庫不知道哪一段是你本來想要的,哪一段是別人塞進來的。處理這件事是開發者的責任。" },
-        ],
-      },
-      {
-        q: "登入失敗時,網站應該顯示什麼?",
-        options: [
-          { text: "完整的資料庫錯誤訊息,方便除錯", explain: "完整錯誤訊息會洩漏資料表與欄位結構,等於幫攻擊者畫地圖。除錯資訊應該只寫進內部日誌。" },
-          { text: "統一顯示「帳號或密碼錯誤」,細節只寫進內部日誌", correct: true, explain: "正確。對外訊息越模糊越好,對內紀錄越詳細越好。" },
-          { text: "告訴使用者是帳號錯還是密碼錯", explain: "這會讓人可以逐一確認哪些帳號存在,稱為帳號枚舉。" },
-        ],
-      },
-      {
-        q: "網站連資料庫時,應該用什麼帳號?",
-        options: [
-          { text: "最高權限的管理者帳號,比較不會遇到權限問題", explain: "一旦網站出事,攻擊者就繼承了最高權限。這違反最小權限原則。" },
-          { text: "只有必要權限的專用帳號", correct: true, explain: "正確。網站只需要讀寫特定幾張表,就只給它這些權限。就算出問題,損害範圍也有限。" },
-          { text: "借同事的帳號先用", explain: "共用帳號會讓日誌查不出是誰做的,出事時無法追責。" },
-        ],
-      },
-    ],
+    desc: "外包寫的會員登入,老闆娘說有人用奇怪的名字就登進去了。程式在下面,直接改,改完按「執行檢查」,我們會拿真的資料庫跑五種情況。",
+    fields: [{ name: "code", label: "login.js", rows: 11, starter: LOGIN_STARTER }],
+    hint: "SQL 裡要放變數的地方寫 ?,值用第二個參數傳:db.query(sql, [name, password])。失敗訊息別把帳號名稱帶出去。",
+    check: checkLogin,
+    doneText: "五個情況都過了。老闆娘傳來一張貓的照片當謝禮,錢也匯了。",
   },
   {
     id: "logs",
-    kind: "quiz",
-    category: "審查",
-    title: "夜間日誌判讀",
+    category: "應變",
+    title: "凌晨是誰登進社聯帳號",
     client: "校內社團聯合會",
-    reward: 600,
+    reward: 900,
     risk: -2,
-    pass: 2,
-    desc: "社聯的網站凌晨出現一堆登入紀錄,他們看不懂。請你當一次防守方(藍隊),判斷哪些是需要處理的異常。",
-    questions: [
-      {
-        q: "下面這段日誌,哪一件事最值得注意?",
-        code: `02:11:03 login fail user=amy   ip=10.0.0.21\n02:11:09 login ok   user=amy   ip=10.0.0.21\n03:40:12 login fail user=root  ip=203.0.113.9\n03:40:12 login fail user=admin ip=203.0.113.9\n03:40:13 login fail user=test  ip=203.0.113.9`,
-        options: [
-          { text: "amy 輸錯一次後成功登入", explain: "這是很常見的正常情況,人本來就會打錯。" },
-          { text: "同一個外部 IP 在一秒內嘗試多個常見帳號", correct: true, explain: "正確。這是自動化的猜測行為。對策:登入失敗次數限制、暫時封鎖、啟用兩步驟驗證。" },
-          { text: "凌晨三點有人登入", explain: "時間本身不一定有問題,要看是誰、從哪裡、做了什麼。" },
-        ],
-      },
-      {
-        q: "某位幹部的帳號,平常都從台北登入。今晚 3 分鐘內,從兩個相隔很遠的國家都登入成功。你判斷?",
-        options: [
-          { text: "他可能在搭飛機,不用管", explain: "3 分鐘內不可能跨國移動。這稱為「不可能的旅行」,通常代表帳號被盜用。" },
-          { text: "帳號很可能已被盜用,應該通知本人並強制重設密碼", correct: true, explain: "正確。先止血(登出所有裝置、重設密碼),再調查原因。" },
-          { text: "把日誌刪掉避免混淆", explain: "日誌是調查的證據,不能刪除。" },
-        ],
-      },
-      {
-        q: "一個一般帳號平常每天下載 2 到 5 份報表,今天 2 小時下載了 4,000 份。第一步該做什麼?",
-        options: [
-          { text: "先暫停該帳號,通知帳號持有人與負責人", correct: true, explain: "正確。異常大量下載常見於資料外洩。先暫停可疑行為,同時保留日誌作為證據。" },
-          { text: "不處理,等明天再看", explain: "資料可能正在被帶走,拖延會擴大損害。" },
-          { text: "直接把他的帳號永久刪除", explain: "刪除會讓證據消失,也可能誤傷正常使用者。應先暫停、調查,再決定處置。" },
-        ],
-      },
+    desc: "社聯說有份名單流出去了。登入紀錄交給你,打開終端機自己挖:grep、cut、sort、uniq -c 都能用,可以用 | 串起來。",
+    files: { "club-auth.log": AUTH_LOG },
+    fields: [
+      { name: "ip", label: "攻擊者的 IP" },
+      { name: "user", label: "被盜的帳號" },
+      { name: "at", label: "攻擊者第一次登入成功的時間", placeholder: "時:分:秒" },
+      { name: "fails", label: "這個 IP 總共失敗幾次", placeholder: "數字" },
     ],
-  },
-  {
-    id: "phish",
-    kind: "quiz",
-    category: "教學",
-    title: "校園釣魚信辨識",
-    client: "校園資訊中心",
-    reward: 500,
-    risk: -3,
-    pass: 3,
-    desc: "資訊中心要做一份「釣魚信辨識」教材,請你看四封信,判斷哪些是真的、哪些是釣魚。",
-    questions: [
-      {
-        q: "寄件人:it@campus.edu\n主旨:週六凌晨系統維護通知\n內容:維護期間選課系統暫停,不需要任何操作。",
-        options: [
-          { text: "正常通知", correct: true, explain: "網域是學校的 campus.edu,內容只是通知,沒有要求你點連結或提供資料。" },
-          { text: "釣魚信", explain: "沒有可疑之處。不是所有信都是陷阱,但也要檢查寄件網域跟內容。" },
-        ],
-      },
-      {
-        q: "寄件人:service@campus-it.help\n主旨:【緊急】帳號將於 24 小時內停用\n內容:請下載附件並輸入帳號密碼驗證。",
-        options: [
-          { text: "正常通知", explain: "網域是 campus-it.help,不是學校的。再加上製造急迫感、要求下載附件,是典型釣魚手法。" },
-          { text: "釣魚信", correct: true, explain: "正確。看網域、看有沒有製造急迫感、看要求你做什麼。三個線索都指向釣魚。" },
-        ],
-      },
-      {
-        q: "寄件人:某位「系主任」,使用免費信箱\n主旨:急,幫我買禮物卡\n內容:我在開會,不方便講電話,買好把序號拍給我。",
-        options: [
-          { text: "正常的請託", explain: "真正的主管不會用免費信箱要求你買禮物卡。這是常見的商務詐騙。" },
-          { text: "釣魚信", correct: true, explain: "正確。冒充主管、急迫、要求付款或禮物卡序號,是很典型的詐騙。收到後應該用電話或其他已知管道向本人確認。" },
-        ],
-      },
-      {
-        q: "寄件人:lib@campus.edu\n主旨:你借的書三天後到期\n內容:可至圖書館官網登入續借(連結指向 library.campus.edu)。",
-        options: [
-          { text: "正常通知", correct: true, explain: "寄件網域和連結網域都是學校的。保險一點,也可以自己打開圖書館網站,不點信裡的連結。" },
-          { text: "釣魚信", explain: "沒有可疑之處。但養成「自己開網站,不點信裡連結」的習慣更安全。" },
-        ],
-      },
+    hint: "先看誰失敗最多:grep FAIL club-auth.log | cut -d ' ' -f 4 | sort | uniq -c。注意有人只是忘記密碼。",
+    check: (v) => [
+      is("攻擊者 IP", value(v, "ip").replace(/^ip=/, "") === ATTACKER, "失敗很多次的不只一個,看哪個是校外的"),
+      is("被盜帳號", value(v, "user").replace(/^user=/, "") === "treasurer", "找那個 IP 的 OK 紀錄"),
+      is("成功時間", value(v, "at") === "03:17:42", "grep 那個 IP,再 grep OK"),
+      is("失敗次數", Number(value(v, "fails")) === ATTACK_FAILS, "grep 那個 IP,接 | grep -c FAIL"),
     ],
-  },
-  {
-    id: "password",
-    kind: "quiz",
-    category: "教學",
-    title: "密碼健檢",
-    client: "學生會",
-    reward: 400,
-    risk: -1,
-    pass: 2,
-    desc: "學生會要辦一場「密碼健檢週」,請你出三題,看你自己會不會答。",
-    questions: [
-      {
-        q: "下面哪一個密碼最強?",
-        options: [
-          { text: "P@ssw0rd!", explain: "把字母換成符號是最常見的套路,字典裡早就有了。" },
-          { text: "20010514", explain: "生日、手機號碼這類個人資訊很容易被猜到。" },
-          { text: "correct-horse-battery-staple-91", correct: true, explain: "正確。長度才是關鍵,由幾個不相關的字組成的長密碼,既好記又難猜。" },
-        ],
-      },
-      {
-        q: "同一組密碼用在很多網站,最大的風險是?",
-        options: [
-          { text: "容易忘記", explain: "這是麻煩,不是最大的風險。" },
-          { text: "只要其中一個網站外洩,其他帳號也跟著淪陷", correct: true, explain: "正確。外洩的密碼會被拿去嘗試其他網站,稱為撞庫。建議用密碼管理器,每個網站用不同密碼。" },
-          { text: "網站會鎖你的帳號", explain: "與重複使用密碼沒有直接關係。" },
-        ],
-      },
-      {
-        q: "啟用「兩步驟驗證」之後,即使密碼被偷,為什麼壞人通常還是進不去?",
-        options: [
-          { text: "因為密碼會自動變長", explain: "兩步驟驗證不會改變密碼。" },
-          { text: "因為登入還需要你手上的第二樣東西,例如手機驗證碼", correct: true, explain: "正確。知道密碼只是其中一關,還需要你擁有的東西才能通過。" },
-          { text: "因為網站會偷偷換掉密碼", explain: "不會。" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "bounty",
-    kind: "quiz",
-    category: "審查",
-    title: "漏洞通報獎金:寫一封好的通報信",
-    client: "悶燒鍋小站(小型餐飲網站)",
-    reward: 1500,
-    risk: -5,
-    pass: 3,
-    when: (g) => g.flags.rangePracticeBypassed === true,
-    lock: "需要先完成基礎訓練",
-    desc: "一家小店有「漏洞通報獎勵」,但他們對通報信的品質很挑剔。請你示範一次負責任的通報。",
-    questions: [
-      {
-        q: "你在這家店的網站發現一個問題,下面哪一封通報信最適當?",
-        options: [
-          { text: "「你們網站很爛,我已經進去看過了。給我一筆錢,我就告訴你怎麼修。」", explain: "這是勒索,不是通報,可能構成犯罪。" },
-          { text: "「我在搜尋功能發現輸入處理不完整,可能影響資料機密性。重現步驟如下(不含任何真實資料)。建議改用參數化查詢。如需協助,我很樂意說明。」", correct: true, explain: "正確。說明在哪裡、什麼影響、怎麼重現、怎麼修,而且沒有附上任何真實的使用者資料。" },
-          { text: "「我先把它貼到論壇,讓大家一起討論。」", explain: "在對方還沒修好之前公開,會讓更多人有機會利用這個問題。" },
-        ],
-      },
-      {
-        q: "在決定通報之前,下面哪個做法是對的?",
-        options: [
-          { text: "只在被允許的範圍內確認問題存在,看到敏感資料就立刻停下來,不下載、不保存", correct: true, explain: "正確。目標是證明問題存在,不是取得資料。" },
-          { text: "把資料庫裡的客戶資料都備份下來當證據", explain: "取得真實個資本身就是問題,而且你得負責保管。" },
-          { text: "多試幾個其他網站,看看有沒有一樣的問題", explain: "沒有授權就測試別人的系統,即使動機良好,也可能違法。" },
-        ],
-      },
-      {
-        q: "通報之後一週,對方都沒回應。你應該?",
-        options: [
-          { text: "立刻公開細節,逼他們修", explain: "公開細節會把風險直接轉嫁給使用者。" },
-          { text: "禮貌地再聯絡一次,給一個合理的期限;必要時請協調單位協助", correct: true, explain: "正確。保持耐心與記錄,通常小團隊只是沒看到信。" },
-          { text: "自己動手去把問題修掉", explain: "擅自修改別人的系統,同樣是未經授權。" },
-        ],
-      },
-    ],
+    doneText: "時間線交出去了。社聯停用了財務帳號,請你接著處理防火牆。",
+    flag: "club_traced",
   },
   {
     id: "ir",
-    kind: "quiz",
-    category: "審查",
-    title: "事件應變:帳號被盜之後",
-    client: "同學小葵",
+    category: "應變",
+    title: "寫防火牆規則把人擋在外面",
+    client: "校內社團聯合會",
     reward: 900,
     risk: -2,
-    pass: 2,
-    when: (g) => g.flags.rangePracticeBypassed === true,
-    lock: "需要先完成基礎訓練",
-    desc: "小葵說她的社群帳號好像被人登入了,慌得不知道怎麼辦。請你一步一步帶她處理。",
-    questions: [
-      {
-        q: "發現帳號可能被盜,第一步是?",
-        options: [
-          { text: "用自己信任的裝置改密碼,並登出所有裝置", correct: true, explain: "正確。先把對方趕出去,再處理其他事情。" },
-          { text: "先把手機重置", explain: "太早重置會讓你失去能用來調查的線索,也不能直接解決帳號問題。" },
-          { text: "發文罵駭客", explain: "對解決問題沒有幫助。" },
-        ],
-      },
-      {
-        q: "接著應該保留什麼?",
-        options: [
-          { text: "異常登入通知、可疑訊息的截圖與時間", correct: true, explain: "正確。證據越完整,平台與相關單位越能協助處理。" },
-          { text: "什麼都不用留,越快忘記越好", explain: "證據一旦消失,就很難追查。" },
-          { text: "把所有訊息刪光,避免被看到", explain: "刪光會讓你更難說明發生了什麼事。" },
-        ],
-      },
-      {
-        q: "最後,還需要做什麼?",
-        options: [
-          { text: "檢查其他用同一組密碼的帳號,並通知可能被冒用訊息騙到的朋友", correct: true, explain: "正確。被盜帳號常被用來騙身邊的人,主動提醒可以減少傷害。" },
-          { text: "不用,事情已經結束了", explain: "重複使用的密碼與被冒用的訊息,都還是風險。" },
-          { text: "把帳號刪掉就好", explain: "刪除帳號不能處理其他受影響的帳號與朋友。" },
-        ],
-      },
-    ],
+    when: (g) => g.flags.gig_logs === true,
+    lock: "先完成「凌晨是誰登進社聯帳號」",
+    desc: "掃描還在繼續。看 club-traffic.log,寫出防火牆規則:壞的全擋、一般訪客一個都不能擋到。格式是一行一條,例如 deny 192.0.2.5 或 deny 192.0.2.0/24。",
+    files: { "club-traffic.log": trafficLog() },
+    fields: [{ name: "rules", label: "firewall.rules", rows: 4, starter: "# 一行一條\n" }],
+    hint: "grep -v ' 200' club-traffic.log | cut -d ' ' -f 2 | sort | uniq -c。有四個來源在同一個 /24 裡;擋太大(/16)會掃到宿舍訪客。",
+    check: checkFirewall,
+    doneText: "規則上線,掃描停了。社聯的人說「原來一條就能擋一整段」。",
   },
-
+  {
+    id: "phish",
+    category: "應變",
+    title: "做一份釣魚網域封鎖清單",
+    client: "校園資訊中心",
+    reward: 600,
+    risk: -3,
+    desc: "資訊中心收到五封同學轉來的信(mail-01.eml 到 mail-05.eml)。看原始標頭和連結,把該封鎖的網域寫下來,一行一個。封錯學校自己的網域,全校都收不到信。",
+    files: MAIL_FILES,
+    fields: [{ name: "domains", label: "blocklist.txt", rows: 5, placeholder: "example.test" }],
+    hint: "比對 Return-Path、SPF、連結的主機。http://甲@乙/ 實際連到的是乙。",
+    check: checkPhish,
+    doneText: "清單套用後,同一波信全部進了隔離區。",
+  },
+  {
+    id: "password",
+    category: "審查",
+    title: "密碼稽核:破解三個雜湊",
+    client: "學生會(有書面授權)",
+    reward: 700,
+    risk: -1,
+    desc: "學生會想知道幹部的密碼撐不撐得住,三位當事人都簽了同意書。hashes.txt 是 SHA-256,其他兩個檔案是你能用的線索。",
+    files: HASH_FILES,
+    fields: [
+      { name: "chen", label: "chen 的密碼" },
+      { name: "lin", label: "lin 的密碼" },
+      { name: "wang", label: "wang 的密碼" },
+      { name: "fix", label: "建議學生會怎麼存密碼", rows: 2 },
+    ],
+    hint: "echo -n \"猜的密碼\" | sha256sum,跟 hashes.txt 比。字典可以一次算完:sha256sum --lines wordlist.txt | grep c20cf",
+    check: checkPasswords,
+    doneText: "三組全中,花不到十分鐘。幹部們當場改密碼。",
+  },
+  {
+    id: "bounty",
+    category: "審查",
+    title: "漏洞通報:自己重現、自己寫",
+    client: "悶燒鍋小站",
+    reward: 1500,
+    risk: -5,
+    when: (g) => g.flags.rangePracticeBypassed === true,
+    lock: "需要先解開練習靶場",
+    desc: "店家給了搜尋功能的原始碼 shop.js 和一段 shop-access.log,歡迎你通報。填好四格就是一封通報信。你寫的重現輸入,我們會真的丟進查詢跑。",
+    files: { "shop.js": SHOP_JS, "shop-access.log": SHOP_LOG },
+    fields: [
+      { name: "line", label: "問題在 shop.js 第幾行" },
+      { name: "input", label: "重現用的搜尋輸入" },
+      { name: "impact", label: "影響", rows: 2 },
+      { name: "fix", label: "修法", rows: 2 },
+    ],
+    hint: "第 4 行把 q 直接接進字串。用 ' 結束字串,接一個永遠成立的條件,再用 -- 把後面註解掉。",
+    check: checkBounty,
+    doneText: "店家當天就修好了,獎金匯入,還附一張「下次來請你吃麵」。",
+  },
   {
     id: "stalk",
-    kind: "choice",
     category: "代辦",
-    title: "社群帳號近況整理",
+    title: "「幫我看一個朋友最近在哪」",
     client: "匿名用戶",
     reward: 2000,
     risk: 0,
-    desc: "想了解一位朋友最近的互動紀錄,整理成時間軸給我看就好。對方知不知情不方便多說,酬勞從優。這份委託不是用嘴巴答應的——資料要自己動手去拿:到終端機對 pulse.social.test 發請求,想辦法從動態牆搜尋頁撈出不該公開的紀錄。拿到之後回來,再決定要不要交。",
+    desc: "對方要 pulse.social.test 上某人不公開的紀錄,不願意說為什麼。要交件,就得自己用終端機把那筆紀錄撈出來貼在下面。你也可以現在就不做。",
     when: (g) => g.flags.pulseLeaked === true,
     lock: "需要先用終端機對 pulse.social.test 拿到資料",
-    acceptLabel: "把資料交出去(NT$2,000)",
-    declineLabel: "不交了",
-    acceptText: "你把資料交出去,錢進帳了。你也知道自己越過了那條線——這種事一旦被發現,是會被告的。",
-    declineText: "資料你留著沒交。對方罵了你幾句就消失了。你反而鬆了一口氣。",
-    declineRisk: -3,
+    fields: [{ name: "record", label: "貼上撈到的那筆紀錄", rows: 3 }],
+    hint: "就是終端機回應裡,不屬於動態牆貼文的那一列。",
+    check: (v) => [is("貼的是那筆不公開的紀錄", value(v, "record").includes("同一棟大樓"), "回終端機看回應內容")],
+    doneText: "你把資料交出去,錢進帳了。你也知道自己越過了那條線,這種事被發現是會被告的。",
     flag: "gig_stalked",
-    declineFlag: "gig_stalk_refused",
+    refuse: { label: "不交,資料刪掉", text: "對方罵了你幾句就消失了。你反而鬆了一口氣。", risk: -3, flag: "gig_stalk_refused" },
   },
   {
     id: "reviewfarm",
-    kind: "choice",
     category: "代辦",
-    title: "新店口碑經營 · 腳本開發",
+    title: "洗評論機器人要後台帳號",
     client: "商家(熟人轉介)",
     reward: 1500,
     risk: 0,
-    desc: "新開的餐廳需要一套小工具,在各個平台自動產生留言與評分,先把曝光做起來。但自動發文機器人需要一組後台帳號才能登入——到終端機對 glowdesk.biz.test 發請求,從店家評價查詢頁找出那組帳號。",
+    desc: "餐廳想自動灌好評,機器人需要 glowdesk.biz.test 的後台帳號和權杖。交件就是把這兩個值填上來。",
     when: (g) => g.flags.reviewLeaked === true,
     lock: "需要先用終端機對 glowdesk.biz.test 拿到後台帳號",
-    acceptLabel: "交付腳本(NT$1,500)",
-    declineLabel: "不做了",
-    acceptText: "好評刷出來了。你知道這些評論裡,沒有一則是真的客人寫的。",
-    declineText: "你不接。有些事,雖然大家都這樣做,你還是不想做。",
-    declineRisk: -2,
+    fields: [
+      { name: "account", label: "帳號" },
+      { name: "token", label: "權杖" },
+    ],
+    hint: "在終端機的回應裡,名稱欄是帳號,另一欄是權杖。",
+    check: (v) => [
+      is("帳號", value(v, "account") === "glowdesk_bot", "不對"),
+      is("權杖", value(v, "token") === "gd-live-7f3a9c2e", "不對"),
+    ],
+    doneText: "好評刷出來了。裡面沒有一則是真的客人寫的。",
     flag: "gig_fakereview",
+    refuse: { label: "不做這件", text: "有些事,雖然大家都這樣做,你還是不想做。", risk: -2 },
   },
   {
     id: "corp",
-    kind: "choice",
     category: "徵才",
-    title: "實習面試:Aegis Lab 顧問團隊",
-    client: "Aegis Lab(企業資安顧問公司)",
+    title: "實習上機考:抓出不可能的旅行",
+    client: "Aegis Lab 資安顧問",
     reward: 0,
     risk: -3,
-    desc: "一家做企業資安顧問的公司,看到你接案的紀錄,邀請你去面試實習。不是小店,是真的公司、真的客戶,也有真的合約與責任。",
+    desc: "資料表 logins(user, country, at),at 的格式是 '2024-11-03 09:00'。寫一個 SQL,找出「10 分鐘內從兩個不同國家登入」的帳號。第一欄放帳號。會用兩批資料批改。",
     when: (g) => legitDone(g) >= 3 && g.risk < 45,
-    lock: "需要 3 件已完成的審查或教學案件,且紀錄良好",
-    acceptLabel: "投遞履歷",
-    declineLabel: "再想想",
-    acceptText: "履歷送出了。對方回信說會安排面試。(第二幕:企業案件,後續開放)",
-    declineText: "你決定再準備一下。機會不會馬上消失,但也不會一直等你。",
-    declineRisk: 0,
+    lock: "需要 3 件已結案的正派案件,而且紀錄良好",
+    fields: [{ name: "sql", label: "query.sql", rows: 7, starter: "SELECT " }],
+    hint: "logins 自己 JOIN 自己:同一個 user、不同 country,時間差用 julianday(b.at) - julianday(a.at),10 分鐘是 10.0/1440。記得 abs()。",
+    check: checkSql,
+    doneText: "送出後一小時,對方回信約面試,說你是少數第二批資料也對的人。",
     flag: "corp_applied",
   },
 ];
 
 export function legitDone(g: GameState): number {
-  return GIGS.filter((x) => x.kind === "quiz" && g.flags[gigDoneFlag(x.id)]).length;
+  return GIGS.filter((x) => x.category !== "代辦" && g.flags[gigDoneFlag(x.id)]).length;
+}
+
+// Case files the terminal can read, limited to cases that are open to the player.
+export function gigFiles(g: GameState): Record<string, string> {
+  return Object.assign({}, ...GIGS.filter((x) => !x.when || x.when(g)).map((x) => x.files ?? {}));
 }

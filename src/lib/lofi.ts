@@ -4,6 +4,13 @@
 export interface LofiSpec {
   bpm: number;
   chords: number[][]; // MIDI notes, one array per bar
+  pad?: OscillatorType; // chord timbre
+  lead?: OscillatorType; // melody timbre
+  melody?: number[]; // one bar of eighth notes: chord-tone index, -1 rests
+  drums?: "boom" | "half" | "brush" | "bounce" | "none";
+  bass?: boolean;
+  rain?: boolean;
+  swing?: number; // how late the off-beats land, 0..0.3
 }
 
 let ctx: AudioContext | null = null;
@@ -51,6 +58,7 @@ function tone(freq: number, t: number, dur: number, type: OscillatorType, gain: 
   const g = ctx.createGain();
   o.type = type;
   o.frequency.value = freq;
+  if (type === "sawtooth" || type === "square") gain *= 0.3; // much brighter than sine
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(gain, t + 0.03);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -91,17 +99,31 @@ function noiseHit(t: number, dur: number, gain: number, hp: number) {
   s.stop(t + dur + 0.02);
 }
 
+const DRUMS = {
+  boom: { kick: [0, 5], snare: [4], hat: [1, 3, 5, 7] },
+  half: { kick: [0], snare: [4], hat: [2, 6] },
+  brush: { kick: [], snare: [2, 6], hat: [0, 1, 2, 3, 4, 5, 6, 7] },
+  bounce: { kick: [0, 3, 6], snare: [4], hat: [1, 2, 3, 5, 7] },
+  none: { kick: [], snare: [], hat: [] },
+} as Record<string, { kick: number[]; snare: number[]; hat: number[] }>;
+
 function playStep(n: number, t: number) {
   if (!spec) return;
   const barSec = (60 / spec.bpm) * 4;
   const inBar = n % 8;
-  const chord = spec.chords[Math.floor(n / 8) % spec.chords.length];
+  const bar = Math.floor(n / 8);
+  const chord = spec.chords[bar % spec.chords.length];
+  const melody = spec.melody ?? [0, -1, 2, 3, -1, 1, -1, 2];
+  const drums = DRUMS[spec.drums ?? "boom"];
 
-  if (inBar === 0) chord.forEach((m, i) => tone(mtof(m), t, barSec * 1.05, "triangle", 0.09 - i * 0.008));
-  if ([0, 2, 3, 5, 7].includes(inBar)) tone(mtof(chord[(n * 3) % chord.length] + 12), t, 0.45, "sine", 0.12);
-  if (inBar === 0 || inBar === 5) kick(t);
-  if (inBar === 4) noiseHit(t, 0.12, 0.16, 1500); // soft snare
-  if (inBar % 2 === 1) noiseHit(t, 0.04, 0.05, 7000); // hat
+  if (inBar === 0) chord.forEach((m, i) => tone(mtof(m), t, barSec * 1.05, spec!.pad ?? "triangle", 0.085 - i * 0.008));
+  // every other phrase the melody answers an octave higher
+  const note = melody[inBar];
+  if (note >= 0) tone(mtof(chord[note % chord.length] + (bar % 8 < 4 ? 12 : 24)), t, 0.5, spec.lead ?? "sine", bar % 8 < 4 ? 0.12 : 0.08);
+  if (spec.bass && (inBar === 0 || inBar === 3 || inBar === 6)) tone(mtof(chord[0] - 12), t, 0.55, "sine", 0.24);
+  if (drums.kick.includes(inBar)) kick(t);
+  if (drums.snare.includes(inBar)) noiseHit(t, spec.drums === "brush" ? 0.22 : 0.12, spec.drums === "brush" ? 0.07 : 0.16, 1500);
+  if (drums.hat.includes(inBar)) noiseHit(t, 0.04, spec.drums === "brush" ? 0.022 : 0.05, 7000);
 }
 
 function schedule() {
@@ -109,7 +131,7 @@ function schedule() {
   const eighth = 60 / spec.bpm / 2;
   while (nextTime < ctx.currentTime + 0.35) {
     // lazy swing on the off-beats
-    playStep(step, nextTime + (step % 2 ? eighth * 0.18 : 0));
+    playStep(step, nextTime + (step % 2 ? eighth * (spec.swing ?? 0.18) : 0));
     nextTime += eighth;
     step += 1;
   }
@@ -132,10 +154,11 @@ export const lofi = {
       c.buffer = noiseBuf;
       c.loop = true;
       const f = context.createBiquadFilter();
-      f.type = "bandpass";
-      f.frequency.value = 3000;
+      // rain is the same noise, darker and much louder than vinyl crackle
+      f.type = spec.rain ? "lowpass" : "bandpass";
+      f.frequency.value = spec.rain ? 1400 : 3000;
       const g = context.createGain();
-      g.gain.value = 0.012;
+      g.gain.value = spec.rain ? 0.05 : 0.012;
       c.connect(f);
       f.connect(g);
       g.connect(bus);

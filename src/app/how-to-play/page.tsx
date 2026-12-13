@@ -13,7 +13,7 @@ const BUILT_IN: { id: AppId; name: string; desc: string }[] = [
   { id: "terminal", name: "終端機", desc: "實際操作的地方。輸入指令跟目標互動,打到一半按 Tab 可以自動補完。" },
   { id: "notes", name: "備忘錄", desc: "自己記筆記,任務清單也在這裡。" },
   { id: "assistant", name: "AI 助手", desc: "住在電腦裡的小幫手「小波」。照你的進度一次給一點提示,回答不一定都對。" },
-  { id: "gigs", name: "案源", desc: "審查、教學、代辦、徵才四類委託。接案前先看清楚內容和委託人是誰。" },
+  { id: "gigs", name: "案源", desc: "審查、應變、代辦、徵才四類委託。每件都要自己改程式、翻日誌或寫查詢,做完用「執行檢查」批改。" },
   { id: "knowledge", name: "知識庫", desc: "讀講義、做案件、經歷事件會解鎖知識卡,內容和「教學」是同一套。" },
   { id: "folder", name: "資料夾", desc: "下載的檔案和委託的素材都放這裡。" },
   { id: "trash", name: "垃圾桶", desc: "被刪掉的東西,可能藏著線索。" },

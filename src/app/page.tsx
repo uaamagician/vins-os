@@ -5,10 +5,13 @@ import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
 import NetField from "@/components/site/NetField";
 import HomeDesktop from "@/components/site/HomeDesktop";
+import PacketLab from "@/components/site/PacketLab";
 import { CHAPTERS } from "@/lib/site/course";
 import type { AppId } from "@/lib/types";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const TICKER = ["SYN → 443", "GET /search?q=SQL 200", "FAIL user=root ip=203.0.113.77", "DROP 198.51.100.14", "TLS 1.3 握手完成", "403 Forbidden", "sha256sum hashes.txt", "SELECT * FROM books WHERE title LIKE ?"];
 
 const STORE_EXTRAS: { id: AppId; name: string; note: string }[] = [
   { id: "mines", name: "踩地雷", note: "經典的九乘九,右鍵插旗。第一下永遠不會踩到。" },
@@ -52,7 +55,7 @@ export default function Home() {
       >
         <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-10 sm:pt-14 pb-10 flex flex-col gap-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
-            <h1 className="shrink-0 font-hand fs-1 font-bold text-[#0b2a6b] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">
+            <h1 className="glitch shrink-0 font-hand fs-1 font-bold text-[#0b2a6b]">
               查得到,<br />
               不代表可以看。
             </h1>
@@ -63,10 +66,19 @@ export default function Home() {
             <PlayButton />
             </div>
           </div>
+          <PacketLab />
           <HomeDesktop />
         </div>
 
       </section>
+
+      <div aria-hidden className="ticker font-mono text-sm text-[#8fe6ff]">
+        <div>
+          {[...TICKER, ...TICKER].map((t, i) => (
+            <span key={i}>{t}</span>
+          ))}
+        </div>
+      </div>
 
       <main className="flow w-full mt-6">
         <div className="max-w-6xl mx-auto px-5 pt-24 pb-16 flex flex-col">

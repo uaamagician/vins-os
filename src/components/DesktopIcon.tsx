@@ -15,12 +15,14 @@ export default function DesktopIcon({
   appId,
   x,
   y,
+  selected = false,
   onOpen,
   onMove,
 }: {
   appId: AppId;
   x: number;
   y: number;
+  selected?: boolean;
   onOpen: (id: AppId) => void;
   onMove: (id: AppId, x: number, y: number) => void;
 }) {
@@ -68,7 +70,10 @@ export default function DesktopIcon({
       onPointerUp={onPointerUp}
       onDoubleClick={() => onOpen(appId)}
       onContextMenu={(e) => useContextMenu.getState().openMenu(e, iconMenu(appId))}
-      className="vins-fadein absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none hover:bg-white/20 focus:bg-[#2f6fd8]/40 outline-none touch-none"
+      aria-pressed={selected}
+      className={`vins-fadein absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none outline-none touch-none ${
+        selected ? "bg-[#2f7bff]/45 ring-1 ring-[#bfe4ff]" : "hover:bg-white/20 focus:bg-[#2f6fd8]/40"
+      }`}
     >
       <span className="relative">
         <AppTile id={appId} size={px} />

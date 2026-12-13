@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
+import { gigFiles } from "@/lib/gigs";
+import { runPipeline, TEXT_TOOLS } from "@/lib/term/text";
 import TermLine, { PROMPT } from "@/components/TermLine";
 import { runCurl } from "@/lib/term/curl";
 import { dotCommand, knownDatabases, runQuery } from "@/lib/term/sqlite";
@@ -36,8 +38,12 @@ sqlite3 <db>          開啟資料庫主控台
 
 ## 文字處理
 urlencode '<text>'    將文字轉為 URL 編碼
-grep <字串> <檔案>    搜尋檔案內容
-head <檔案>           顯示前 10 行`,
+grep [-i -v -c] <字串> <檔案>
+cut -d ' ' -f <n> <檔案>   取第 n 欄
+sort / uniq -c / wc -l     排序、計數
+head / tail -n <n>         前後幾行
+sha256sum [--lines] <檔案>
+指令 | 指令                 把輸出接給下一個指令`,
 };
 
 const page = (name: string, summary: string, synopsis: string, options: string[], examples: string[]) => [
@@ -64,7 +70,7 @@ const HELP: Record<string, string[]> = {
   cat: page("cat", "輸出檔案內容", "cat <file>", [], ["cat scope.txt"]),
 };
 
-const CMDS = ["help", "man", "clear", "history", "ls", "cat", "head", "grep", "pwd", "whoami", "id", "uname", "date", "urlencode", "curl", "sqlite3", "status"];
+const CMDS = ["help", "man", "clear", "history", "ls", "cat", "head", "tail", "grep", "cut", "sort", "uniq", "wc", "echo", "sha256sum", "pwd", "whoami", "id", "uname", "date", "urlencode", "curl", "sqlite3", "status"];
 
 interface Suggestion {
   label: string;
@@ -169,7 +175,8 @@ export default function TerminalApp() {
         print(...HELP[rest]);
       } else {
         print(
-          "檔案     ls  cat  head  grep  pwd",
+          "檔案     ls  cat  head  tail  grep  cut  sort  uniq  wc  pwd   (可用 | 串接)",
+          "雜湊     echo  sha256sum",
           "網路     curl  urlencode",
           "資料庫   sqlite3",
           "系統     whoami  id  uname  date  history  clear  status",
@@ -191,27 +198,13 @@ export default function TerminalApp() {
       print(...(history.length ? history.map((h, i) => `  ${i + 1}  ${h}`) : ["(沒有紀錄)"]));
       return;
     }
+    const files = { ...FILES, ...gigFiles(useDesktopStore.getState().game) };
     if (verb === "ls") {
-      print(Object.keys(FILES).join("  "));
+      print(Object.keys(files).join("  "));
       return;
     }
-    if (verb === "cat") {
-      if (!rest) return print("usage: cat <file>");
-      const content = FILES[rest];
-      print(...(content ? content.split("\n") : [`cat: ${rest}: No such file or directory`]));
-      return;
-    }
-    if (verb === "head") {
-      const content = FILES[rest];
-      print(...(content ? content.split("\n").slice(0, 10) : [`head: ${rest || "?"}: No such file or directory`]));
-      return;
-    }
-    if (verb === "grep") {
-      const [pattern, file] = rest.split(/\s+/);
-      if (!pattern || !file) return print("usage: grep <pattern> <file>");
-      const content = FILES[file];
-      if (!content) return print(`grep: ${file}: No such file or directory`);
-      print(...content.split("\n").filter((l) => l.includes(pattern.replace(/^["']|["']$/g, ""))));
+    if (TEXT_TOOLS.includes(verb)) {
+      print(...(await runPipeline(trimmed, files)));
       return;
     }
     if (verb === "pwd") return print("/home/student");

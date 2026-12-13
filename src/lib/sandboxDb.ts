@@ -2,10 +2,20 @@ import initSqlJs, { type Database } from "sql.js";
 
 let dbPromise: Promise<Database> | null = null;
 
-async function loadDb(): Promise<Database> {
-  const SQL = await initSqlJs({
+const sqlJs = () =>
+  initSqlJs({
     locateFile: (file) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/${file}`,
   });
+
+// A throwaway database for graded exercises, separate from the shared practice one.
+export async function createDb(sql: string): Promise<Database> {
+  const db = new (await sqlJs()).Database();
+  db.run(sql);
+  return db;
+}
+
+async function loadDb(): Promise<Database> {
+  const SQL = await sqlJs();
   const db = new SQL.Database();
   db.run(`
     CREATE TABLE users (

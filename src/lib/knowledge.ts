@@ -1,5 +1,9 @@
 import type { GameState } from "./types";
-import type { QuizQuestion } from "./gigs";
+interface QuizQuestion {
+  q: string;
+  code?: string;
+  options: { text: string; correct?: boolean; explain: string }[];
+}
 
 // 知識卡:遊戲內「知識庫」、桌面小卡、主選單「先備知識」都讀這一份資料,
 // 所以在網站上讀到的、在遊戲裡學到的,是同一套內容。

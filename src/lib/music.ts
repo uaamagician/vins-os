@@ -22,51 +22,44 @@ export const coverSrc = (id: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? 
 
 export const TRACKS: Track[] = [
   {
-    id: "t1", title: "Midnight Study", artist: "Lofi 小站", album: "夜讀", len: 40, list: "lofi",
+    id: "t1", title: "Midnight Study", artist: "Lofi 小站", album: "夜讀", len: 96, list: "lofi",
     color: "from-[#ff9ccf] to-[#8e5ae0]",
-    spec: { bpm: 72, chords: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]] },
+    spec: { bpm: 72, chords: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]], bass: true },
   },
   {
-    id: "t2", title: "Rainy Dorm", artist: "Lofi 小站", album: "夜讀", len: 44, list: "lofi",
+    id: "t2", title: "Rainy Dorm", artist: "Lofi 小站", album: "夜讀", len: 104, list: "lofi",
     color: "from-[#8fd3ff] to-[#3b63c9]",
-    spec: { bpm: 68, chords: [[50, 53, 57, 60], [46, 50, 53, 57], [55, 58, 62, 65], [45, 49, 52, 55]] },
+    spec: { bpm: 66, chords: [[50, 53, 57, 60], [46, 50, 53, 57], [55, 58, 62, 65], [45, 49, 52, 55]], rain: true, drums: "half", melody: [2, -1, -1, 3, -1, 1, -1, -1] },
   },
   {
-    id: "t3", title: "Debug Me Gently", artist: "Lofi 小站", album: "夜讀", len: 36, list: "lofi",
+    id: "t3", title: "Debug Me Gently", artist: "Lofi 小站", album: "夜讀", len: 88, list: "lofi",
     color: "from-[#9fe8b8] to-[#2a9e7a]",
-    spec: { bpm: 78, chords: [[48, 52, 55, 59], [57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65]] },
+    spec: { bpm: 84, chords: [[48, 52, 55, 59], [57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65]], drums: "bounce", bass: true, lead: "triangle", melody: [0, 2, -1, 1, 3, -1, 2, -1], swing: 0.24 },
   },
   {
-    id: "chen-zao",
-    title: "趁早",
-    artist: "Lofi 小站",
-    album: "錄音選曲",
-    len: 75.179,
-    list: "lofi",
-    color: "from-[#e2af85] to-[#845954]",
-    // A new file name on every re-encode: browsers cache media by URL and can
-    // splice cached bytes of an old encode into a new one, which goes silent mid-song.
-    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/chen-zao-v2.mp3`,
+    id: "t6", title: "便利商店凌晨三點", artist: "Lofi 小站", album: "宿舍夜話", len: 92, list: "lofi",
+    color: "from-[#ffc98a] to-[#d9532c]",
+    spec: { bpm: 78, chords: [[52, 55, 59, 62], [57, 61, 64, 67], [50, 54, 57, 61], [47, 50, 54, 57]], drums: "brush", bass: true, pad: "sine", lead: "triangle", melody: [3, -1, 2, -1, 1, 2, -1, -1], swing: 0.28 },
   },
   {
-    id: "stage-night",
-    title: "舞台現場",
-    artist: "Lofi 小站",
-    album: "錄音選曲",
-    len: 208.307,
-    list: "lofi",
-    color: "from-[#3b63c9] to-[#c2183a]",
-    audio: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/audio/stage-night.mp3`,
+    id: "t7", title: "屋頂收訊很好", artist: "Lofi 小站", album: "宿舍夜話", len: 100, list: "lofi",
+    color: "from-[#c3f0ff] to-[#2a9e9e]",
+    spec: { bpm: 62, chords: [[53, 57, 60, 64], [55, 59, 62, 66], [52, 55, 59, 62], [57, 60, 64, 67]], drums: "none", pad: "sine", melody: [0, -1, 1, -1, 2, -1, 3, -1], swing: 0 },
   },
   {
-    id: "t4", title: "小文的睡前清單", artist: "小文推薦", album: "朋友推薦", len: 48, list: "friend",
+    id: "t8", title: "期末前的最後一班公車", artist: "Lofi 小站", album: "宿舍夜話", len: 90, list: "lofi",
+    color: "from-[#b9a2ff] to-[#2b1c6b]",
+    spec: { bpm: 90, chords: [[45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 53], [40, 43, 47, 50]], drums: "boom", bass: true, pad: "sawtooth", lead: "square", melody: [-1, 2, -1, 3, -1, 2, 1, -1], swing: 0.12 },
+  },
+  {
+    id: "t4", title: "小文的睡前清單", artist: "小文推薦", album: "朋友推薦", len: 90, list: "friend",
     color: "from-[#ffe08a] to-[#f0703a]",
-    spec: { bpm: 64, chords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]] },
+    spec: { bpm: 64, chords: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], drums: "half", pad: "sine" },
   },
   {
-    id: "t5", title: "一起走回宿舍", artist: "小文推薦", album: "朋友推薦", len: 42, list: "friend",
+    id: "t5", title: "一起走回宿舍", artist: "小文推薦", album: "朋友推薦", len: 84, list: "friend",
     color: "from-[#e3d4ff] to-[#7a55e0]",
-    spec: { bpm: 74, chords: [[55, 59, 62, 66], [52, 55, 59, 62], [48, 52, 55, 59], [50, 54, 57, 60]] },
+    spec: { bpm: 74, chords: [[55, 59, 62, 66], [52, 55, 59, 62], [48, 52, 55, 59], [50, 54, 57, 60]], bass: true, melody: [1, -1, 3, 2, -1, -1, 0, -1] },
   },
 ];
 

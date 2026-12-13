@@ -73,6 +73,9 @@ export default function Desktop() {
   const [stage, setStage] = useState<Stage>("boot");
   const windows = useDesktopStore((s) => s.windows);
   const downOnDesktop = useRef(false);
+  const [selected, setSelected] = useState<AppId[]>([]);
+  const [band, setBand] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const bandStart = useRef<{ x: number; y: number } | null>(null);
   const unlockedApps = useDesktopStore((s) => s.game.unlockedApps);
   const loaded = useDesktopStore((s) => s.loaded);
   const openApp = useDesktopStore((s) => s.openApp);
@@ -98,6 +101,43 @@ export default function Desktop() {
   const icons = ALL_ICON_ORDER.filter(
     (id) => ALWAYS_UNLOCKED.includes(id) || unlockedApps.includes(id)
   );
+  const posOf = (id: AppId) => iconPositions[id] ?? defaultIconPos(icons.indexOf(id));
+
+  // Dragging one of several selected icons carries the whole group.
+  function move(id: AppId, x: number, y: number) {
+    if (!selected.includes(id)) {
+      setSelected([]);
+      return moveIcon(id, x, y);
+    }
+    const from = posOf(id);
+    const group = selected.map((s) => ({ id: s, ...posOf(s) }));
+    // stop at the edge together, so the group keeps its shape
+    const dx = Math.max(x - from.x, -Math.min(...group.map((g) => g.x)));
+    const dy = Math.max(y - from.y, -Math.min(...group.map((g) => g.y)));
+    group.forEach((g) => moveIcon(g.id, g.x + dx, g.y + dy));
+  }
+
+  function stretch(e: React.PointerEvent<HTMLDivElement>) {
+    const start = bandStart.current;
+    if (!start) return;
+    const x = Math.min(start.x, e.clientX);
+    const y = Math.min(start.y, e.clientY);
+    const w = Math.abs(e.clientX - start.x);
+    const h = Math.abs(e.clientY - start.y);
+    if (!band && w < 4 && h < 4) return;
+    downOnDesktop.current = false; // a drag is not the "show desktop" click
+    setBand({ x, y, w, h });
+    const hit = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-tour^="icon-"]')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left < x + w && r.right > x && r.top < y + h && r.bottom > y;
+    });
+    setSelected(hit.map((el) => el.dataset.tour!.slice(5) as AppId));
+  }
+
+  function release() {
+    bandStart.current = null;
+    setBand(null);
+  }
 
   return (
     <div
@@ -106,6 +146,15 @@ export default function Desktop() {
       onMouseDown={(e) => {
         downOnDesktop.current = e.button === 0 && e.target === e.currentTarget;
       }}
+      onPointerDown={(e) => {
+        if (e.button !== 0 || e.target !== e.currentTarget) return;
+        bandStart.current = { x: e.clientX, y: e.clientY };
+        setSelected([]);
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={stretch}
+      onPointerUp={release}
+      onPointerCancel={release}
       onClick={(e) => {
         // A click on bare desktop (not an icon, note or window) tucks every
         // open window into the taskbar so the desktop and its notes show; a
@@ -129,7 +178,7 @@ export default function Desktop() {
           {icons.map((id, i) => {
             const pos = iconPositions[id] ?? defaultIconPos(i);
             return (
-              <DesktopIcon key={`${id}-${refreshKey}`} appId={id} x={pos.x} y={pos.y} onOpen={openApp} onMove={moveIcon} />
+              <DesktopIcon key={`${id}-${refreshKey}`} appId={id} x={pos.x} y={pos.y} selected={selected.includes(id)} onOpen={openApp} onMove={move} />
             );
           })}
 
@@ -144,6 +193,14 @@ export default function Desktop() {
               ))}
             </AnimatePresence>
           </div>
+
+          {band && (
+            <div
+              aria-hidden
+              className="fixed z-[4] pointer-events-none border border-[#bfe4ff] bg-[#2f7bff]/25 shadow-[0_0_12px_rgba(79,216,255,0.6)]"
+              style={{ left: band.x, top: band.y, width: band.w, height: band.h }}
+            />
+          )}
 
           <StickyNotes />
           <Taskbar />
