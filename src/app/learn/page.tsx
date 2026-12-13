@@ -17,7 +17,7 @@ const GLOSSARY: [string, string][] = [
 
 export default function LearnPage() {
   return (
-    <PageShell title="教學" intro="十章,從一次網頁請求講到出事之後怎麼辦。每章有動畫圖解、程式碼對照、檢查清單和一題確認。所有系統都是虛構的;現實中沒有擁有者授權,就不能測試。">
+    <PageShell title="教學" intro="網站是怎麼被打進來的,又要怎麼擋?挑一個有興趣的看。這裡的系統都是假的,現實中沒有得到對方同意,不要拿別人的網站試。">
       <Course glossary={GLOSSARY} />
     </PageShell>
   );

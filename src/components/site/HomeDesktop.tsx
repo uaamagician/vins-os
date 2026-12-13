@@ -76,11 +76,11 @@ function Mail() {
       <ul>
         {MAILS.map((m, i) => (
           <li key={m.subject}>
-            <button onClick={() => { setOpen(i); setSeen([...seen, i]); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-left border-b border-[#2c2822] hover:bg-[#2f2a22]">
-              <span className={`w-2 h-2 rounded-full shrink-0 ${seen.includes(i) ? "" : "bg-[#cfae74] vins-pulse"}`} />
+            <button onClick={() => { setOpen(i); setSeen([...seen, i]); }} className="w-full flex items-center gap-3 px-3 py-2.5 text-left border-b border-[#e3ebfb] hover:bg-[#fff3c4]">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${seen.includes(i) ? "" : "bg-[#1f5fd6] vins-pulse"}`} />
               <span className="min-w-0">
-                <span className={`block truncate ${seen.includes(i) ? "text-[#a8a091]" : "font-bold"}`}>{m.from}</span>
-                <span className="block truncate text-[#a8a091]">{m.subject}</span>
+                <span className={`block truncate ${seen.includes(i) ? "text-[#4a5878]" : "font-bold"}`}>{m.from}</span>
+                <span className="block truncate text-[#4a5878]">{m.subject}</span>
               </span>
             </button>
           </li>
@@ -92,21 +92,21 @@ function Mail() {
   const picked = replies[open];
   return (
     <div className="p-3 flex flex-col gap-2 vins-fadein">
-      <button onClick={() => setOpen(null)} className="self-start text-[#cfae74] underline underline-offset-4">回收件匣</button>
+      <button onClick={() => setOpen(null)} className="self-start text-[#1f5fd6] underline underline-offset-4">回收件匣</button>
       <div className="font-bold">{mail.from}:{mail.subject}</div>
       <p className="leading-7">{mail.body}</p>
       {picked === undefined ? (
         <div className="flex flex-wrap gap-2">
           {mail.replies.map((r, i) => (
-            <button key={r.text} onClick={() => setReplies({ ...replies, [open]: i })} className="rounded-md border border-[#4a4439] bg-[#24211d] px-3 py-1.5 hover:bg-[#cfae74] hover:text-[#15130f]">
+            <button key={r.text} onClick={() => setReplies({ ...replies, [open]: i })} className="rounded-md border border-[#9db8ea] bg-[#eef4fc] px-3 py-1.5 hover:bg-[#1f5fd6] hover:text-white">
               {r.text}
             </button>
           ))}
         </div>
       ) : (
-        <div className="rounded-md bg-[#24201a] border border-[#8a7448] p-3 leading-7 site-rise" role="status">
+        <div className="rounded-md bg-[#fffbe6] border border-[#e3c86a] p-3 leading-7 site-rise" role="status">
           <p>{mail.replies[picked].back}</p>
-          <button onClick={() => { const next = { ...replies }; delete next[open]; setReplies(next); }} className="text-[#cfae74] underline underline-offset-4">換一個回法</button>
+          <button onClick={() => { const next = { ...replies }; delete next[open]; setReplies(next); }} className="text-[#1f5fd6] underline underline-offset-4">換一個回法</button>
         </div>
       )}
     </div>
@@ -132,13 +132,13 @@ function Chat() {
     <div className="flex flex-col">
       <div ref={box} className="h-36 overflow-y-auto p-3 flex flex-col gap-2" aria-live="polite">
         {log.map((m, i) => (
-          <span key={i} className={`site-rise max-w-[85%] rounded-2xl px-3 py-1.5 ${m.me ? "self-end bg-[#cfae74] text-[#15130f]" : "self-start bg-[#24211d]"}`}>{m.text}</span>
+          <span key={i} className={`site-rise max-w-[85%] rounded-2xl px-3 py-1.5 ${m.me ? "self-end bg-[#1f5fd6] text-white" : "self-start bg-[#eef4fc]"}`}>{m.text}</span>
         ))}
-        {typing && <span className="self-start text-[#a8a091] vins-pulse">輸入中…</span>}
+        {typing && <span className="self-start text-[#4a5878] vins-pulse">輸入中…</span>}
       </div>
-      <div className="flex flex-wrap gap-2 p-2 border-t border-[#2c2822]">
+      <div className="flex flex-wrap gap-2 p-2 border-t border-[#e3ebfb]">
         {!typing && CHAT[node].choices.map((c) => (
-          <button key={c.text} onClick={() => pick(c.text, c.next)} className="rounded-full border border-[#4a4439] px-3 py-1 hover:bg-[#2f2a22]">{c.text}</button>
+          <button key={c.text} onClick={() => pick(c.text, c.next)} className="rounded-full border border-[#9db8ea] px-3 py-1 hover:bg-[#dbe7fb]">{c.text}</button>
         ))}
       </div>
     </div>
@@ -182,14 +182,14 @@ function Terminal() {
   }
 
   return (
-    <div className="bg-[#0b0a09] text-[#d9d3c6] font-mono text-[13px] leading-6 px-3 py-2" onClick={() => input.current?.focus()}>
+    <div className="bg-[#121a2e] text-[#d8dbe6] font-mono text-[13px] leading-6 px-3 py-2" onClick={() => input.current?.focus()}>
       <div ref={box} className="h-44 overflow-y-auto whitespace-pre-wrap break-all" aria-live="polite">
         {lines.map((l, i) => (
-          <div key={i} className={l.startsWith("$ ") ? "text-[#cfae74]" : undefined}>{l || " "}</div>
+          <div key={i} className={l.startsWith("$ ") ? "text-[#7dffc3]" : undefined}>{l || " "}</div>
         ))}
       </div>
-      <form className="flex gap-2 border-t border-[#2c2822] pt-1.5" onSubmit={(e) => { e.preventDefault(); exec(value); }}>
-        <span className="text-[#cfae74]">$</span>
+      <form className="flex gap-2 border-t border-[#2a3350] pt-1.5" onSubmit={(e) => { e.preventDefault(); exec(value); }}>
+        <span className="text-[#7dffc3]">$</span>
         <input
           ref={input}
           aria-label="終端機指令"
@@ -214,7 +214,7 @@ function Terminal() {
       </form>
       <div className="flex flex-wrap gap-2 pt-2">
         {["help", "ls", "cat readme.txt", "search 資料庫"].map((c) => (
-          <button key={c} onClick={() => exec(c)} className="rounded border border-[#4a4439] px-2 text-[12px] hover:border-[#cfae74] hover:text-[#cfae74]">{c}</button>
+          <button key={c} onClick={() => exec(c)} className="rounded border border-[#394469] px-2 text-[12px] hover:border-[#7dffc3] hover:text-[#7dffc3]">{c}</button>
         ))}
       </div>
     </div>
@@ -237,12 +237,12 @@ export default function HomeDesktop() {
     <div className="relative flex flex-col gap-4 lg:block lg:h-[580px]">
       <div className="flex gap-4 lg:absolute lg:left-0 lg:top-1 lg:flex-col lg:w-20 text-white">
         {(Object.keys(WINDOWS) as WinId[]).map((id) => (
-          <button key={id} onClick={() => show(id)} className="flex flex-col items-center gap-1 rounded-md p-1 hover:bg-white/10 hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+          <button key={id} onClick={() => show(id)} className="flex flex-col items-center gap-1 rounded-md p-1 hover:bg-white/25 hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             <AppTile id={WINDOWS[id].icon} size={48} />
             <span>{WINDOWS[id].label}</span>
           </button>
         ))}
-        <Link href="/board" className="flex flex-col items-center gap-1 rounded-md p-1 hover:bg-white/10 hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+        <Link href="/board" className="flex flex-col items-center gap-1 rounded-md p-1 hover:bg-white/25 hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
           <AppTile id="notes" size={48} />
           <span>留言板</span>
         </Link>
@@ -256,7 +256,7 @@ export default function HomeDesktop() {
             aria-label={WINDOWS[id].title}
             onPointerDown={() => front(id)}
             style={{ zIndex: order.indexOf(id) + 1, translate: `${offset[id].x}px ${offset[id].y}px` }}
-            className={`relative lg:absolute w-full ${WINDOWS[id].pos} rounded-sm overflow-hidden border-2 border-[#cfae74] bg-[#1b1916] text-[#efeae0] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] site-pop ${hidden.includes(id) ? "hidden" : ""}`}
+            className={`relative lg:absolute w-full ${WINDOWS[id].pos} rounded-[10px] overflow-hidden border-2 border-[#1f5fd6] bg-white text-[#13203f] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] site-pop ${hidden.includes(id) ? "hidden" : ""}`}
           >
             <div
               className="luna-bar flex items-center justify-between pl-3 pr-1.5 h-8 text-white font-bold lg:cursor-move select-none touch-none"
@@ -272,7 +272,7 @@ export default function HomeDesktop() {
               onPointerUp={() => (drag.current = null)}
             >
               <span className="truncate text-sm">{WINDOWS[id].title}</span>
-              <button aria-label={`關閉${WINDOWS[id].label}`} onClick={() => toggle(id)} className="w-6 h-6 rounded bg-[#7a3b30] hover:brightness-110 leading-none">×</button>
+              <button aria-label={`關閉${WINDOWS[id].label}`} onClick={() => toggle(id)} className="w-6 h-6 rounded bg-[#d9532c] hover:brightness-110 leading-none">×</button>
             </div>
             <Body />
           </section>

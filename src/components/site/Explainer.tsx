@@ -20,67 +20,75 @@ export default function Explainer({ sceneId }: { sceneId: string }) {
   const scene = SCENES.find((s) => s.id === sceneId) ?? SCENES[0];
   const steps = fixed ? scene.fixed : scene.attack;
   const step = steps[index] ?? steps[0];
-  const color = step.bad ? "#d0705c" : "#cfae74";
+  const color = step.bad ? "#ff5470" : "#4fd8ff";
 
   useEffect(() => {
     if (!playing || reduced) return;
-    const id = setTimeout(() => setIndex((i) => (i + 1) % steps.length), index === steps.length - 1 ? 4600 : 3400);
+    const id = setTimeout(() => setIndex((i) => (i + 1) % steps.length), index === steps.length - 1 ? 4200 : 3000);
     return () => clearTimeout(id);
   }, [playing, reduced, index, steps]);
 
+  const go = (next: () => void) => { next(); setIndex(0); setPlaying(true); };
+
   return (
-    <figure className="panel">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
-        <div className="flex gap-6">
-          {[false, true].map((v) => (
-            <button key={String(v)} aria-pressed={fixed === v} onClick={() => { setFixed(v); setIndex(0); setPlaying(true); }} className="tab">
-              {v ? "修好之後" : "出問題時"}
-            </button>
-          ))}
+    <div className="flex flex-col gap-4">
+      <div className="hud flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="flex rounded-full border border-white/20 p-1">
+            {[false, true].map((v) => (
+              <button key={String(v)} aria-pressed={fixed === v} onClick={() => go(() => setFixed(v))} className="rounded-full px-5 py-1.5 font-bold transition-colors" style={fixed === v ? { background: v ? "#4fd8ff" : "#ff5470", color: "#030a1c" } : undefined}>
+                {v ? "修好之後" : "出事的版本"}
+              </button>
+            ))}
+          </div>
+          <button onClick={() => setPlaying(!playing)} className="chip">{playing ? "暫停" : "播放"}</button>
         </div>
-        <button onClick={() => setPlaying(!playing)} className="text-[#a8a091] hover:text-[#cfae74]">{playing ? "暫停" : "播放"}</button>
-      </div>
 
-      <div className="relative h-60 sm:h-72 overflow-hidden">
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <path d="M17 38H83" stroke="rgba(239,234,224,0.14)" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
-          {step.from !== step.to && (
-            <motion.path key={`${fixed}${index}`} d={`M${AT[step.from]} 38H${AT[step.to]}`} stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }} />
-          )}
-        </svg>
-        {scene.actors.map((a, i) => {
-          const on = i === step.from || i === step.to;
-          return (
-            <div key={a.label} className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3 w-28" style={{ left: `${AT[i]}%`, top: "38%" }}>
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border flex items-center justify-center bg-[#171512] transition-all duration-700" style={{ borderColor: on ? color : "rgba(239,234,224,0.16)", boxShadow: on ? `0 0 0 6px ${color}1f, 0 0 40px -8px ${color}` : "none", color: on ? color : "#8a8376" }}>
-                <svg viewBox="0 0 48 48" className="w-9 h-9 sm:w-11 sm:h-11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[a.kind]}</svg>
+        <div className="relative h-64 sm:h-72 overflow-hidden grid-floor">
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <path d="M17 38H83" stroke="#1d3a6e" strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" />
+            {step.from !== step.to && (
+              <path key={`${scene.id}${fixed}${index}`} className="wire" d={`M${AT[step.from]} 38H${AT[step.to]}`} stroke={color} strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" />
+            )}
+          </svg>
+          {scene.actors.map((a, i) => {
+            const on = i === step.from || i === step.to;
+            return (
+              <div key={`${scene.id}${a.label}`} className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 w-28" style={{ left: `${AT[i]}%`, top: "38%" }}>
+                <div className="relative">
+                  {on && <span key={index} className="ring-ping" style={{ borderColor: color }} />}
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 bg-[#06122e] flex items-center justify-center transition-all duration-500" style={{ borderColor: on ? color : "#1d3a6e", boxShadow: on ? `0 0 34px -6px ${color}` : "none", color: on ? color : "#7f9bd1", scale: on ? 1.08 : 1 }}>
+                    <svg viewBox="0 0 48 48" className="w-10 h-10 sm:w-12 sm:h-12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[a.kind]}</svg>
+                  </div>
+                </div>
+                <span className="text-center text-sm font-bold">{a.label}</span>
               </div>
-              <span className="serif text-center text-sm">{a.label}</span>
-            </div>
-          );
-        })}
-        <motion.div
-          key={`${fixed}${index}`}
-          className="absolute w-[34%] -ml-[17%] bottom-4 flex justify-center"
-          initial={{ left: `${AT[step.from]}%`, opacity: 0 }}
-          animate={{ left: `${AT[step.to]}%`, opacity: 1 }}
-          transition={{ duration: reduced ? 0 : 1.4, ease: [0.65, 0, 0.35, 1] }}
-        >
-          <span className="border-b px-2 pb-1 font-mono text-xs sm:text-sm text-center break-words" style={{ borderColor: color, color }}>{step.msg}</span>
-        </motion.div>
-      </div>
-
-      <figcaption className="px-5 py-5 flex flex-col gap-4 border-t border-white/10">
-        <p className="serif text-lg leading-8 min-h-16" aria-live="polite">{step.caption}</p>
-        {step.screen && <pre className="code">{step.screen}</pre>}
-        <div className="flex gap-1.5">
-          {steps.map((s, i) => (
-            <button key={i} aria-label={`第 ${i + 1} 步`} onClick={() => { setIndex(i); setPlaying(false); }} className="flex-1 py-2">
-              <span className="block h-0.5 transition-colors duration-500" style={{ background: i <= index ? color : "rgba(239,234,224,0.14)" }} />
-            </button>
-          ))}
+            );
+          })}
+          <motion.div
+            key={`${scene.id}${fixed}${index}`}
+            className="absolute w-[34%] -ml-[17%] bottom-4 flex justify-center"
+            initial={{ left: `${AT[step.from]}%`, opacity: 0, scale: 0.7 }}
+            animate={{ left: `${AT[step.to]}%`, opacity: 1, scale: 1 }}
+            transition={{ duration: reduced ? 0 : 1.2, ease: "easeInOut" }}
+          >
+            <span className="rounded-xl border px-3 py-1.5 font-mono text-xs sm:text-sm text-center break-words bg-[#030a1c]" style={{ borderColor: color, color, boxShadow: `0 0 24px -8px ${color}` }}>{step.msg}</span>
+          </motion.div>
         </div>
-      </figcaption>
-    </figure>
+
+        <div className="p-4 sm:p-5 flex flex-col gap-3 border-t border-white/10">
+          <p className="text-lg leading-8 min-h-16" aria-live="polite">
+            <strong className="mr-2 tabular-nums" style={{ color }}>{index + 1}/{steps.length}</strong>
+            {step.caption}
+          </p>
+          <pre className="font-mono text-[13px] leading-6 min-h-20 whitespace-pre-wrap break-all rounded-lg bg-[#030a1c] p-3" style={{ color: step.screen ? "#cfe6ff" : "#43598a" }}>{step.screen || "// 這一步沒有要看的程式"}</pre>
+          <div className="flex gap-2">
+            {steps.map((s, i) => (
+              <button key={i} aria-label={`第 ${i + 1} 步`} onClick={() => { setIndex(i); setPlaying(false); }} className="h-2.5 flex-1 rounded-full transition-colors" style={{ background: i <= index ? color : "#16294f" }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

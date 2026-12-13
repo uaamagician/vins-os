@@ -1,5 +1,4 @@
 import SiteNav from "@/components/SiteNav";
-import Ambient from "@/components/site/Ambient";
 import SiteFooter from "@/components/SiteFooter";
 
 const CHAPTERS = [
@@ -13,25 +12,24 @@ export const metadata = { title: "故事 · VINS_OS" };
 
 export default function StoryPage() {
   return (
-    <div className="site night flex-1 flex flex-col">
-      <Ambient />
+    <div className="site flex-1 flex flex-col">
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-5 py-14 sm:py-20">
-        <h1 className="serif fs-1 font-bold text-[#efeae0]">期中前收到的委託</h1>
-        <p className="my-8 leading-8 text-[#a8a091] max-w-prose">
+        <h1 className="font-hand fs-1 font-bold text-[#0b3fa8]">期中前收到的委託</h1>
+        <p className="my-8 leading-8 text-[#4a5878] max-w-prose">
           你是數位科技設計系的學生。第一次接觸網站安全時,你只想完成期中報告。直到有人願意為紀錄出錢,你才需要弄清楚,誰有權委託你,又有誰能收下這些資料。
         </p>
         <ol className="flex flex-col gap-4">
           {CHAPTERS.map(([title, description]) => (
-            <li key={title} className="rounded-sm bg-[#1b1916] border border-[#35302a] p-5 sm:p-6">
-              <h2 className="fs-2 font-bold text-[#efeae0]">{title}</h2>
-              <p className="mt-2 leading-8 text-[#a8a091]">{description}</p>
+            <li key={title} className="rounded-lg bg-white border border-[#c9d9f3] p-5 sm:p-6">
+              <h2 className="fs-2 font-bold text-[#13203f]">{title}</h2>
+              <p className="mt-2 leading-8 text-[#4a5878]">{description}</p>
             </li>
           ))}
         </ol>
-        <details className="mt-8 rounded-sm border border-[#8a7448] bg-[#24201a] p-5 leading-8">
+        <details className="mt-8 rounded-lg border border-[#e3c86a] bg-[#fffbe6] p-5 leading-8">
           <summary className="cursor-pointer font-bold">查看分支與結局(有劇透)</summary>
-          <ul className="mt-3 list-disc space-y-2 pl-6 text-[#a8a091]">
+          <ul className="mt-3 list-disc space-y-2 pl-6 text-[#4a5878]">
             <li>期末發表邀請。從店家的正式管道完成通報與複查,最後把已確認的修補與待查範圍寫進期末報告。</li>
             <li>約談通知。匿名委託繼續擴大,店家提報後,校方要求保留原信、款項及交付紀錄。</li>
             <li>我們還在這裡。在事情擴大前退出或暫緩確認,把已知資料和沒有查清楚的問題交回店家。</li>

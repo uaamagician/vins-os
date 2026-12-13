@@ -1,12 +1,13 @@
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
-import Ambient from "@/components/site/Ambient";
 import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
 import HomeDesktop from "@/components/site/HomeDesktop";
 import { CHAPTERS } from "@/lib/site/course";
 import type { AppId } from "@/lib/types";
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const STORE_EXTRAS: { id: AppId; name: string; note: string }[] = [
   { id: "mines", name: "踩地雷", note: "經典的九乘九,右鍵插旗。第一下永遠不會踩到。" },
@@ -18,13 +19,13 @@ const STORE_EXTRAS: { id: AppId; name: string; note: string }[] = [
 
 const TRY_NOW = [
   { href: "/lab", title: "練習場", note: "送出請求、看回應:登入靶場、參數化對照、密碼強度、雜湊。", action: "動手試" },
-  { href: "/quiz", title: "測驗", note: "注入、存取控制、XSS、密碼、網路、法律。答完馬上看解說。", action: "開始作答" },
+  { href: "/quiz", title: "測驗", note: "猜猜看自己懂多少。注入、密碼、網路、法律都有,選完馬上告訴你為什麼。", action: "玩玩看" },
   { href: "/board", title: "留言板", note: "貼一張便條,跟其他訪客說你卡在哪。", action: "去留言" },
-  { href: "/learn", title: "教學", note: "十章完整課程,含動畫圖解與程式碼對照。", action: "開始學" },
+  { href: "/learn", title: "教學", note: "網站怎麼被打進來、又要怎麼擋,配動畫講給你看。", action: "去看看" },
 ];
 
 const READ_FIRST = [
-  { title: "教學", note: "從一次網頁請求講到授權與通報,共十章。", href: "/learn" },
+  { title: "教學", note: "網站、資料庫、SQL 是什麼,還有為什麼不能隨便測別人的網站。", href: "/learn" },
   { title: "玩法說明", note: "桌面上每個應用程式能做什麼,終端機要怎麼打字。", href: "/how-to-play" },
   { title: "故事背景", note: "你是誰,這學期發生了什麼事。", href: "/story" },
 ];
@@ -40,18 +41,20 @@ const FAQ = [
 
 export default function Home() {
   return (
-    <div className="site night flex-1 flex flex-col">
-      <Ambient />
+    <div className="site flex-1 flex flex-col">
       <SiteNav />
 
-      <section className="relative flex flex-col border-b border-white/10 min-h-[calc(100svh-3.5rem)]">
+      <section
+        className="relative flex flex-col bg-cover bg-bottom min-h-[calc(100svh-3.5rem)]"
+        style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }}
+      >
         <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-10 sm:pt-14 pb-10 flex flex-col gap-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
-            <h1 className="shrink-0 serif fs-1 font-bold text-[#efeae0]">
+            <h1 className="shrink-0 font-hand fs-1 font-bold text-[#0b2a6b] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">
               查得到,<br />
               不代表可以看。
             </h1>
-            <p className="leading-8 text-[#a8a091] max-w-xl">
+            <p className="leading-8 text-[#13203f] bg-white/75 backdrop-blur-sm rounded-lg px-4 py-3 max-w-xl">
               VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。下面這台電腦現在就能用:點開信件回覆、跟小文聊天、在終端機打指令,視窗可以拖著走。
             </p>
           </div>
@@ -66,45 +69,40 @@ export default function Home() {
       </section>
 
       <main className="w-full max-w-6xl mx-auto px-5">
-        <section className="py-16 sm:py-20 border-b border-white/10 flex flex-col gap-8">
-          <h2 className="serif fs-2 font-bold text-[#efeae0]">不進遊戲,現在就能試</h2>
+        <section className="py-16 sm:py-20 border-b border-[#d3e0f5] flex flex-col gap-8">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">小試身手</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRY_NOW.map((t) => (
               <li key={t.href}>
-                <Link href={t.href} className="group flex flex-col gap-3 h-full rounded-sm bg-[#1b1916] border border-[#35302a] p-5 hover:border-[#cfae74]">
+                <Link href={t.href} className="group flex flex-col gap-3 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">
                   <span className="font-bold fs-2">{t.title}</span>
-                  <span className="text-[#a8a091] leading-7">{t.note}</span>
-                  <span className="mt-auto font-bold text-[#cfae74] group-hover:underline underline-offset-4">{t.action}</span>
+                  <span className="text-[#4a5878] leading-7">{t.note}</span>
+                  <span className="mt-auto font-bold text-[#1f5fd6] group-hover:underline underline-offset-4">{t.action}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="my-16 sm:my-20 panel p-6 sm:p-12 flex flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            <h2 className="serif text-3xl sm:text-4xl font-bold">完整教學,十章</h2>
-            <p className="leading-8 text-[#a8a091] max-w-prose">每章有動畫圖解、有問題與修正後的程式碼、檢查清單,最後一題確認自己懂了沒有。</p>
-          </div>
-          <ol className="grid sm:grid-cols-2 gap-x-10">
-            {CHAPTERS.map((c, i) => (
+        <section className="py-16 sm:py-20 flex flex-col gap-6">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">網站是怎麼出事的</h2>
+          <p className="leading-8 text-[#4a5878] max-w-prose">從你按下搜尋那一刻講起,一路講到被打進來之後怎麼辦。想看哪個就點哪個。</p>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {CHAPTERS.map((c) => (
               <li key={c.id}>
-                <Link href={`/learn#${c.id}`} className="group flex gap-5 py-4 border-b border-white/10 hover:border-[#cfae74] transition-colors">
-                  <span className="serif text-2xl text-[#cfae74] w-8 shrink-0 tabular-nums">{i + 1}</span>
-                  <span className="transition-transform group-hover:translate-x-1">
-                    <span className="serif block text-lg">{c.title}</span>
-                    <span className="block text-[#a8a091] text-sm leading-6">{c.lead}</span>
-                  </span>
+                <Link href={`/learn#${c.id}`} className="flex flex-col gap-1.5 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 transition hover:border-[#1f5fd6] hover:-translate-y-0.5">
+                  <span className="font-bold text-lg">{c.title}</span>
+                  <span className="text-[#4a5878] leading-7">{c.lead}</span>
                 </Link>
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
 
-        <section className="py-16 sm:py-20 border-t border-white/10 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div className="flex flex-col gap-4 max-w-prose">
-            <h2 className="serif fs-2 font-bold text-[#efeae0]">累了就去商店逛逛</h2>
-            <p className="leading-8 text-[#a8a091]">
+            <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">累了就去商店逛逛</h2>
+            <p className="leading-8 text-[#4a5878]">
               Wave 商店裡除了劇情會用到的工具,也有幾個跟主線無關的小程式。報告寫不下去的時候,掃個雷、畫張圖,番茄鐘響了再回來。
             </p>
           </div>
@@ -114,23 +112,23 @@ export default function Home() {
                 <AppTile id={a.id} size={44} />
                 <span className="flex flex-col gap-1">
                   <span className="font-bold">{a.name}</span>
-                  <span className="text-[#a8a091] leading-7">{a.note}</span>
+                  <span className="text-[#4a5878] leading-7">{a.note}</span>
                 </span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="py-16 sm:py-20 border-t border-white/10 flex flex-col gap-8">
-          <h2 className="serif fs-2 font-bold text-[#efeae0]">開始前,可以照這個順序讀</h2>
+        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] flex flex-col gap-8">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">第一次來的話,可以從這裡看起</h2>
           <ol className="grid gap-4 md:grid-cols-3">
             {READ_FIRST.map((p, i) => (
               <li key={p.href}>
-                <Link href={p.href} className="group flex gap-4 h-full rounded-sm bg-[#1b1916] border border-[#35302a] p-5 hover:border-[#cfae74]">
-                  <span className="font-mono font-bold text-[#cfae74] pt-0.5">{i + 1}</span>
+                <Link href={p.href} className="group flex gap-4 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">
+                  <span className="font-mono font-bold text-[#1f5fd6] pt-0.5">{i + 1}</span>
                   <span className="flex flex-col gap-1.5">
                     <span className="font-bold group-hover:underline underline-offset-4">{p.title}</span>
-                    <span className="text-[#a8a091] leading-7">{p.note}</span>
+                    <span className="text-[#4a5878] leading-7">{p.note}</span>
                   </span>
                 </Link>
               </li>
@@ -138,18 +136,18 @@ export default function Home() {
           </ol>
         </section>
 
-        <section className="py-16 sm:py-20 border-t border-white/10 grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <h2 className="serif fs-2 font-bold text-[#efeae0]">常見問題</h2>
-          <div className="flex flex-col divide-y divide-white/10 border-y border-white/10">
+        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">常見問題</h2>
+          <div className="flex flex-col divide-y divide-[#d3e0f5] border-y border-[#d3e0f5]">
             {FAQ.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="cursor-pointer font-bold list-none flex justify-between gap-4 [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span className="text-[#cfae74] group-open:rotate-45 transition-transform" aria-hidden>
+                  <span className="text-[#1f5fd6] group-open:rotate-45 transition-transform" aria-hidden>
                     +
                   </span>
                 </summary>
-                <p className="mt-3 leading-8 text-[#a8a091] max-w-prose">{f.a}</p>
+                <p className="mt-3 leading-8 text-[#4a5878] max-w-prose">{f.a}</p>
               </details>
             ))}
           </div>
