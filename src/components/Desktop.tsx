@@ -11,6 +11,7 @@ import MusicEngine from "./MusicEngine";
 import KnowledgeNote from "./KnowledgeNote";
 import StoryGuideNote from "./StoryGuideNote";
 import OnboardingTour from "./OnboardingTour";
+import ChapterCard from "./ChapterCard";
 import StartFlow, { type Stage } from "./StartFlow";
 import { useRef, useState } from "react";
 import Wallpaper from "./Wallpaper";
@@ -149,6 +150,7 @@ export default function Desktop() {
           <KnowledgeNote />
           <StoryGuideNote />
           <OnboardingTour />
+          <ChapterCard />
           <MusicEngine />
           <ChatWatcher />
           <ToastHost />

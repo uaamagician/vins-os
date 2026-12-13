@@ -15,7 +15,7 @@ interface Message {
 
 const NAME = "vins-os:chat-name";
 
-export default function LiveChat() {
+export default function LiveChat({ fill = false }: { fill?: boolean } = {}) {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [uid, setUid] = useState("");
   const [text, setText] = useState("");
@@ -63,12 +63,12 @@ export default function LiveChat() {
   }
 
   return (
-    <div className="flex flex-col">
+    <div className={`flex flex-col ${fill ? "flex-1 min-h-0" : ""}`}>
       <label className="flex items-center gap-2 px-3 py-1.5 border-b border-[#1f5fd6]/15 text-sm text-[#27365c]">
         暱稱
         <input ref={name} maxLength={20} placeholder="訪客" className="flex-1 min-w-0 bg-transparent outline-none font-bold text-[#13203f]" />
       </label>
-      <div ref={box} className="h-32 overflow-y-auto p-3 flex flex-col gap-2" aria-live="polite">
+      <div ref={box} className={`${fill ? "flex-1 min-h-0" : "h-32"} overflow-y-auto p-3 flex flex-col gap-2`} aria-live="polite">
         {messages === null && <span className="text-[#27365c] vins-pulse">連線中…</span>}
         {messages?.length === 0 && !error && <span className="text-[#27365c]">還沒有人說話,打個招呼吧。</span>}
         {messages?.map((m) => (

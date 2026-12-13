@@ -125,6 +125,8 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
               <Check key={chapter.id} question={chapter.question} />
             </section>
 
+            <a href={process.env.NEXT_PUBLIC_BASE_PATH + "/play"} className="go self-start">進遊戲動手做</a>
+
             <div className="flex flex-wrap justify-between gap-3 border-t border-white/15 pt-6">
               {at > 0 ? <a href={`#${CHAPTERS[at - 1].id}`} className="chip">上一篇:{CHAPTERS[at - 1].title}</a> : <span />}
               {at + 1 < CHAPTERS.length ? (

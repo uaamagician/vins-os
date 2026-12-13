@@ -3,7 +3,7 @@ import type { GameState } from "./types";
 // Wave 聊天:同學之間的即時訊息。郵件留給老師、店家這類正式往來,
 // 日常的催促、閒聊和小組討論都在這裡發生,讓劇情不是只有收信。
 
-export type ContactId = "boyu" | "wen" | "minhui";
+export type ContactId = "boyu" | "wen" | "minhui" | "lin" | "anon";
 
 export interface Contact {
   id: ContactId;
@@ -17,6 +17,8 @@ export const CONTACTS: Contact[] = [
   { id: "boyu", name: "陳柏宇", status: "資安小組|期中報告快來不及了", color: "#3f8cff", initial: "柏" },
   { id: "wen", name: "小文", status: "社團的,週末常去吃宵夜", color: "#ff7eb6", initial: "文" },
   { id: "minhui", name: "敏慧", status: "資安小組|負責排版和簡報", color: "#2e9e3e", initial: "敏" },
+  { id: "lin", name: "林姐", status: "北灣小舖|二手家具、露營用品", color: "#c9772e", initial: "林" },
+  { id: "anon", name: "未知帳號", status: "這個帳號沒有公開任何資料", color: "#2b3040", initial: "?" },
 ];
 
 export interface ChatChoice {
@@ -170,6 +172,107 @@ export const CHAT: ChatMsg[] = [
     contact: "wen",
     when: f("friend_distant"),
     text: "沒關係,你忙完再說。",
+  },
+  // ── 林姐:事情對她來說不是作業 ──
+  {
+    id: "l1",
+    contact: "lin",
+    when: f("case_invited"),
+    text: "你好,我是北灣小舖的林姐。助教說你們願意幫忙看搜尋功能。\n\n有件事我想先說:昨天一位客人打來,說接到詐騙電話,對方知道他上個月跟我買了藤椅、付了多少錢。我不懂電腦,可是我怕是從我這裡流出去的。",
+    choices: [
+      {
+        id: "honest",
+        label: "我只看您授權給我的資料。查到什麼、還不確定什麼,我會分開跟您說。",
+        reply: "好。你這樣講我反而放心。以前做網站的人只會跟我說「沒問題啦」。",
+        effect: { flags: ["lin_trust"] },
+      },
+      {
+        id: "brush",
+        label: "應該只是巧合吧,詐騙到處都有。",
+        reply: "也許吧……可是他連金額都講得出來。你可以認真幫我看一下嗎?",
+        retry: true,
+      },
+    ],
+  },
+  {
+    id: "l2",
+    contact: "lin",
+    when: f("case_review_open"),
+    text: "資料寄給你了。那裡面有客人的東西嗎?我這幾天都睡不好。",
+    choices: [
+      {
+        id: "facts",
+        label: "目前看的是測試紀錄。有沒有外流,要等舊的日誌查完才知道。",
+        reply: "好,我等你。不用為了安慰我講好聽的。",
+        effect: { flags: ["lin_honest"], risk: -2 },
+      },
+      {
+        id: "calm",
+        label: "放心,一定沒事。",
+        reply: "你確定嗎?如果只是猜的,先不要這樣跟我說。",
+        retry: true,
+      },
+    ],
+  },
+  {
+    id: "l3",
+    contact: "lin",
+    when: f("repair_verified"),
+    text: "工程師說修好了。我今天在店門口貼了公告,跟客人道歉,也請大家小心可疑電話。\n\n貼的時候手在抖,可是貼完覺得踏實多了。謝謝你。",
+  },
+  {
+    id: "l4",
+    contact: "lin",
+    when: (g) => g.flags.repair_handoff === true && !g.flags.repair_verified,
+    text: "交接單我收到了。維護的人下週才能來,我先把網站的搜尋關掉。生意會少一點,總比讓客人出事好。",
+  },
+  {
+    id: "l5",
+    contact: "lin",
+    when: (g) => g.flags.proof_delivered === true && !g.flags.path_report,
+    text: "又有兩位客人接到電話了。\n\n你如果知道什麼,拜託跟我說。",
+    choices: [
+      { id: "wait", label: "給我一點時間,我想清楚怎麼跟您說。", reply: "我等你。拜託不要太久。" },
+      { id: "nothing", label: "我不清楚。", reply: "……好。我知道了。", effect: { risk: 4, flags: ["lin_lied"] } },
+    ],
+  },
+
+  // ── 未知帳號:有人一直在看 ──
+  {
+    id: "a1",
+    contact: "anon",
+    when: (g) => g.flags.rangePracticeBypassed === true && !g.flags.case_declined,
+    text: "靶場那一下做得不錯。\n\n不用查我是誰。重點是我知道你是誰,你上傳作業的檔名有寫學號。",
+    choices: [
+      { id: "how", label: "你怎麼知道的?", reply: "公開的東西拼一拼就有了。這就是我的工作。" },
+      { id: "block", label: "不要再傳訊息給我。", reply: "可以。不過信箱裡那封,你還是會打開的。", effect: { risk: -2, flags: ["anon_blocked"] } },
+    ],
+  },
+  {
+    id: "a2",
+    contact: "anon",
+    when: f("took_job"),
+    text: "接了就別拖。客戶三天內要看到東西。\n還有,不要跟同學講。",
+    choices: [
+      { id: "ok", label: "知道了。", reply: "很好。", effect: { risk: 3 } },
+      { id: "paper", label: "我要先看到店家的書面授權。", reply: "……這一行沒有人在看那個。" },
+    ],
+  },
+  {
+    id: "a3",
+    contact: "anon",
+    when: (g) => g.flags.northbayLeaked === true && !g.flags.path_report,
+    text: "看到了吧,後台那些東西。一份客戶名單值多少,你應該猜得到。",
+    choices: [
+      { id: "no", label: "我不賣資料。", reply: "現在不賣而已。", effect: { risk: -2 } },
+      { id: "howmuch", label: "多少?", reply: "比你打工一個月多。想清楚再回我。", effect: { risk: 4 } },
+    ],
+  },
+  {
+    id: "a4",
+    contact: "anon",
+    when: f("path_report"),
+    text: "聽說你寫信給店家了。可惜,以後不會再找你。\n\n順帶一提,打給那些客人的人,手上的名單不是我給的。這句信不信隨你。",
   },
   {
     id: "m2b",

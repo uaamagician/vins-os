@@ -394,6 +394,18 @@ export default function BrowserApp() {
               {b.label}
             </button>
           ))}
+          {/* 連到外面的官網,開新分頁,遊戲進度不會中斷 */}
+          {[["官網教學", "/learn/"], ["測驗", "/quiz/"], ["留言板", "/board/"]].map(([label, path]) => (
+            <a
+              key={path}
+              href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`}
+              target="_blank"
+              rel="noreferrer"
+              className="px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap text-[#1f5fd6] hover:bg-black/[0.06]"
+            >
+              {label} ↗
+            </a>
+          ))}
         </div>
       )}
 

@@ -14,6 +14,7 @@ import {
   type Contact,
   type ContactId,
 } from "@/lib/chat";
+import LiveChat from "../site/LiveChat";
 
 function Avatar({ c, size = 36 }: { c: Contact; size?: number }) {
   return (
@@ -44,13 +45,13 @@ export default function ChatApp() {
   const game = useDesktopStore((s) => s.game);
   const patchGame = useDesktopStore((s) => s.patchGame);
   const pushToast = useDesktopStore((s) => s.pushToast);
-  const [active, setActive] = useState<ContactId>(() => unreadChat(game)[0]?.contact ?? "boyu");
+  const [active, setActive] = useState<ContactId | "lounge">(() => unreadChat(game)[0]?.contact ?? "boyu");
   const [typing, setTyping] = useState(false);
   const [attempts, setAttempts] = useState<{ msg: string; choice: string }[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const contact = CONTACTS.find((c) => c.id === active)!;
-  const thread = visibleChat(game, active);
+  const contact = CONTACTS.find((c) => c.id === active) ?? CONTACTS[0];
+  const thread = active === "lounge" ? [] : visibleChat(game, active);
   const unseen = thread.filter((m) => !game.flags[seenFlag(m.id)]);
   const unseenKey = unseen.map((m) => m.id).join(",");
 
@@ -106,7 +107,7 @@ export default function ChatApp() {
             </div>
           </div>
         </div>
-        <div className="px-3 pt-2.5 pb-1 text-[11px] font-bold text-[#4f6a95]">同學</div>
+        <div className="px-3 pt-2.5 pb-1 text-[11px] font-bold text-[#4f6a95]">聯絡人</div>
         <div className="flex-1 overflow-y-auto px-1.5 pb-2 space-y-0.5">
           {CONTACTS.map((c) => {
             const msgs = visibleChat(game, c.id);
@@ -139,8 +140,24 @@ export default function ChatApp() {
             );
           })}
         </div>
+        <button
+          onClick={() => setActive("lounge")}
+          className={`m-1.5 px-2.5 py-2 rounded-lg text-left border border-[#b9cdee] ${active === "lounge" ? "bg-white" : "hover:bg-white/60"}`}
+        >
+          <span className="block font-bold text-[12px]">訪客聊天室</span>
+          <span className="block text-[#5d7299]">跟官網上的真人聊天</span>
+        </button>
       </aside>
 
+      {active === "lounge" ? (
+        <section className="flex-1 min-w-0 min-h-0 flex flex-col bg-[#f4f8fe]">
+          <header className="px-4 py-2.5 bg-white border-b border-[#d6e2f5]">
+            <div className="font-bold text-[14px]">訪客聊天室</div>
+            <div className="text-[#5d7299]">這裡是真的。官網和遊戲裡的訪客看到的是同一個聊天室。</div>
+          </header>
+          <LiveChat fill />
+        </section>
+      ) : (
       <section className="flex-1 min-w-0 flex flex-col bg-[#f4f8fe]">
         <header className="flex items-center gap-2.5 px-4 py-2.5 bg-white border-b border-[#d6e2f5]">
           <Avatar c={contact} size={38} />
@@ -217,6 +234,7 @@ export default function ChatApp() {
           )}
         </footer>
       </section>
+      )}
     </div>
   );
 }
