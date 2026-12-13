@@ -13,7 +13,7 @@ interface Note {
   createdAt: Timestamp | null;
 }
 
-const PAPER = ["#fff3a8", "#c8f7dc", "#cfe6ff", "#ffd3dd", "#e7d6ff"];
+const PAPER = ["#e8f4ff", "#d3e9ff", "#c2e8f7", "#dde7ff"];
 const pickBy = (id: string, n: number) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % n;
 
 export default function Guestbook() {
@@ -61,24 +61,24 @@ export default function Guestbook() {
   return (
     <div className="flex flex-col gap-8">
       <form onSubmit={post} className="glass rounded-3xl p-5 sm:p-7 flex flex-col gap-3">
-        <input aria-label="暱稱" placeholder="暱稱(可以不填)" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} className="rounded-lg bg-[#0a0c2a] border border-[#3b4180] px-4 py-2 sm:max-w-xs" />
-        <textarea aria-label="留言內容" placeholder="想說什麼?也可以試試打 <script> 看它會怎樣。" maxLength={200} rows={3} value={text} onChange={(e) => setText(e.target.value)} className="rounded-lg bg-[#0a0c2a] border border-[#3b4180] px-4 py-3" />
+        <input aria-label="暱稱" placeholder="暱稱(可以不填)" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} className="rounded-lg bg-[#030a1c] border border-[#1d3a6e] px-4 py-2 sm:max-w-xs" />
+        <textarea aria-label="留言內容" placeholder="想說什麼?也可以試試打 <script> 看它會怎樣。" maxLength={200} rows={3} value={text} onChange={(e) => setText(e.target.value)} className="rounded-lg bg-[#030a1c] border border-[#1d3a6e] px-4 py-3" />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[#b9c0ea]" aria-live="polite">{status || `${text.length} / 200。留言是公開的,請不要寫個資。`}</span>
-          <button disabled={!uid || busy || !text.trim()} className="glow-btn rounded-lg px-6 py-2 font-bold disabled:opacity-40" style={{ "--hue": "#ffc857" } as React.CSSProperties}>貼上便條</button>
+          <span className="text-[#9fc3ff]" aria-live="polite">{status || `${text.length} / 200。留言是公開的,請不要寫個資。`}</span>
+          <button disabled={!uid || busy || !text.trim()} className="glow-btn rounded-lg px-6 py-2 font-bold disabled:opacity-40" style={{ "--hue": "#4fd8ff" } as React.CSSProperties}>貼上便條</button>
         </div>
       </form>
 
       {notes === null ? (
-        <p className="text-[#b9c0ea] vins-pulse">讀取留言中…</p>
+        <p className="text-[#9fc3ff] vins-pulse">讀取留言中…</p>
       ) : notes.length === 0 ? (
-        <p className="text-[#b9c0ea]">還沒有便條,貼第一張吧。</p>
+        <p className="text-[#9fc3ff]">還沒有便條,貼第一張吧。</p>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {notes.map((n) => (
             <li key={n.id} className="site-pop">
               <div className="relative h-full p-5 pt-7 text-[#1c2140] shadow-[0_18px_30px_-16px_#000] transition hover:rotate-0 hover:scale-105" style={{ background: PAPER[pickBy(n.id, PAPER.length)], rotate: `${pickBy(n.id, 7) - 3}deg` }}>
-                <span aria-hidden className="absolute -top-2 left-1/2 w-4 h-4 rounded-full bg-[#ff6b8a] shadow-md" />
+                <span aria-hidden className="absolute -top-2 left-1/2 w-4 h-4 rounded-full bg-[#2f7bff] shadow-md" />
                 <p className="whitespace-pre-wrap break-words leading-7">{n.text}</p>
                 <p className="mt-4 flex justify-between gap-3 text-sm text-[#4a5070]">
                   <span className="font-bold truncate">{n.name}</span>
@@ -89,7 +89,7 @@ export default function Guestbook() {
           ))}
         </ul>
       )}
-      <p className="text-[#b9c0ea] leading-8 max-w-prose">
+      <p className="text-[#9fc3ff] leading-8 max-w-prose">
         小知識:你打的 HTML 標籤會原樣顯示成文字,因為這頁在輸出時做了跳脫,這就是防 XSS 的做法。30 秒限制則寫在資料庫的安全規則裡,不是只靠畫面擋。
       </p>
     </div>

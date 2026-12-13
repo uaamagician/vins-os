@@ -23,18 +23,18 @@ export default function NightSky() {
         if (d.g && !still) d.y = d.y < -0.05 ? 1.05 : d.y - 0.0004;
         const x = d.x * w, y = d.y * h;
         if (d.g) {
-          ctx!.fillStyle = "rgba(125,255,195,0.22)";
+          ctx!.fillStyle = "rgba(79,216,255,0.2)";
           ctx!.font = "14px monospace";
           ctx!.fillText(d.g, x, y);
           continue;
         }
-        ctx!.fillStyle = `rgba(233,237,255,${0.35 + 0.35 * Math.sin(t / 700 + d.p)})`;
+        ctx!.fillStyle = `rgba(220,238,255,${0.35 + 0.35 * Math.sin(t / 700 + d.p)})`;
         ctx!.beginPath();
         ctx!.arc(x, y, d.r, 0, 7);
         ctx!.fill();
         const near = Math.hypot(x - mouse.x, y - mouse.y);
         if (near < 150) {
-          ctx!.strokeStyle = `rgba(124,200,255,${1 - near / 150})`;
+          ctx!.strokeStyle = `rgba(79,216,255,${1 - near / 150})`;
           ctx!.beginPath();
           ctx!.moveTo(x, y);
           ctx!.lineTo(mouse.x, mouse.y);

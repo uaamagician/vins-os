@@ -19,10 +19,9 @@ const STORE_EXTRAS: { id: AppId; name: string; note: string }[] = [
 
 const TRY_NOW = [
   { href: "/lab", title: "練習場", note: "送出請求、看回應:登入靶場、參數化對照、密碼強度、雜湊。", action: "動手試" },
-  { href: "/quiz", title: "小測驗", note: "注入、存取控制、XSS、密碼、釣魚、法律。答完馬上看解說。", action: "開始作答" },
-  { href: "/phishing", title: "釣魚信判讀", note: "八封信,分辨哪些是假的,並看出破綻在哪裡。", action: "打開收件匣" },
+  { href: "/quiz", title: "小測驗", note: "注入、存取控制、XSS、密碼、網路、法律。答完馬上看解說。", action: "開始作答" },
   { href: "/board", title: "留言板", note: "貼一張便條,跟其他訪客說你卡在哪。", action: "去留言" },
-  { href: "/learn", title: "知識庫", note: "用關鍵字搜尋知識卡和名詞表。", action: "查資料" },
+  { href: "/learn", title: "圖解知識", note: "動畫圖解注入、越權、XSS、密碼外洩是怎麼發生的。", action: "看動畫" },
 ];
 
 const READ_FIRST = [
@@ -72,7 +71,7 @@ export default function Home() {
       <main className="w-full max-w-6xl mx-auto px-5">
         <section className="py-16 sm:py-20 border-b border-[#d3e0f5] flex flex-col gap-8">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">不進遊戲,現在就能試</h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRY_NOW.map((t) => (
               <li key={t.href}>
                 <Link href={t.href} className="group flex flex-col gap-3 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">

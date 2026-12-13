@@ -2,7 +2,7 @@
 export function burst(from: HTMLElement) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = from.getBoundingClientRect();
-  const colors = ["#7dffc3", "#7cc8ff", "#ff6b8a", "#ffc857"];
+  const colors = ["#4fd8ff", "#ffffff", "#2f7bff", "#9fe8ff"];
   for (let i = 0; i < 36; i++) {
     const bit = document.createElement("span");
     bit.style.cssText = `position:fixed;left:${box.left + box.width / 2}px;top:${box.top + box.height / 2}px;width:8px;height:8px;border-radius:${i % 2 ? "50%" : "1px"};background:${colors[i % 4]};pointer-events:none;z-index:60`;

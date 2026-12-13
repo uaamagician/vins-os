@@ -39,7 +39,7 @@ const MAILS = [
     subject: "【緊急】信箱將於 1 小時後停用",
     body: "寄件人:it-support@campus-verify.test。請立即點此重新驗證密碼。",
     replies: [
-      { text: "馬上點連結驗證", back: "你中招了:寄件網域不是 campus.test,還用時限催你。到「釣魚判讀」多練幾封。" },
+      { text: "馬上點連結驗證", back: "你中招了:寄件網域不是 campus.test,還用時限催你。先確認網域,再決定要不要點。" },
       { text: "回報給資訊中心", back: "判斷正確。假網域加上時間壓力,是很典型的釣魚信。" },
     ],
   },

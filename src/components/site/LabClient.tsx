@@ -101,13 +101,13 @@ function CompareTool() {
         <div className="flex flex-col gap-1">
           <span className="font-bold text-sm">字串拼接(危險)</span>
           <pre className={screen}>
-            SELECT * FROM users{"\n"}WHERE username = &#39;<mark className="bg-[#ffb21e] text-[#13203f]">{value}</mark>&#39;
+            SELECT * FROM users{"\n"}WHERE username = &#39;<mark className="bg-[#9fd4ff] text-[#13203f]">{value}</mark>&#39;
           </pre>
         </div>
         <div className="flex flex-col gap-1">
           <span className="font-bold text-sm">參數化查詢(安全)</span>
           <pre className={screen}>
-            SELECT * FROM users{"\n"}WHERE username = ?{"\n\n"}參數:[ <mark className="bg-[#9fe8c7] text-[#13203f]">{JSON.stringify(value)}</mark> ]
+            SELECT * FROM users{"\n"}WHERE username = ?{"\n\n"}參數:[ <mark className="bg-[#4fd8ff] text-[#13203f]">{JSON.stringify(value)}</mark> ]
           </pre>
         </div>
       </div>
@@ -190,8 +190,8 @@ export default function LabClient() {
             role="tab"
             aria-selected={t.id === active}
             onClick={() => setActive(t.id)}
-            className={`glow-btn rounded-full px-5 py-2 font-bold ${t.id === active ? "bg-[#7dffc3] text-[#0a0c2a]" : "glass"}`}
-            style={{ "--hue": "#7dffc3" } as React.CSSProperties}
+            className={`glow-btn rounded-full px-5 py-2 font-bold ${t.id === active ? "bg-[#4fd8ff] text-[#030a1c]" : "glass"}`}
+            style={{ "--hue": "#4fd8ff" } as React.CSSProperties}
           >
             {t.name}
           </button>

@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { SITE_QUIZ, type SiteQuestion } from "@/lib/site/quiz";
 import { burst } from "./fx";
 
-const HUES = ["#7cc8ff", "#7dffc3", "#ffc857", "#ff6b8a", "#c79bff", "#ff9e6b", "#6be8ff", "#b8f26b", "#ffa3d7"];
 const TOPICS = [...new Set(SITE_QUIZ.map((q) => q.topic))];
-const hue = (topic: string) => HUES[TOPICS.indexOf(topic as SiteQuestion["topic"]) % HUES.length] ?? "#7cc8ff";
-const tone = (h: string) => ({ "--hue": h }) as React.CSSProperties;
 const BEST = "vins-os:quiz-best";
+const NOISE = "01<>[]{}#$%&*+=?/";
 
 function shuffle<T>(list: T[]) {
   const a = [...list];
@@ -23,6 +22,58 @@ const deal = (list: SiteQuestion[]) =>
     const options = shuffle(q.options);
     return { ...q, options, answer: options.indexOf(q.options[q.answer]) };
   });
+
+// 題目像解密一樣由亂碼收斂出來
+function Decrypt({ text }: { text: string }) {
+  const reduced = useReducedMotion();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const id = setInterval(() => setN((v) => (v >= text.length ? v : v + 2)), 30);
+    return () => clearInterval(id);
+  }, [reduced, text]);
+  const done = reduced || n >= text.length;
+  return (
+    <span aria-label={text}>
+      <span aria-hidden>
+        {done ? text : text.slice(0, n)}
+        {!done && <span className="text-[#4fd8ff] opacity-60">{[...text.slice(n, n + 8)].map((_, i) => NOISE[(n * 7 + i * 5) % NOISE.length]).join("")}</span>}
+      </span>
+    </span>
+  );
+}
+
+// 外圈每一段是一題,中間放分數
+function Ring({ results, current, children }: { results: (boolean | undefined)[]; current: number; children: React.ReactNode }) {
+  const r = 70, c = 2 * Math.PI * r, seg = c / results.length, gap = Math.min(6, seg * 0.25);
+  return (
+    <div className="relative w-32 h-32 shrink-0">
+      <span className="radar" aria-hidden />
+      <svg viewBox="0 0 160 160" className="relative w-full h-full -rotate-90" aria-hidden>
+        {results.map((ok, i) => (
+          <circle key={i} cx="80" cy="80" r={r} fill="none" strokeWidth={i === current ? 12 : 7} stroke={ok === undefined ? (i === current ? "#ffffff" : "#16294f") : ok ? "#4fd8ff" : "#ff5470"} strokeDasharray={`${seg - gap} ${c - seg + gap}`} strokeDashoffset={-i * seg} style={{ transition: "stroke 0.4s, stroke-width 0.3s" }} />
+        ))}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+    </div>
+  );
+}
+
+function CountUp({ to }: { to: number }) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / 1100);
+      setV(Math.round(to * (1 - (1 - p) ** 3)));
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [to]);
+  return <span className="tabular-nums">{v}</span>;
+}
 
 export default function QuizClient() {
   const [set, setSet] = useState<SiteQuestion[] | null>(null);
@@ -45,6 +96,7 @@ export default function QuizClient() {
   const q = set?.[index];
   const picked = answers[index];
   const answered = picked !== undefined;
+  const results = set?.map((x, i) => (answers[i] === undefined ? undefined : answers[i] === x.answer)) ?? [];
 
   function pick(i: number) {
     if (!q || answered) return;
@@ -69,26 +121,30 @@ export default function QuizClient() {
 
   if (!set) {
     return (
-      <div className="flex flex-col gap-5">
-        <button onClick={() => start(shuffle(SITE_QUIZ).slice(0, 10))} className="glow-btn glass rounded-2xl p-6 text-left site-rise" style={tone("#ffc857")}>
-          <span className="block font-hand text-3xl font-bold">隨機挑戰 10 題</span>
-          <span className="text-[#b9c0ea]">全範圍抽題,連續答對有加分。</span>
-        </button>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex flex-col gap-10">
+        <div className="hud flex flex-col items-center gap-6 py-10 px-5 text-center">
+          <button onClick={() => start(shuffle(SITE_QUIZ).slice(0, 10))} className="core">
+            <span className="text-2xl font-bold">開始</span>
+            <span className="text-sm text-[#9fc3ff]">隨機 10 題</span>
+          </button>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button className="chip" onClick={() => start(shuffle(SITE_QUIZ).slice(0, 25))}>耐力賽 25 題</button>
+            <button className="chip" onClick={() => start(SITE_QUIZ)}>全部 {SITE_QUIZ.length} 題</button>
+          </div>
+        </div>
+        <ul className="grid gap-x-8 sm:grid-cols-2">
           {TOPICS.map((t, i) => {
             const n = SITE_QUIZ.filter((x) => x.topic === t).length;
             return (
-              <button key={t} onClick={() => start(SITE_QUIZ.filter((x) => x.topic === t))} className="glow-btn glass rounded-2xl p-5 text-left flex items-center gap-4 site-rise" style={{ ...tone(hue(t)), animationDelay: `${i * 60}ms` }}>
-                <span className="w-14 h-14 shrink-0 rounded-full flex items-center justify-center text-xl font-bold text-[#0a0c2a]" style={{ background: hue(t), boxShadow: `0 0 24px -4px ${hue(t)}` }}>{n}</span>
-                <span>
-                  <span className="block font-bold text-lg">{t}</span>
-                  <span className="text-[#b9c0ea]">{n} 題</span>
-                </span>
-              </button>
+              <li key={t} className="site-rise" style={{ animationDelay: `${i * 50}ms` }}>
+                <button onClick={() => start(SITE_QUIZ.filter((x) => x.topic === t))} className="row w-full flex items-center justify-between gap-4 py-4 px-3 text-left">
+                  <span className="text-lg font-bold">{t}</span>
+                  <span className="text-[#9fc3ff] tabular-nums">{n} 題</span>
+                </button>
+              </li>
             );
           })}
-        </div>
-        <button onClick={() => start(SITE_QUIZ)} className="self-start underline underline-offset-4 text-[#7cc8ff]">全部 {SITE_QUIZ.length} 題一次做完</button>
+        </ul>
       </div>
     );
   }
@@ -97,33 +153,28 @@ export default function QuizClient() {
     const wrong = set.filter((x, i) => answers[i] !== x.answer);
     const right = set.length - wrong.length;
     const ratio = right / set.length;
-    const rank = ratio === 1 ? "滿分" : ratio >= 0.7 ? "通過" : "再練練";
     return (
       <div className="flex flex-col gap-6">
-        <div className="glass rounded-3xl p-8 flex flex-wrap items-center justify-center gap-10 site-pop">
-          <div className="relative w-40 h-40">
-            <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90" aria-hidden>
-              <circle cx="60" cy="60" r="52" fill="none" stroke="#2b2f66" strokeWidth="12" />
-              <circle cx="60" cy="60" r="52" fill="none" stroke="#7dffc3" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${ratio * 327} 327`} />
-            </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-3xl font-bold">{right}/{set.length}</span>
+        <div className="hud flex flex-wrap items-center justify-center gap-10 p-8 site-pop">
+          <Ring results={results} current={-1}>
+            <span className="text-4xl font-bold">{right}/{set.length}</span>
+          </Ring>
+          <div className="flex flex-col gap-2 text-center sm:text-left">
+            <p className="glitch text-4xl font-bold" data-text={ratio === 1 ? "全數攔截" : ratio >= 0.7 ? "防線守住" : "防線被突破"}>{ratio === 1 ? "全數攔截" : ratio >= 0.7 ? "防線守住" : "防線被突破"}</p>
+            <p className="text-6xl font-bold text-[#4fd8ff]"><CountUp to={score} /></p>
+            <p className="text-[#9fc3ff]">最高紀錄 {Math.max(best, score)} 分</p>
           </div>
-          <div className="flex flex-col gap-2">
-            <p className="text-5xl font-bold tabular-nums">{score} 分</p>
-            <p className="text-[#b9c0ea]">最高紀錄 {Math.max(best, score)} 分</p>
-          </div>
-          <span className="quiz-stamp font-hand text-4xl font-bold border-4 rounded-xl px-5 py-2" style={{ color: ratio >= 0.7 ? "#7dffc3" : "#ff6b8a" }}>{rank}</span>
         </div>
         {wrong.map((x) => (
-          <div key={x.q} className="glass rounded-xl p-5 leading-7 border-l-4" style={{ borderLeftColor: hue(x.topic) }}>
+          <div key={x.q} className="border-l-2 border-[#ff5470] pl-4 leading-7">
             <p className="font-bold">{x.q}</p>
-            <p className="text-[#7dffc3]">{x.options[x.answer]}</p>
-            <p className="text-[#b9c0ea]">{x.explain}</p>
+            <p className="text-[#4fd8ff]">{x.options[x.answer]}</p>
+            <p className="text-[#9fc3ff]">{x.explain}</p>
           </div>
         ))}
         <div className="flex flex-wrap gap-3">
-          {wrong.length > 0 && <button className="glow-btn rounded-lg px-5 py-2 font-bold" style={tone("#ff6b8a")} onClick={() => start(wrong)}>只重做錯題</button>}
-          <button className="glow-btn rounded-lg px-5 py-2 font-bold" onClick={() => setSet(null)}>回到選題</button>
+          {wrong.length > 0 && <button className="chip chip-on" onClick={() => start(wrong)}>只重做錯題</button>}
+          <button className="chip" onClick={() => setSet(null)}>回到選題</button>
         </div>
       </div>
     );
@@ -131,43 +182,44 @@ export default function QuizClient() {
 
   const wrongPick = answered && picked !== q.answer;
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button onClick={() => setSet(null)} className="underline underline-offset-4 text-[#7cc8ff]">離開</button>
-        <span key={combo} className="site-pop font-bold text-[#ffc857]">{combo > 1 ? `連對 ${combo} 題` : ""}</span>
-        <span className="font-bold text-xl tabular-nums">{score} 分</span>
-      </div>
-      <div className="flex gap-1" role="progressbar" aria-valuenow={index + 1} aria-valuemax={set.length}>
-        {set.map((x, i) => (
-          <span key={x.q} className="h-2 flex-1 rounded-full transition-colors" style={{ background: answers[i] === undefined ? (i === index ? "#e9edff" : "#2b2f66") : answers[i] === x.answer ? "#7dffc3" : "#ff6b8a" }} />
-        ))}
-      </div>
-      <div key={q.q} className="site-rise">
-        <div className={`glass rounded-3xl p-6 sm:p-9 flex flex-col gap-4 border-t-4 ${wrongPick ? "quiz-shake" : ""}`} style={{ borderTopColor: hue(q.topic) }}>
-          <p style={{ color: hue(q.topic) }}>{q.topic},第 {index + 1} 題 / 共 {set.length} 題</p>
-          <p className="text-2xl font-bold leading-10">{q.q}</p>
-          {q.options.map((o, i) => (
-            <button
-              key={o}
-              ref={(el) => { buttons.current[i] = el; }}
-              disabled={answered}
-              onClick={() => pick(i)}
-              className={`glow-btn flex items-center gap-4 text-left rounded-2xl px-4 py-4 ${answered && i !== q.answer && i !== picked ? "opacity-40" : ""}`}
-              style={{ ...tone(!answered ? hue(q.topic) : i === q.answer ? "#7dffc3" : i === picked ? "#ff6b8a" : "#3b4180"), background: answered && i === q.answer ? "#7dffc32b" : answered && i === picked ? "#ff6b8a2b" : "transparent" }}
-            >
-              <kbd className="w-8 h-8 shrink-0 rounded-lg bg-white/10 flex items-center justify-center font-mono">{i + 1}</kbd>
-              {o}
-            </button>
-          ))}
-          {answered && (
-            <div className="site-rise flex flex-col gap-3" aria-live="polite">
-              <p className="leading-8"><strong style={{ color: wrongPick ? "#ff6b8a" : "#7dffc3" }}>{wrongPick ? "答錯了。" : "答對了。"}</strong>{q.explain}</p>
-              <button autoFocus className="glow-btn self-start rounded-lg px-6 py-2 font-bold" style={tone("#ffc857")} onClick={() => setIndex(index + 1)}>
-                {index + 1 < set.length ? "下一題" : "看結果"}
-              </button>
-            </div>
-          )}
+    <div className="flex flex-col gap-6">
+      {wrongPick && <span key={q.q} className="alarm" aria-hidden />}
+      <div className="flex flex-wrap items-center justify-center sm:justify-between gap-6">
+        <div className="flex flex-col gap-3 items-start">
+          <button onClick={() => setSet(null)} className="chip">離開</button>
+          <p className="text-[#9fc3ff]">{q.topic},第 {index + 1} / {set.length} 題</p>
+          <p key={combo} className="site-pop text-2xl font-bold text-[#4fd8ff] min-h-8">{combo > 1 ? `連對 ×${combo}` : ""}</p>
         </div>
+        <Ring results={results} current={index}>
+          <span className="text-3xl font-bold tabular-nums">{score}</span>
+          <span className="text-sm text-[#9fc3ff]">分</span>
+        </Ring>
+      </div>
+
+      <div key={q.q} className={`hud p-5 sm:p-8 flex flex-col gap-3 ${wrongPick ? "quiz-shake" : ""}`}>
+        <span className="scan" aria-hidden />
+        <p className="text-2xl font-bold leading-10 min-h-20"><Decrypt text={q.q} /></p>
+        {q.options.map((o, i) => (
+          <button
+            key={o}
+            ref={(el) => { buttons.current[i] = el; }}
+            disabled={answered}
+            onClick={() => pick(i)}
+            style={{ animationDelay: `${200 + i * 90}ms` }}
+            className={`opt site-rise ${answered ? (i === q.answer ? "opt-right" : i === picked ? "opt-wrong" : "opt-dim") : ""}`}
+          >
+            <kbd className="w-8 h-8 shrink-0 rounded border border-current flex items-center justify-center font-mono">{i + 1}</kbd>
+            <span>{o}</span>
+          </button>
+        ))}
+        {answered && (
+          <div className="site-rise flex flex-col gap-3 pt-2" aria-live="polite">
+            <p className="leading-8"><strong style={{ color: wrongPick ? "#ff5470" : "#4fd8ff" }}>{wrongPick ? "攔截失敗。" : "攔截成功。"}</strong>{q.explain}</p>
+            <button autoFocus className="chip chip-on self-start" onClick={() => setIndex(index + 1)}>
+              {index + 1 < set.length ? "下一題" : "看結果"}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
