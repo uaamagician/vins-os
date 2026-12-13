@@ -127,21 +127,14 @@ export default function TerminalApp() {
     setFails((f) => (f[key] ? { ...f, [key]: 0 } : f));
   }
 
+  // Stay out of the way at first: one short nudge only after several misses.
   function teachRangeLogin(n: number) {
-    if (n === 1) {
-      print(
-        "[分析] /login 將 username 與 password 直接串接進查詢。以 curl -i 檢視 x-debug-query 標頭:",
-        "  SELECT username, role FROM users WHERE username = '<username>' AND password = '<password>'"
-      );
-    } else if (n === 2) {
-      print("[分析] 密碼不需要猜中。請思考:輸入內容能否改變 WHERE 子句的邏輯,使密碼條件失效?");
-    } else if (n === 3) {
-      print(
-        "[分析] 相關語法:單引號 ' 結束字串常值;OR 1=1 恆為真;-- 將其後內容視為註解。",
-        "  curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login"
-      );
-    } else if (n >= 5) {
-      print("[分析] 解法:curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login");
+    if (n === 3) {
+      print("[提示] 帳號後面多打一個單引號 ' 看看。回應從 401 變 500,代表你打的字改到 SQL 了。");
+    } else if (n === 6) {
+      print("[提示] SQL 裡 -- 後面的東西會被當註解。能不能讓密碼那段失效?");
+    } else if (n >= 10 && n % 5 === 0) {
+      print("[提示] 帳號填 admin' -- ,密碼隨便打:", `  curl -i -X POST -d "username=admin' --&password=x" http://range.lab.test/login`);
     }
   }
 

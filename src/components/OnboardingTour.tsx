@@ -99,6 +99,27 @@ export default function OnboardingTour() {
   // The step the player stepped back onto. Going back never auto-skips forward again.
   const [cameBack, setCameBack] = useState<number | null>(null);
   const autoTriggeredChapters = useRef<Set<number>>(new Set());
+  // Where the player has dragged the card to; it stays there for later steps.
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const grab = useRef<{ x: number; y: number; box: DOMRect; from: { x: number; y: number } } | null>(null);
+
+  const drag = {
+    onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+      if ((e.target as HTMLElement).closest("button")) return;
+      grab.current = { x: e.clientX, y: e.clientY, box: e.currentTarget.parentElement!.getBoundingClientRect(), from: offset };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove(e: React.PointerEvent) {
+      const d = grab.current;
+      if (!d) return;
+      // the title bar always stays reachable
+      const dx = Math.max(80 - d.box.right, Math.min(window.innerWidth - 80 - d.box.left, e.clientX - d.x));
+      const dy = Math.max(-d.box.top, Math.min(window.innerHeight - 90 - d.box.top, e.clientY - d.y));
+      setOffset({ x: d.from.x + dx, y: d.from.y + dy });
+    },
+    onPointerUp: () => (grab.current = null),
+    onPointerCancel: () => (grab.current = null),
+  };
 
   const chapter = storyChapter(game);
   const quest = questSteps(chapter);
@@ -215,6 +236,7 @@ export default function OnboardingTour() {
   } else {
     pos = { right: 20, bottom: 64 };
   }
+  if (offset.x || offset.y) tail = false;
   const tailTop = rect && tail ? Math.max(14, Math.min(rect.top + rect.height / 2 - 6 - (pos.top as number), 120)) : 20;
 
   return (
@@ -237,7 +259,7 @@ export default function OnboardingTour() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          style={{ ...pos, width: cardW }}
+          style={{ ...pos, width: cardW, translate: `${offset.x}px ${offset.y}px` }}
           className="absolute pointer-events-auto rounded-[10px] t-border border-2 bg-[#f4f7fd] text-[#16233d] shadow-[0_18px_40px_-12px_rgba(10,30,80,0.55)]"
         >
           {tail && (
@@ -247,7 +269,7 @@ export default function OnboardingTour() {
             />
           )}
 
-          <div className="t-title flex items-center gap-2 pl-2.5 pr-1.5 h-8 rounded-t-[8px] text-white text-xs font-bold [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
+          <div {...drag} title="按住可以拖動" className="t-title flex items-center gap-2 pl-2.5 pr-1.5 h-8 rounded-t-[8px] text-white text-xs font-bold cursor-move select-none touch-none [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
             <span>{questIndex >= 0 ? `第 ${chapter} 章｜${CHAPTER_TITLES[chapter] ?? CHAPTER_TITLES[1]}` : step.key === "outro" ? "任務完成" : "開始之前"}</span>
             {questIndex >= 0 && <span className="ml-auto font-normal opacity-90">{questIndex + 1} / {quest.length}</span>}
             <span className={questIndex >= 0 ? "" : "ml-auto"}>
