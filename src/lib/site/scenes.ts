@@ -114,4 +114,35 @@ export const SCENES: Scene[] = [
       {"from": 2, "to": 0, "msg": "加密的回應", "caption": "回程也一樣。HTTPS 不保證網站本身是好人。", "screen": "", "bad": false},
     ],
   },
+  {
+    id: "http",
+    title: "一次請求",
+    actors: [{"label": "瀏覽器", "kind": "user"}, {"label": "網站", "kind": "server"}, {"label": "資料庫", "kind": "db"}],
+    attack: [
+      {"from": 0, "to": 1, "msg": "POST /buy quantity=-5", "caption": "使用者繞過畫面,自己送出一個負的數量。", "screen": "", "bad": true},
+      {"from": 1, "to": 2, "msg": "金額 = 價格 × -5", "caption": "伺服器沒有檢查就拿去算。", "screen": "", "bad": true},
+      {"from": 2, "to": 0, "msg": "訂單成立,金額是負的", "caption": "一個沒檢查的欄位就能出錯。", "screen": "", "bad": true},
+    ],
+    fixed: [
+      {"from": 0, "to": 1, "msg": "POST /buy quantity=1", "caption": "瀏覽器組出請求送到伺服器。", "screen": "POST /buy HTTP/1.1\nquantity=1", "bad": false},
+      {"from": 1, "to": 2, "msg": "查價格", "caption": "重要的值由伺服器自己查。", "screen": "", "bad": false},
+      {"from": 2, "to": 1, "msg": "NT$450", "caption": "資料庫回傳資料。", "screen": "", "bad": false},
+      {"from": 1, "to": 0, "msg": "200 OK", "caption": "伺服器包成回應送回瀏覽器。", "screen": "", "bad": false},
+    ],
+  },
+  {
+    id: "csrf",
+    title: "CSRF",
+    actors: [{"label": "惡意網頁", "kind": "attacker"}, {"label": "你的瀏覽器", "kind": "user"}, {"label": "銀行網站", "kind": "server"}],
+    attack: [
+      {"from": 0, "to": 1, "msg": "偷偷放一個自動送出的表單", "caption": "你只是打開了一個網頁。", "screen": "", "bad": true},
+      {"from": 1, "to": 2, "msg": "POST /transfer + Cookie", "caption": "瀏覽器自動帶上你的登入 Cookie。", "screen": "", "bad": true},
+      {"from": 2, "to": 2, "msg": "轉帳完成", "caption": "網站以為是你本人按的。", "screen": "", "bad": true},
+    ],
+    fixed: [
+      {"from": 0, "to": 1, "msg": "同樣的自動表單", "caption": "一樣的手法。", "screen": "", "bad": false},
+      {"from": 1, "to": 2, "msg": "POST /transfer", "caption": "SameSite 讓跨站請求不帶 Cookie,攻擊者也拿不到權杖。", "screen": "", "bad": false},
+      {"from": 2, "to": 1, "msg": "403 拒絕", "caption": "沒有權杖,不執行。", "screen": "", "bad": false},
+    ],
+  },
 ];

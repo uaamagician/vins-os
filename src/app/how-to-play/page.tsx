@@ -1,4 +1,5 @@
 import SiteNav from "@/components/SiteNav";
+import Ambient from "@/components/site/Ambient";
 import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
 import { AppId } from "@/lib/types";
@@ -13,7 +14,7 @@ const BUILT_IN: { id: AppId; name: string; desc: string }[] = [
   { id: "notes", name: "備忘錄", desc: "自己記筆記,任務清單也在這裡。" },
   { id: "assistant", name: "AI 助手", desc: "住在電腦裡的小幫手「小波」。照你的進度一次給一點提示,回答不一定都對。" },
   { id: "gigs", name: "案源", desc: "審查、教學、代辦、徵才四類委託。接案前先看清楚內容和委託人是誰。" },
-  { id: "knowledge", name: "知識庫", desc: "讀講義、做案件、經歷事件會解鎖知識卡,內容和「先備知識」是同一套。" },
+  { id: "knowledge", name: "知識庫", desc: "讀講義、做案件、經歷事件會解鎖知識卡,內容和「教學」是同一套。" },
   { id: "folder", name: "資料夾", desc: "下載的檔案和委託的素材都放這裡。" },
   { id: "trash", name: "垃圾桶", desc: "被刪掉的東西,可能藏著線索。" },
   { id: "wallet", name: "錢包", desc: "目前累積了多少錢,每一筆從哪裡來。" },
@@ -41,7 +42,7 @@ function AppList({ items }: { items: { id: AppId; name: string; desc: string }[]
           <AppTile id={a.id} size={44} />
           <span className="flex flex-col gap-1">
             <span className="font-bold">{a.name}</span>
-            <span className="text-[#4a5878] leading-7">{a.desc}</span>
+            <span className="text-[#a8a091] leading-7">{a.desc}</span>
           </span>
         </li>
       ))}
@@ -51,28 +52,29 @@ function AppList({ items }: { items: { id: AppId; name: string; desc: string }[]
 
 export default function HowToPlayPage() {
   return (
-    <div className="site flex-1 flex flex-col">
+    <div className="site night flex-1 flex flex-col">
+      <Ambient />
       <SiteNav />
       <main className="flex-1 max-w-5xl w-full mx-auto px-5 py-14 sm:py-20 flex flex-col gap-12">
         <div className="flex flex-col gap-5">
-          <h1 className="font-hand fs-1 font-bold text-[#0b3fa8]">玩法說明</h1>
-          <p className="leading-8 text-[#4a5878] max-w-prose">
+          <h1 className="serif fs-1 font-bold text-[#efeae0]">玩法說明</h1>
+          <p className="leading-8 text-[#a8a091] max-w-prose">
             登入後你會看到一個模擬桌面。雙擊圖示開啟應用程式,視窗和圖示都可以拖曳、縮小、關閉。
             第一次進入會有導覽,帶你實際操作到第一章結束;之後隨時可以從左下角的開始選單重看。
           </p>
         </div>
 
         <section className="flex flex-col gap-6">
-          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">桌面上一開始就有的</h2>
+          <h2 className="serif fs-2 font-bold text-[#efeae0]">桌面上一開始就有的</h2>
           <AppList items={BUILT_IN} />
         </section>
 
-        <section className="flex flex-col gap-6 pt-10 border-t border-[#d3e0f5]">
-          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">從 Wave 商店下載的</h2>
+        <section className="flex flex-col gap-6 pt-10 border-t border-white/10">
+          <h2 className="serif fs-2 font-bold text-[#efeae0]">從 Wave 商店下載的</h2>
           <AppList items={STORE} />
         </section>
 
-        <p className="rounded-lg bg-white border border-[#c9d9f3] px-5 py-4 leading-8 text-[#4a5878]">
+        <p className="rounded-sm bg-[#1b1916] border border-[#35302a] px-5 py-4 leading-8 text-[#a8a091]">
           工作列右下角、時鐘旁邊會顯示風險值和錢包。風險值越高,越容易被人注意到;聽歌、關心朋友、做審查或教學類的案子都能讓它降下來。
         </p>
       </main>

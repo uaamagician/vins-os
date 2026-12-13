@@ -15,8 +15,8 @@ export default function SiteWindow({
 }) {
   return (
     <div
-      className={`rounded-[10px] overflow-hidden border-2 border-[#1f5fd6] shadow-[0_16px_36px_-16px_rgba(11,42,107,0.45)] ${
-        dark ? "bg-[#121a2e] text-[#d8dbe6]" : "bg-white text-[#13203f]"
+      className={`rounded-sm overflow-hidden border-2 border-[#cfae74] shadow-[0_16px_36px_-16px_rgba(11,42,107,0.45)] ${
+        dark ? "bg-[#0b0a09] text-[#d9d3c6]" : "bg-[#1b1916] text-[#efeae0]"
       } ${className}`}
     >
       <div className="luna-bar flex items-center justify-between pl-3 pr-1.5 h-8 text-white font-bold">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, LXGW_WenKai_TC } from "next/font/google";
+import { Geist, Geist_Mono, LXGW_WenKai_TC, Noto_Serif_TC } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,6 +21,13 @@ const wenkai = LXGW_WenKai_TC({
   preload: false,
 });
 
+const serifTc = Noto_Serif_TC({
+  variable: "--font-serif-tc",
+  weight: ["500", "700"],
+  subsets: ["latin"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "VINS_OS",
   description: "在一台假的電腦上學 SQL Injection 的資安敘事遊戲",
@@ -30,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="zh-Hant"
-      className={`${geistSans.variable} ${geistMono.variable} ${wenkai.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${wenkai.variable} ${serifTc.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
