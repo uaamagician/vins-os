@@ -1,27 +1,15 @@
 import Link from "next/link";
-import SiteNav from "@/components/SiteNav";
-import SiteFooter from "@/components/SiteFooter";
-import { KNOWLEDGE } from "@/lib/knowledge";
+import PageShell from "@/components/site/PageShell";
+import LearnBrowser from "@/components/site/LearnBrowser";
 
 export const metadata = { title: "先備知識 · VINS_OS" };
 
-function Section({ no, title, children }: { no?: string; title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-hand fs-2 font-bold text-[#0b3fa8] flex gap-3">
-        {no && <span className="font-mono text-[#1f5fd6]">{no}</span>}
-        {title}
-      </h2>
+      <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">{title}</h2>
       <div className="leading-8 text-[#4a5878] max-w-prose flex flex-col gap-3">{children}</div>
     </section>
-  );
-}
-
-function Code({ children }: { children: string }) {
-  return (
-    <pre className="font-mono leading-7 bg-[#14161d] border border-[#3a4257] rounded-lg px-4 py-3 overflow-x-auto text-[#d8dbe6]">
-      {children}
-    </pre>
   );
 }
 
@@ -40,17 +28,7 @@ const GLOSSARY: [string, string][] = [
 
 export default function LearnPage() {
   return (
-    <div className="site flex-1 flex flex-col">
-      <SiteNav />
-      <main className="flex-1 max-w-3xl w-full mx-auto px-5 py-14 sm:py-20 flex flex-col gap-14">
-        <div className="flex flex-col gap-3">
-          <h1 className="font-hand fs-1 font-bold text-[#0b3fa8]">先備知識</h1>
-          <p className="leading-8 text-[#4a5878] max-w-prose">
-            不用先會寫程式也能玩。但如果你想知道「遊戲裡的事在現實是怎麼回事」,花十分鐘讀完這頁,
-            之後看信件、講義和終端機提示會輕鬆很多。內容以觀念和防禦為主。
-          </p>
-        </div>
-
+    <PageShell title="先備知識" intro="不用先會寫程式也能玩。想知道「遊戲裡的事在現實是怎麼回事」,可以在這裡搜尋和翻閱。內容以觀念和防禦為主。">
         <Section title="先講規則">
           <p>
             這個遊戲裡所有「入侵」都只發生在你瀏覽器裡的一個假資料庫,不會連到任何真實網站。
@@ -62,22 +40,7 @@ export default function LearnPage() {
           </p>
         </Section>
 
-        {KNOWLEDGE.map((c, i) => (
-          <Section key={c.id} no={String(i + 1).padStart(2, "0")} title={c.title}>
-            {c.body.map((t, k) => (
-              <p key={k}>{t}</p>
-            ))}
-            {c.code && <Code>{c.code}</Code>}
-            {c.list && (
-              <ul className="list-disc pl-5 flex flex-col gap-1.5">
-                {c.list.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
-            )}
-            <p className="text-[#6b7590]">{c.hint ? `遊戲內解鎖:${c.hint}` : "遊戲內一開始就有這張卡。"}</p>
-          </Section>
-        ))}
+        <LearnBrowser glossary={GLOSSARY} />
 
         <Section title="遊戲操作先備">
           <ul className="list-disc pl-5 flex flex-col gap-1.5">
@@ -93,27 +56,14 @@ export default function LearnPage() {
           </ul>
         </Section>
 
-        <Section title="名詞表">
-          <div className="flex flex-col divide-y divide-[#d3e0f5] border-t border-b border-[#d3e0f5]">
-            {GLOSSARY.map(([k, v]) => (
-              <div key={k} className="flex gap-4 py-3">
-                <span className="font-bold w-28 shrink-0 text-[#13203f]">{k}</span>
-                <span className="text-[#4a5878] leading-7">{v}</span>
-              </div>
-            ))}
-          </div>
-        </Section>
-
         <div className="flex flex-wrap items-center gap-5 pt-2">
-          <Link href="/play" className="start-btn rounded-lg px-6 h-11 inline-flex items-center font-bold text-white">
-            開始遊戲
+          <Link href="/quiz" className="start-btn rounded-lg px-6 h-11 inline-flex items-center font-bold text-white">
+            做小測驗
           </Link>
-          <Link href="/how-to-play" className="text-[#1f5fd6] hover:underline underline-offset-4">
-            看各應用程式的用法
+          <Link href="/lab" className="text-[#1f5fd6] hover:underline underline-offset-4">
+            到練習場動手試
           </Link>
         </div>
-      </main>
-      <SiteFooter />
-    </div>
+    </PageShell>
   );
 }

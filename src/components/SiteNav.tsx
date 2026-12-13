@@ -1,12 +1,7 @@
 import Link from "next/link";
 import { VinsMark } from "./VinsChrome";
+import { SITE_LINKS as LINKS } from "@/lib/site/nav";
 
-const LINKS = [
-  { href: "/learn", label: "先備知識" },
-  { href: "/how-to-play", label: "玩法說明" },
-  { href: "/story", label: "故事" },
-  { href: "/credits", label: "關於" },
-];
 
 export default function SiteNav() {
   return (
@@ -17,7 +12,7 @@ export default function SiteNav() {
           VINS_OS
         </Link>
 
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-5">
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className="text-white/90 hover:text-white hover:underline underline-offset-4">
               {l.label}
@@ -28,7 +23,7 @@ export default function SiteNav() {
           </Link>
         </div>
 
-        <details className="md:hidden relative">
+        <details className="lg:hidden relative">
           <summary className="list-none cursor-pointer task-btn rounded-md px-3 py-1.5 [&::-webkit-details-marker]:hidden">選單</summary>
           <div className="absolute right-0 mt-2 w-48 rounded-lg overflow-hidden bg-white text-[var(--ink,#13203f)] shadow-xl border border-[#9db8ea]">
             {LINKS.map((l) => (

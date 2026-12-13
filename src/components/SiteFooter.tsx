@@ -1,12 +1,7 @@
 import Link from "next/link";
+import { SITE_LINKS } from "@/lib/site/nav";
 
-const LINKS = [
-  { href: "/", label: "首頁" },
-  { href: "/learn", label: "先備知識" },
-  { href: "/how-to-play", label: "玩法說明" },
-  { href: "/story", label: "故事" },
-  { href: "/credits", label: "關於" },
-];
+const LINKS = [{ href: "/", label: "首頁" }, ...SITE_LINKS];
 
 export default function SiteFooter() {
   return (

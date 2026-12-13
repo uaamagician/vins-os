@@ -5,6 +5,7 @@ import HeroScene from "@/components/HeroScene";
 import SiteWindow from "@/components/SiteWindow";
 import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
+import HomeTerminal from "@/components/site/HomeTerminal";
 import type { AppId } from "@/lib/types";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -15,6 +16,13 @@ const STORE_EXTRAS: { id: AppId; name: string; note: string }[] = [
   { id: "paint", name: "小畫家", note: "幾支筆、幾個顏色,畫完可以存成桌布。" },
   { id: "pomodoro", name: "番茄鐘", note: "專心二十五分鐘,休息五分鐘。" },
   { id: "monitor", name: "系統監視器", note: "看看電腦現在跑著哪些程式,有沒有不認識的。" },
+];
+
+const TRY_NOW = [
+  { href: "/lab", title: "練習場", note: "送出請求、看回應:登入靶場、參數化對照、密碼強度、雜湊。", action: "動手試" },
+  { href: "/quiz", title: "小測驗", note: "注入、存取控制、XSS、密碼、釣魚、法律。答完馬上看解說。", action: "開始作答" },
+  { href: "/phishing", title: "釣魚信判讀", note: "八封信,分辨哪些是假的,並看出破綻在哪裡。", action: "打開收件匣" },
+  { href: "/learn", title: "知識庫", note: "用關鍵字搜尋知識卡和名詞表。", action: "查資料" },
 ];
 
 const READ_FIRST = [
@@ -66,6 +74,21 @@ export default function Home() {
       </section>
 
       <main className="w-full max-w-6xl mx-auto px-5">
+        <section className="py-16 sm:py-20 border-b border-[#d3e0f5] flex flex-col gap-8">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">不進遊戲,現在就能試</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {TRY_NOW.map((t) => (
+              <li key={t.href}>
+                <Link href={t.href} className="group flex flex-col gap-3 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">
+                  <span className="font-bold fs-2">{t.title}</span>
+                  <span className="text-[#4a5878] leading-7">{t.note}</span>
+                  <span className="mt-auto font-bold text-[#1f5fd6] group-hover:underline underline-offset-4">{t.action}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="py-16 sm:py-20 flex flex-col gap-14">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">你在這台電腦上做的事</h2>
 
@@ -104,15 +127,9 @@ export default function Home() {
                 之後你會遇到寫得沒那麼好的系統,也會在講義和論壇裡讀到它們為什麼出事、該怎麼修。
               </p>
             </div>
-            <SiteWindow title="終端機" dark className="lg:order-1">
-              <div className="font-mono px-4 py-3 leading-8 break-all">
-                <div className="text-[#7a8094]">$ curl &quot;http://library.campus.test/search?q=資料庫&quot;</div>
-                <div className="text-[#9aa0b0]">執行的查詢(參數化,q 只會被當成資料綁定進去):</div>
-                <div className="text-[#9aa0b0]">  SELECT title, author FROM books WHERE title LIKE ?</div>
-                <div>  {"{ \"title\": \"資料庫系統概論\", \"author\": \"陳志宏\" }"}</div>
-                <div className="text-[#9fe8c7]">[提示] 資料和指令是分開送出的,這就是參數化查詢。</div>
-              </div>
-            </SiteWindow>
+            <div className="lg:order-1 min-w-0">
+              <HomeTerminal />
+            </div>
           </div>
 
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
