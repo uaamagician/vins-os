@@ -1,11 +1,10 @@
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
-import HeroScene from "@/components/HeroScene";
-import SiteWindow from "@/components/SiteWindow";
 import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
-import HomeTerminal from "@/components/site/HomeTerminal";
+import HomeDesktop from "@/components/site/HomeDesktop";
+import RequestJourney from "@/components/site/RequestJourney";
 import type { AppId } from "@/lib/types";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -22,6 +21,7 @@ const TRY_NOW = [
   { href: "/lab", title: "練習場", note: "送出請求、看回應:登入靶場、參數化對照、密碼強度、雜湊。", action: "動手試" },
   { href: "/quiz", title: "小測驗", note: "注入、存取控制、XSS、密碼、釣魚、法律。答完馬上看解說。", action: "開始作答" },
   { href: "/phishing", title: "釣魚信判讀", note: "八封信,分辨哪些是假的,並看出破綻在哪裡。", action: "打開收件匣" },
+  { href: "/board", title: "留言板", note: "貼一張便條,跟其他訪客說你卡在哪。", action: "去留言" },
   { href: "/learn", title: "知識庫", note: "用關鍵字搜尋知識卡和名詞表。", action: "查資料" },
 ];
 
@@ -49,21 +49,17 @@ export default function Home() {
         className="relative flex flex-col bg-cover bg-bottom min-h-[calc(100svh-3.5rem)]"
         style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }}
       >
-        <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-12 sm:pt-16 pb-10 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-          <div className="flex flex-col gap-5 max-w-xl">
-            <h1 className="font-hand fs-1 font-bold text-[#0b2a6b] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">
+        <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-10 sm:pt-14 pb-10 flex flex-col gap-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
+            <h1 className="shrink-0 font-hand fs-1 font-bold text-[#0b2a6b] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">
               查得到,<br />
               不代表可以看。
             </h1>
-            <p className="leading-8 text-[#13203f] bg-white/70 backdrop-blur-sm rounded-lg px-4 py-3">
-              VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。你會拿到一台假的電腦,讀信、接案,在終端機裡搞懂 SQL Injection 是怎麼發生的,
-              再決定查到的東西要交給誰。所有操作都只發生在遊戲內建的假資料庫上。
-            </p>
-            <p className="sm:hidden bg-[#fffbe6] border border-[#e3c86a] rounded-lg px-4 py-2">
-              遊戲畫面是一台電腦桌面,建議用電腦或平板開啟。
+            <p className="leading-8 text-[#13203f] bg-white/75 backdrop-blur-sm rounded-lg px-4 py-3 max-w-xl">
+              VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。下面這台電腦現在就能用:點開信件回覆、跟小文聊天、在終端機打指令,視窗可以拖著走。
             </p>
           </div>
-          <HeroScene />
+          <HomeDesktop />
         </div>
 
         <div className="luna-task w-full">
@@ -76,7 +72,7 @@ export default function Home() {
       <main className="w-full max-w-6xl mx-auto px-5">
         <section className="py-16 sm:py-20 border-b border-[#d3e0f5] flex flex-col gap-8">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">不進遊戲,現在就能試</h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {TRY_NOW.map((t) => (
               <li key={t.href}>
                 <Link href={t.href} className="group flex flex-col gap-3 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">
@@ -89,74 +85,10 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="py-16 sm:py-20 flex flex-col gap-14">
-          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">你在這台電腦上做的事</h2>
-
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="flex flex-col gap-3 max-w-prose">
-              <h3 className="fs-2 font-bold">每天都有新的信</h3>
-              <p className="leading-8 text-[#4a5878]">
-                助教催期中報告,小文問你怎麼都不出來吃飯,匿名的中間人開了價。你回的每一封信,都會改變之後收到什麼。
-              </p>
-            </div>
-            <SiteWindow title="郵件:北灣小舖">
-              <div className="p-4 flex flex-col gap-3">
-                <div>
-                  <div className="font-bold">中間人</div>
-                  <div className="text-[#4a5878]">寄給你</div>
-                </div>
-                <p className="leading-7">
-                  部落格那邊把你的聯絡方式給我了。北灣小舖賣二手家具和露營用品,最近有人說搜尋頁會出現店家內部的資訊。委託人願意先談價錢,名字暫時不公開。
-                </p>
-                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-1">
-                  {["好,我接。", "讓我再想想。", "先從北灣小舖的公開信箱確認授權。"].map((r) => (
-                    <span key={r} className="rounded-md border border-[#9db8ea] bg-[#eef4fc] px-3 py-1.5">
-                      {r}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </SiteWindow>
-          </div>
-
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="flex flex-col gap-3 max-w-prose lg:order-2">
-              <h3 className="fs-2 font-bold">看懂一行查詢怎麼被保護</h3>
-              <p className="leading-8 text-[#4a5878]">
-                終端機連著一個假的資料庫。第一站是校園圖書館:它把你的關鍵字當成參數送出,打什麼符號都只會被當成文字。
-                之後你會遇到寫得沒那麼好的系統,也會在講義和論壇裡讀到它們為什麼出事、該怎麼修。
-              </p>
-            </div>
-            <div className="lg:order-1 min-w-0">
-              <HomeTerminal />
-            </div>
-          </div>
-
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="flex flex-col gap-3 max-w-prose">
-              <h3 className="fs-2 font-bold">查到之後,交給誰</h3>
-              <p className="leading-8 text-[#4a5878]">
-                交給付錢的人,寫信通知店家,或交回給助教寫進報告。每個選擇都會收到不同的信,學期末走向三個結局之一。
-              </p>
-            </div>
-            <SiteWindow title="郵件:學期末">
-              <ul>
-                {[
-                  ["資訊安全概論 教授", "期末發表邀請"],
-                  ["學務處", "約談通知"],
-                  ["小文", "我們還在這裡"],
-                ].map(([from, subject]) => (
-                  <li key={subject} className="flex items-center gap-3 px-4 py-3 border-b border-[#e3ebfb] last:border-0">
-                    <span className="w-2 h-2 rounded-full bg-[#1f5fd6] shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block font-bold truncate">{from}</span>
-                      <span className="block text-[#4a5878] truncate">{subject}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </SiteWindow>
-          </div>
+        <section className="py-16 sm:py-20 flex flex-col gap-6">
+          <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">看一次 SQL 注入怎麼發生</h2>
+          <p className="leading-8 text-[#4a5878] max-w-prose">改輸入框、切換寫法,按下送出,看資料從瀏覽器走到資料庫,結果有什麼不同。</p>
+          <RequestJourney />
         </section>
 
         <section className="py-16 sm:py-20 border-t border-[#d3e0f5] grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">

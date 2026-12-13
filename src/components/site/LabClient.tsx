@@ -190,7 +190,8 @@ export default function LabClient() {
             role="tab"
             aria-selected={t.id === active}
             onClick={() => setActive(t.id)}
-            className={`rounded-md border px-4 py-2 font-bold ${t.id === active ? "bg-[#1f5fd6] border-[#1f5fd6] text-white" : "bg-white border-[#9db8ea] hover:bg-[#dbe7fb]"}`}
+            className={`glow-btn rounded-full px-5 py-2 font-bold ${t.id === active ? "bg-[#7dffc3] text-[#0a0c2a]" : "glass"}`}
+            style={{ "--hue": "#7dffc3" } as React.CSSProperties}
           >
             {t.name}
           </button>

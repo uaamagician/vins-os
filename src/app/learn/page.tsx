@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageShell from "@/components/site/PageShell";
+import RequestJourney from "@/components/site/RequestJourney";
 import LearnBrowser from "@/components/site/LearnBrowser";
 
 export const metadata = { title: "先備知識 · VINS_OS" };
@@ -7,8 +8,8 @@ export const metadata = { title: "先備知識 · VINS_OS" };
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">{title}</h2>
-      <div className="leading-8 text-[#4a5878] max-w-prose flex flex-col gap-3">{children}</div>
+      <h2 className="font-hand fs-2 font-bold text-[#7dffc3]">{title}</h2>
+      <div className="leading-8 text-[#b9c0ea] max-w-prose flex flex-col gap-3">{children}</div>
     </section>
   );
 }
@@ -40,15 +41,17 @@ export default function LearnPage() {
           </p>
         </Section>
 
+        <RequestJourney />
+
         <LearnBrowser glossary={GLOSSARY} />
 
         <Section title="遊戲操作先備">
           <ul className="list-disc pl-5 flex flex-col gap-1.5">
             <li>
-              終端機是真實語法:<code className="font-mono text-[#1f5fd6]">curl [-i] [-X GET|POST] [-d &apos;k=v&apos;] &lt;url&gt;</code>
-              發 HTTP 請求、<code className="font-mono text-[#1f5fd6]">sqlite3 &lt;db&gt;</code> 進 SQL 主控台、
-              <code className="font-mono text-[#1f5fd6]">urlencode &lt;text&gt;</code> 轉編碼。
-              輸入 <code className="font-mono text-[#1f5fd6]">help</code> 看完整清單,<code className="font-mono text-[#1f5fd6]">man &lt;指令&gt;</code> 看用法。
+              終端機是真實語法:<code className="font-mono text-[#7cc8ff]">curl [-i] [-X GET|POST] [-d &apos;k=v&apos;] &lt;url&gt;</code>
+              發 HTTP 請求、<code className="font-mono text-[#7cc8ff]">sqlite3 &lt;db&gt;</code> 進 SQL 主控台、
+              <code className="font-mono text-[#7cc8ff]">urlencode &lt;text&gt;</code> 轉編碼。
+              輸入 <code className="font-mono text-[#7cc8ff]">help</code> 看完整清單,<code className="font-mono text-[#7cc8ff]">man &lt;指令&gt;</code> 看用法。
             </li>
             <li>卡關時的順序:瀏覽器的講義與部落格 → 終端機的分級提示(多失敗幾次會更明確)→ AI 助手。</li>
             <li>工作列右下角的色條代表你目前的處境,越偏紅越容易被注意到;聽歌、回信關心朋友、做審查或教學類案件可以讓它降下來。</li>
@@ -60,7 +63,7 @@ export default function LearnPage() {
           <Link href="/quiz" className="start-btn rounded-lg px-6 h-11 inline-flex items-center font-bold text-white">
             做小測驗
           </Link>
-          <Link href="/lab" className="text-[#1f5fd6] hover:underline underline-offset-4">
+          <Link href="/lab" className="text-[#7cc8ff] hover:underline underline-offset-4">
             到練習場動手試
           </Link>
         </div>

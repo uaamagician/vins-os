@@ -18,7 +18,7 @@ export default function PhishingClient() {
       <p className="font-bold" aria-live="polite">
         已判讀 {done} / {PHISH_MAILS.length} 封,正確 {right} 封
         {done > 0 && (
-          <button className="ml-4 font-normal text-[#1f5fd6] underline underline-offset-4" onClick={() => { setPicks({}); setOpen(0); }}>
+          <button className="ml-4 font-normal text-[#7cc8ff] underline underline-offset-4" onClick={() => { setPicks({}); setOpen(0); }}>
             重新開始
           </button>
         )}
