@@ -1,3 +1,4 @@
+import { storyChapter } from "./story";
 import type { GameState } from "./types";
 interface QuizQuestion {
   q: string;
@@ -155,7 +156,7 @@ SELECT name, price FROM products WHERE name LIKE '%桌%';`,
       "要你下載執行檔(.exe)或在連結頁面輸入密碼。",
       "不確定時,自己打開官方網站或打電話確認,不要用信裡給的連結。",
     ],
-    unlock: (g) => f(g, "gig_phish") || f(g, "phish_blocked") || f(g, "dl_phish") || f(g, "phish_reported"),
+    unlock: (g) => f(g, "gig_phish") || f(g, "phish_blocked") || f(g, "dl_phish") || f(g, "phish_reported") || storyChapter(g) === 4,
     hint: "完成「釣魚信辨識」案件,或遇到一封可疑的校園信。",
   },
   {
@@ -179,7 +180,7 @@ SELECT name, price FROM products WHERE name LIKE '%桌%';`,
       "事件應變的順序:一、止血——改密碼、登出所有裝置、開二階段驗證;二、查範圍——哪些服務用同一組密碼、有沒有可疑的登入紀錄;三、通知——告訴可能受影響的人。",
       "遊戲裡被釣魚感染之後,小盾防護的隔離與全機掃描,就是止血這一步。",
     ],
-    unlock: (g) => f(g, "gig_ir") || f(g, "infected"),
+    unlock: (g) => f(g, "gig_ir") || f(g, "infected") || storyChapter(g) === 4,
     hint: "完成「帳號被盜之後」案件,或自己經歷一次感染。",
   },
   {
@@ -218,7 +219,7 @@ SELECT name, price FROM products WHERE name LIKE '%桌%';`,
       "資安工作:藍隊(防守、監控、事件應變)、程式碼審查、教育訓練,是最穩定的路。",
       "把偷到的資料拿去賣、拿去勒索:那是犯罪,不是接案。「匿名委託人 + 中間人 + 事成後轉帳」是典型的紅旗。",
     ],
-    unlock: (g) => f(g, "northbayLeaked"),
+    unlock: (g) => f(g, "northbayLeaked") || storyChapter(g) === 4,
     hint: "走完北灣小舖那一段委託之後。",
   },
 ];

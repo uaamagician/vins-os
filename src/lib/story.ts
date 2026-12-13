@@ -300,7 +300,7 @@ export const MAILS: Mail[] = [
     from: "校園資訊中心 帳號組",
     address: "service@campus-it.help",
     subject: "【緊急】您的校園帳號將於 24 小時內停用",
-    when: (g) => g.risk >= 15,
+    when: (g) => g.risk >= 15 || storyChapter(g) === 4,
     attachment: { name: "帳號驗證.exe", size: "12 KB", flag: "dl_phish", risky: true },
     body: "親愛的使用者:\n\n系統偵測到您的帳號有異常登入,將於 24 小時內停用。請立即下載附件「帳號驗證.exe」,輸入帳號密碼完成驗證。\n\n逾期未驗證,將無法使用校園網路與選課系統。\n\n校園資訊中心 帳號組",
     replyOptions: [
@@ -340,7 +340,7 @@ export const MAILS: Mail[] = [
     tag: "學業",
     from: "資訊安全概論 - 助教",
     subject: "期中報告:最後提醒",
-    when: (g) => g.flags.northbayLeaked === true,
+    when: (g) => g.flags.northbayLeaked === true || storyChapter(g) === 4,
     body: "你們這組到現在只交了大綱。\n\n我知道大家都忙，可是這份佔學期成績三成。柏宇說你最近在幫一家店看網站，如果是真的，那就是很好的素材，寫進來就好。需要彈性的話回信跟我說。",
     replyOptions: [
       {

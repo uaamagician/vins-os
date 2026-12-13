@@ -24,9 +24,17 @@ export default function MailApp() {
   const selectMail = useDesktopStore((s) => s.selectMail);
   const [filter, setFilter] = useState<MailTag | "全部">("全部");
 
+  const [query, setQuery] = useState("");
+
   const { readMail, flags } = game;
   const mails = visibleMails(game);
-  const shown = filter === "全部" ? mails : mails.filter((m) => m.tag === filter || m.id === openId);
+  // A search looks through every mail, whatever tag is selected.
+  const words = query.trim().toLowerCase();
+  const shown = words
+    ? mails.filter((m) => `${m.subject} ${m.from} ${m.body}`.toLowerCase().includes(words))
+    : filter === "全部"
+      ? mails
+      : mails.filter((m) => m.tag === filter || m.id === openId);
   const tags = ["全部", ...Array.from(new Set(mails.map((m) => m.tag)))] as (MailTag | "全部")[];
   const unread = mails.filter((m) => !readMail.includes(m.id)).length;
 
@@ -77,6 +85,16 @@ export default function MailApp() {
           <span className="font-bold text-[#1d2b4d]">收件匣</span>
           <span>{unread > 0 ? `${unread} 封未讀` : "全部已讀"}</span>
         </div>
+        <div className="px-2 py-1.5 border-b border-[#dbe6fb]">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="搜尋信件"
+            aria-label="搜尋信件"
+            className="w-full bg-white border border-[#c9d8f5] rounded-full px-3 py-1 text-xs outline-none focus:border-[#3f8cff] placeholder:text-[#9aabc8]"
+          />
+        </div>
         <div className="flex flex-wrap gap-1 px-2 py-1.5 border-b border-[#dbe6fb]">
           {tags.map((t) => (
             <button
@@ -91,6 +109,7 @@ export default function MailApp() {
           ))}
         </div>
         <div className="flex-1 overflow-y-auto">
+          {words && shown.length === 0 && <div className="px-3 py-4 text-center text-[11px] text-[#8a97b8]">找不到「{query.trim()}」</div>}
           {[...shown].reverse().map((m) => (
             <button
               key={m.id}
