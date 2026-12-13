@@ -1,25 +1,38 @@
-const COLUMNS: [string, string][] = [
-  ["這個網站怎麼做的", "Next.js 和 TypeScript 寫的,練習用的資料庫是在瀏覽器裡跑的 SQLite,留言板和聊天室接 Firebase。"],
-  ["你留下的東西", "留言和聊天是公開的,別貼真名、電話、密碼。測驗和練習場的輸入不會傳出去。"],
-  ["動手之前", "沒有得到同意就入侵別人的電腦或系統,在台灣是犯罪(刑法第 358 到 360 條)。想練習就用這裡的假系統。"],
+const SHEETS: { title: string; rows: [string, string][] }[] = [
+  {
+    title: "常見連接埠",
+    rows: [["22", "SSH 遠端登入"], ["25", "SMTP 寄信"], ["53", "DNS 查網域"], ["80", "HTTP 網頁"], ["443", "HTTPS 加密網頁"], ["3306", "MySQL 資料庫"]],
+  },
+  {
+    title: "HTTP 狀態碼",
+    rows: [["200", "成功"], ["302", "暫時轉到別頁"], ["401", "還沒通過身分驗證"], ["403", "知道你是誰,但不給看"], ["404", "找不到"], ["500", "伺服器自己出錯"]],
+  },
+  {
+    title: "好用的指令",
+    rows: [["curl -I", "看回應標頭"], ["nslookup", "查網域的 IP"], ["ping", "看連不連得到"], ["traceroute", "看封包走過哪裡"], ["shasum -a 256", "算檔案的 SHA-256"], ["openssl rand", "產生亂數"]],
+  },
 ];
 
 export default function SiteFooter() {
   return (
-    <footer className="luna-task text-white mt-auto">
-      <div className="max-w-5xl mx-auto px-5 py-8 flex flex-col gap-6">
-        <div className="grid gap-6 md:grid-cols-3">
-          {COLUMNS.map(([title, text]) => (
-            <section key={title} className="flex flex-col gap-2">
-              <h2 className="font-bold">{title}</h2>
-              <p className="leading-7 text-white/80">{text}</p>
+    <footer className="foot mt-auto text-[#d7e6ff]">
+      <div className="max-w-5xl mx-auto px-5 py-10 flex flex-col gap-8">
+        <div className="grid gap-8 md:grid-cols-3">
+          {SHEETS.map((s) => (
+            <section key={s.title} className="flex flex-col gap-2">
+              <h2 className="font-bold text-white">{s.title}</h2>
+              <dl>
+                {s.rows.map(([key, text]) => (
+                  <div key={key} className="foot-row">
+                    <dt className="font-mono text-[#4fd8ff]">{key}</dt>
+                    <dd>{text}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           ))}
         </div>
-        <p className="flex flex-wrap justify-between gap-3 border-t border-white/20 pt-4 text-white/80">
-          <span>課程作業。劇情、人物與所有系統皆為虛構。</span>
-          <a href="https://github.com/uaamagician/vins-os" target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-white">在 GitHub 看原始碼</a>
-        </p>
+        <a href="https://github.com/uaamagician/vins-os" target="_blank" rel="noreferrer" className="self-end underline underline-offset-4 text-[#9fc3ff] hover:text-white">在 GitHub 看原始碼</a>
       </div>
     </footer>
   );

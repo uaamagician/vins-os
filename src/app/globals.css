@@ -367,3 +367,11 @@ body {
 .play-danger { --edge: #ff5470; --fill: linear-gradient(135deg, #2a0712, #6b1224); --charge: linear-gradient(90deg, #ff5470, #ffc2cc); }
 @keyframes packet { to { background-position: 160% 0, -60% 100%, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .go, .play-btn, .play-alt { animation: none; } }
+
+/* 頁尾:深色速查表,上緣有封包跑過 */
+.foot { background: linear-gradient(90deg, transparent, #4fd8ff, transparent) -60% 0 / 35% 2px no-repeat, linear-gradient(rgba(79, 216, 255, 0.3) 0 0) top / 100% 1px no-repeat, rgba(4, 11, 32, 0.93); animation: foot-packet 4s linear infinite; }
+@keyframes foot-packet { to { background-position: 160% 0, top; } }
+.foot-row { display: flex; gap: 1rem; justify-content: space-between; padding: 0.35rem 0.5rem; border-bottom: 1px solid rgba(159, 195, 255, 0.14); transition: background-color 0.2s, padding 0.2s; }
+.foot-row:hover { padding-left: 1rem; background: linear-gradient(90deg, rgba(79, 216, 255, 0.18), transparent); }
+.foot-row dd { text-align: right; }
+@media (prefers-reduced-motion: reduce) { .foot { animation: none; } }
