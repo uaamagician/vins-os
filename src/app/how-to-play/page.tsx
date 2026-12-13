@@ -1,3 +1,4 @@
+import NetField from "@/components/site/NetField";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
@@ -51,7 +52,8 @@ function AppList({ items }: { items: { id: AppId; name: string; desc: string }[]
 
 export default function HowToPlayPage() {
   return (
-    <div className="site flex-1 flex flex-col">
+    <div className="site lit flex-1 flex flex-col">
+      <NetField tone="light" />
       <SiteNav />
       <main className="flex-1 max-w-5xl w-full mx-auto px-5 py-14 sm:py-20 flex flex-col gap-12">
         <div className="flex flex-col gap-5">

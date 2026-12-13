@@ -1,3 +1,4 @@
+import NetField from "@/components/site/NetField";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -12,7 +13,8 @@ export const metadata = { title: "故事 · VINS_OS" };
 
 export default function StoryPage() {
   return (
-    <div className="site flex-1 flex flex-col">
+    <div className="site lit flex-1 flex flex-col">
+      <NetField tone="light" />
       <SiteNav />
       <main className="mx-auto w-full max-w-3xl px-5 py-14 sm:py-20">
         <h1 className="font-hand fs-1 font-bold text-[#0b3fa8]">期中前收到的委託</h1>

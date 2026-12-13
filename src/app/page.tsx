@@ -3,7 +3,7 @@ import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
-import HomeGlow from "@/components/site/HomeGlow";
+import NetField from "@/components/site/NetField";
 import HomeDesktop from "@/components/site/HomeDesktop";
 import { CHAPTERS } from "@/lib/site/course";
 import type { AppId } from "@/lib/types";
@@ -44,7 +44,7 @@ export default function Home() {
   return (
     <div className="site home flex-1 flex flex-col">
       <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
-      <HomeGlow />
+      <NetField tone="light" />
       <SiteNav />
 
       <section
