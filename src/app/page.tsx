@@ -46,7 +46,7 @@ export default function Home() {
       <SiteNav />
 
       <section
-        className="relative flex flex-col min-h-[calc(100svh-3.5rem)]"
+        className="relative flex flex-col"
       >
         <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-10 sm:pt-14 pb-10 flex flex-col gap-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
@@ -54,18 +54,16 @@ export default function Home() {
               查得到,<br />
               不代表可以看。
             </h1>
-            <p className="leading-8 text-[#13203f] bg-white/75 backdrop-blur-sm rounded-lg px-4 py-3 max-w-xl">
+            <div className="flex flex-col gap-4 max-w-xl">
+            <p className="leading-8 text-[#13203f] bg-white/60 backdrop-blur-md rounded-2xl border border-white/70 px-5 py-4">
               VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。下面這台電腦現在就能用:點開信件回覆、在聊天室跟其他訪客說話、在終端機打指令,視窗可以拖著走。
             </p>
+            <PlayButton />
+            </div>
           </div>
           <HomeDesktop />
         </div>
 
-        <div className="luna-task w-full">
-          <div className="max-w-6xl mx-auto h-14 px-2 sm:px-5 flex items-center gap-2 sm:gap-3 text-white">
-            <PlayButton />
-          </div>
-        </div>
       </section>
 
       <main className="w-full max-w-6xl mx-auto px-3 sm:px-5 py-8 sm:py-12 flex flex-col gap-6 sm:gap-8">

@@ -18,7 +18,7 @@ export default function SiteNav() {
               {l.label}
             </Link>
           ))}
-          <Link href="/play" className="start-btn rounded-md px-4 py-1.5 font-bold">
+          <Link href="/play" className="rounded-full bg-white text-[#0b3fa8] px-5 py-1.5 font-bold hover:bg-[#e8f1ff]">
             開始遊戲
           </Link>
         </div>
@@ -31,7 +31,7 @@ export default function SiteNav() {
                 {l.label}
               </Link>
             ))}
-            <Link href="/play" className="block px-4 py-3 font-bold text-[#1d7a2b] hover:bg-[#eef4fc]">
+            <Link href="/play" className="block px-4 py-3 font-bold text-[#0b3fa8] hover:bg-[#eef4fc]">
               開始遊戲
             </Link>
           </div>

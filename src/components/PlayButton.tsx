@@ -20,21 +20,10 @@ function useProgress(): string | null {
   );
 }
 
-const start = "start-btn shrink-0 rounded-lg pl-4 pr-6 h-11 font-bold text-white flex items-center gap-2";
-const task = "task-btn shrink-0 rounded-md px-4 h-9 text-white";
+const start = "play-btn";
+const task = "play-alt";
 
-function StartGlyph() {
-  return (
-    <svg viewBox="0 0 20 20" className="w-5 h-5" aria-hidden>
-      <rect x="1" y="1" width="8" height="8" rx="1.5" fill="#f25022" />
-      <rect x="11" y="1" width="8" height="8" rx="1.5" fill="#7fba00" />
-      <rect x="1" y="11" width="8" height="8" rx="1.5" fill="#00a4ef" />
-      <rect x="11" y="11" width="8" height="8" rx="1.5" fill="#ffb900" />
-    </svg>
-  );
-}
-
-// Rendered inside the hero's taskbar: the green start button is the main call to action.
+// 首頁標題旁的主要按鈕:開始或繼續遊戲
 export default function PlayButton() {
   const router = useRouter();
   const progress = useProgress();
@@ -45,43 +34,29 @@ export default function PlayButton() {
     router.push("/play");
   }
 
-  if (!progress) {
-    return (
-      <>
-        <button onClick={startNew} className={start}>
-          <StartGlyph />
-          開始遊戲
-        </button>
-        <span className="ml-auto hidden sm:block text-white/85 pr-1">不用安裝,存檔留在這個瀏覽器</span>
-      </>
-    );
-  }
+  const glyph = (
+    <svg viewBox="0 0 20 20" className="w-4 h-4" fill="currentColor" aria-hidden>
+      <path d="M5 3.5v13l11-6.5z" />
+    </svg>
+  );
+  const note = !progress ? "不用安裝,存檔留在這個瀏覽器" : confirm ? "目前進度會先備份,之後可在設定裡讀回" : `存檔:${progress}`;
 
   return (
-    <>
-      {confirm ? (
+    <div className="flex flex-wrap items-center gap-3">
+      {!progress ? (
+        <button onClick={startNew} className={start}>{glyph}開始遊戲</button>
+      ) : confirm ? (
         <>
-          <button onClick={startNew} className="shrink-0 rounded-md px-4 h-9 text-white font-bold bg-[#e5532d] border border-[#a8341a]">
-            確定重新開始
-          </button>
-          <button onClick={() => setConfirm(false)} className={task}>
-            取消
-          </button>
+          <button onClick={startNew} className="play-btn play-danger">確定重新開始</button>
+          <button onClick={() => setConfirm(false)} className={task}>取消</button>
         </>
       ) : (
         <>
-          <button onClick={() => router.push("/play")} className={start}>
-            <StartGlyph />
-            繼續遊戲
-          </button>
-          <button onClick={() => setConfirm(true)} className={task}>
-            開新遊戲
-          </button>
+          <button onClick={() => router.push("/play")} className={start}>{glyph}繼續遊戲</button>
+          <button onClick={() => setConfirm(true)} className={task}>開新遊戲</button>
         </>
       )}
-      <span className="ml-auto hidden sm:block text-white/85 pr-1">
-        {confirm ? "目前進度會先備份,之後可在設定裡讀回" : `存檔:${progress}`}
-      </span>
-    </>
+      <span className="text-sm text-[#13203f] bg-white/60 backdrop-blur rounded-full px-3 py-1">{note}</span>
+    </div>
   );
 }
