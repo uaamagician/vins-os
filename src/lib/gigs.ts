@@ -83,7 +83,7 @@ async function checkLogin(v: Record<string, string>): Promise<CheckResult[]> {
   };
   const call = (name: string, password: string) => {
     try {
-      return String(login(api, name, password));
+      return String(login(api, name, password)).replace(/[「」『』]/g, "");
     } catch (err) {
       return `例外:${err instanceof Error ? err.message : err}`;
     }
@@ -96,7 +96,7 @@ async function checkLogin(v: Record<string, string>): Promise<CheckResult[]> {
   const quote = call("O'Brien", "green-door-42");
   return [
     is("正確的帳密可以登入(回傳 ok)", good === "ok", `得到:${good}`),
-    is(`密碼錯誤回傳「${fail}」`, wrong === fail, `得到:${wrong}`),
+    is(`密碼錯誤時回傳:${fail}`, wrong === fail, `得到:${wrong}`),
     is("帳號不存在時,訊息和密碼錯誤一模一樣", nobody === fail, `得到:${nobody}`),
     is("注入字串 ' OR 1=1 -- 進不去", inject === fail, `得到:${inject}`),
     is("名字有單引號的 O'Brien 能正常登入", quote === "ok", `得到:${quote}`),
@@ -323,7 +323,7 @@ export const GIGS: Gig[] = [
     desc: "外包寫的會員登入,老闆娘說有人用奇怪的名字就登進去了。程式在下面,直接改,改完按「執行檢查」,我們會拿真的資料庫跑五種情況。",
     fields: [{ name: "code", label: "login.js", rows: 11, starter: LOGIN_STARTER }],
     hint: "SQL 裡要放變數的地方寫 ?,值用第二個參數傳:db.query(sql, [name, password])。失敗訊息別把帳號名稱帶出去。",
-    stuck: `const rows = db.query("SELECT * FROM members WHERE name = ? AND password = ?", [name, password]);\n// 下面 return 的訊息,改成不帶名字的「帳號或密碼錯誤」`,
+    stuck: `const rows = db.query("SELECT * FROM members WHERE name = ? AND password = ?", [name, password]);\n// 下面 return 的訊息,改成不帶名字的 帳號或密碼錯誤`,
     check: checkLogin,
     doneText: "五個情況都過了。老闆娘傳來一張貓的照片當謝禮,錢也匯了。",
   },
