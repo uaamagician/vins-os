@@ -5,7 +5,6 @@ import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
 import NetField from "@/components/site/NetField";
 import HomeDesktop from "@/components/site/HomeDesktop";
-import PacketLab from "@/components/site/PacketLab";
 import { CHAPTERS } from "@/lib/site/course";
 import type { AppId } from "@/lib/types";
 
@@ -55,7 +54,7 @@ export default function Home() {
       >
         <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-10 sm:pt-14 pb-10 flex flex-col gap-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
-            <h1 className="glitch shrink-0 font-hand fs-1 font-bold text-[#0b2a6b]">
+            <h1 className="shrink-0 font-hand fs-1 font-bold text-[#0b2a6b] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">
               查得到,<br />
               不代表可以看。
             </h1>
@@ -66,7 +65,6 @@ export default function Home() {
             <PlayButton />
             </div>
           </div>
-          <PacketLab />
           <HomeDesktop />
         </div>
 

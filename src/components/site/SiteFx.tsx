@@ -54,19 +54,8 @@ export default function SiteFx() {
     }
     addEventListener("pointermove", move, { passive: true });
 
-    // 頁面最上面那條光:讀到哪裡
-    const bar = document.body.appendChild(Object.assign(document.createElement("div"), { className: "site-progress", ariaHidden: "true" }));
-    const scrolled = () => {
-      const room = document.documentElement.scrollHeight - innerHeight;
-      bar.style.scale = `${room > 0 ? Math.min(1, scrollY / room) : 0} 1`;
-    };
-    addEventListener("scroll", scrolled, { passive: true });
-    scrolled();
-
     return () => {
       removeEventListener("pointermove", move);
-      removeEventListener("scroll", scrolled);
-      bar.remove();
       view.disconnect();
       added.disconnect();
       running.forEach(({ id, text }, node) => { clearInterval(id); node.data = text; });

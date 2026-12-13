@@ -376,21 +376,8 @@ body {
 .foot-row dd { text-align: right; }
 @media (prefers-reduced-motion: reduce) { .foot { animation: none; } }
 
-/* 首頁的可拖拉網路圖:邊框有光在繞,防火牆移開時整框變紅 */
-@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.packet-lab { --edge: #4fd8ff; position: relative; border-radius: 1rem; border: 2px solid transparent; background: linear-gradient(#050d27, #081437) padding-box, conic-gradient(from var(--turn), rgba(79, 216, 255, 0.15), var(--edge), rgba(79, 216, 255, 0.15) 30%, rgba(79, 216, 255, 0.15) 50%, var(--edge) 70%, rgba(79, 216, 255, 0.15) 80%) border-box; box-shadow: 0 30px 70px -20px rgba(8, 24, 70, 0.75), 0 0 40px -8px var(--edge); animation: turn 6s linear infinite; }
-.packet-lab.breach { --edge: #ff5c7a; }
-@keyframes turn { to { --turn: 360deg; } }
+/* 首頁的跑馬燈橫條 */
 .ticker { overflow: hidden; white-space: nowrap; background: rgba(4, 11, 32, 0.92); border-block: 1px solid rgba(79, 216, 255, 0.45); transform: rotate(-1.2deg) scale(1.02); box-shadow: 0 0 30px rgba(79, 216, 255, 0.35); }
 .ticker > div { display: inline-flex; gap: 2.5rem; padding: 0.55rem 1.25rem; animation: ticker 28s linear infinite; }
 @keyframes ticker { to { translate: -50% 0; } }
-/* 大標題:偶爾一次色彩分離的訊號雜訊 */
-.glitch { animation: glitch 5s steps(1) infinite; }
-@keyframes glitch {
-  0%, 90%, 100% { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); translate: none; }
-  91% { text-shadow: -4px 0 #00d8ff, 4px 0 #ff3d7f; translate: 3px 0; }
-  93% { text-shadow: 5px 0 #00d8ff, -3px 0 #ff3d7f; translate: -4px 0; }
-  95% { text-shadow: -2px 0 #00d8ff, 2px 0 #ff3d7f; translate: 2px 0; }
-}
-.site-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 70; transform-origin: left; scale: 0 1; background: linear-gradient(90deg, #1f5fd6, #4fd8ff, #fff); box-shadow: 0 0 12px #4fd8ff; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .packet-lab, .ticker > div, .glitch { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ticker > div { animation: none; } }
