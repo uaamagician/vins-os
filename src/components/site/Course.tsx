@@ -100,6 +100,22 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
               ))}
             </section>
 
+            {chapter.exam && (
+              <section className="flex flex-col">
+                <H>研究所常考</H>
+                <p className="text-[#9fc3ff] leading-8 mb-2">先自己想一次,再點開看答案。</p>
+                {chapter.exam.map(([q, a]) => (
+                  <details key={q} className="group border-b border-white/15 py-3">
+                    <summary className="cursor-pointer list-none flex justify-between gap-4 font-bold leading-8 [&::-webkit-details-marker]:hidden">
+                      {q}
+                      <span aria-hidden className="text-[#4fd8ff] transition-transform group-open:rotate-45">+</span>
+                    </summary>
+                    <p className="mt-2 leading-9 text-[#d7e6ff] max-w-prose">{a}</p>
+                  </details>
+                ))}
+              </section>
+            )}
+
             <section className="flex flex-col gap-4">
               <H>猜猜看</H>
               <Check key={chapter.id} question={chapter.question} />

@@ -1,5 +1,5 @@
 export interface SiteQuestion {
-  topic: "SQL 注入" | "存取控制" | "XSS" | "密碼" | "釣魚" | "法律倫理" | "網路基礎" | "帳號安全" | "事件應變";
+  topic: "SQL 注入" | "存取控制" | "XSS" | "密碼" | "釣魚" | "法律倫理" | "網路基礎" | "帳號安全" | "事件應變" | "雜湊" | "密碼學" | "網路攻防" | "系統安全";
   q: string;
   options: string[];
   answer: number;
@@ -71,4 +71,25 @@ export const SITE_QUIZ: SiteQuestion[] = [
   { topic: "事件應變", q: "收到勒索訊息,下面哪一步應該先做?", options: ["隔離受影響的裝置並通報", "立刻付款", "刪掉所有紀錄"], answer: 0, explain: "先止血、保留證據,再評估復原方式。" },
   { topic: "事件應變", q: "修補完成後,下一步最重要的是?", options: ["驗證問題真的消失,並檢查同類寫法", "結案不再看", "把日誌清空"], answer: 0, explain: "同一種寫法常常不只出現一次。" },
   { topic: "事件應變", q: "備份做好之後還需要做什麼?", options: ["定期實際還原測試", "永遠不要打開", "放在同一顆硬碟就好"], answer: 0, explain: "還原不出來的備份等於沒有。" },
+  { topic: "雜湊", q: "SHA-256 的輸出長度是?", options: ["128 位元", "160 位元", "256 位元"], answer: 2, explain: "名稱裡的 256 就是輸出位元數;MD5 是 128,SHA-1 是 160。" },
+  { topic: "雜湊", q: "下列哪一個已經有公開的實際碰撞,不該再用於簽章?", options: ["SHA-1", "SHA-256", "SHA-3"], answer: 0, explain: "2017 年的 SHAttered 做出兩份 SHA-1 相同的 PDF。" },
+  { topic: "雜湊", q: "哪一個性質是「找不到任意兩份雜湊相同的資料」?", options: ["抗原像", "抗碰撞", "雪崩效應"], answer: 1, explain: "抗原像是從雜湊推不回資料;雪崩效應是輸入小改、輸出大變。" },
+  { topic: "雜湊", q: "SHA-3 採用的結構是?", options: ["Merkle–Damgård", "海綿結構", "Feistel"], answer: 1, explain: "SHA-3 源自 Keccak;MD5、SHA-1、SHA-2 是 Merkle–Damgård。" },
+  { topic: "雜湊", q: "長度延伸攻擊會威脅哪一種用法?", options: ["SHA-256(密鑰 + 訊息)", "HMAC-SHA256", "bcrypt(密碼)"], answer: 0, explain: "自己串接密鑰會被延伸;HMAC 就是為了避免這件事。" },
+  { topic: "雜湊", q: "HMAC 比單純雜湊多提供什麼?", options: ["壓縮資料", "確認訊息來自持有金鑰的人", "讓雜湊可以解回原文"], answer: 1, explain: "沒有金鑰就算不出正確的驗證碼。" },
+  { topic: "密碼學", q: "AES 的區塊大小是?", options: ["64 位元", "128 位元", "256 位元"], answer: 1, explain: "金鑰可以是 128、192、256 位元,區塊固定 128。" },
+  { topic: "密碼學", q: "哪個運作模式會讓相同的明文區塊產生相同密文?", options: ["ECB", "CBC", "GCM"], answer: 0, explain: "ECB 各區塊獨立加密,資料圖樣會露出來。" },
+  { topic: "密碼學", q: "RSA 的安全性主要建立在哪個難題?", options: ["離散對數", "大整數分解", "背包問題"], answer: 1, explain: "Diffie-Hellman 才是離散對數。" },
+  { topic: "密碼學", q: "要做數位簽章,傳送者用哪把金鑰簽?", options: ["自己的私鑰", "自己的公鑰", "對方的公鑰"], answer: 0, explain: "私鑰簽、公鑰驗;對方公鑰是用來加密給對方的。" },
+  { topic: "密碼學", q: "下列哪一項能提供不可否認性?", options: ["MAC", "數位簽章", "對稱式加密"], answer: 1, explain: "MAC 雙方共用金鑰,無法證明是誰產生的。" },
+  { topic: "密碼學", q: "前向保密的意思是?", options: ["私鑰外洩也解不開過去的通訊", "密碼永遠不會過期", "封包一定按順序到達"], answer: 0, explain: "靠每次連線用臨時金鑰交換達成。" },
+  { topic: "網路攻防", q: "ARP 欺騙發生在哪個範圍?", options: ["同一個區域網路", "任意跨國網路", "只在單一主機內"], answer: 0, explain: "ARP 只在區域網路裡解析位址。" },
+  { topic: "網路攻防", q: "DNSSEC 主要保護什麼?", options: ["DNS 回應的真實性與完整性", "DNS 查詢內容的隱私", "網站程式的漏洞"], answer: 0, explain: "它用簽章驗證回應,並不加密查詢。" },
+  { topic: "網路攻防", q: "可以看懂 HTTP 內容、擋下注入字串的是?", options: ["封包過濾防火牆", "WAF", "交換器"], answer: 1, explain: "WAF 在應用層檢查請求,但不能取代修程式。" },
+  { topic: "網路攻防", q: "異常偵測相較於特徵比對的缺點是?", options: ["抓不到新手法", "誤報較多", "需要金鑰"], answer: 1, explain: "能發現沒看過的行為,代價是容易誤判。" },
+  { topic: "系統安全", q: "CIA 三要素中的 A 是?", options: ["可用性", "稽核", "身分驗證"], answer: 0, explain: "Confidentiality、Integrity、Availability。" },
+  { topic: "系統安全", q: "讓記憶體的資料區不能執行的防護是?", options: ["ASLR", "DEP/NX", "stack canary"], answer: 1, explain: "ASLR 是位址隨機化;canary 偵測堆疊被覆寫。" },
+  { topic: "系統安全", q: "Biba 模型保護的是?", options: ["機密性", "完整性", "可用性"], answer: 1, explain: "不下讀、不上寫,避免低可信資料污染高可信資料。" },
+  { topic: "系統安全", q: "權限指派給角色,使用者再被指派角色,這是?", options: ["DAC", "MAC", "RBAC"], answer: 2, explain: "Role-Based Access Control。" },
+  { topic: "系統安全", q: "能不靠使用者執行檔案、自行透過網路擴散的是?", options: ["病毒", "蠕蟲", "木馬"], answer: 1, explain: "病毒需要寄生與被執行;木馬靠偽裝。" },
 ];

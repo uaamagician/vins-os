@@ -3,6 +3,7 @@ import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
 import AppTile from "@/components/AppTile";
+import HomeGlow from "@/components/site/HomeGlow";
 import HomeDesktop from "@/components/site/HomeDesktop";
 import { CHAPTERS } from "@/lib/site/course";
 import type { AppId } from "@/lib/types";
@@ -43,6 +44,7 @@ export default function Home() {
   return (
     <div className="site home flex-1 flex flex-col">
       <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
+      <HomeGlow />
       <SiteNav />
 
       <section
@@ -66,8 +68,9 @@ export default function Home() {
 
       </section>
 
-      <main className="w-full max-w-6xl mx-auto px-3 sm:px-5 py-8 sm:py-12 flex flex-col gap-6 sm:gap-8">
-        <section className="frost-panel flex flex-col gap-8">
+      <main className="flow w-full mt-6">
+        <div className="max-w-6xl mx-auto px-5 pt-24 pb-16 flex flex-col">
+        <section className="flow-sec flex flex-col gap-8">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">小試身手</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRY_NOW.map((t) => (
@@ -82,7 +85,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="frost-panel flex flex-col gap-6">
+        <section className="flow-sec flex flex-col gap-6">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">網站是怎麼出事的</h2>
           <p className="leading-8 text-[#27365c] max-w-prose">從你按下搜尋那一刻講起,一路講到被打進來之後怎麼辦。想看哪個就點哪個。</p>
           <ul className="grid gap-4 sm:grid-cols-2">
@@ -97,7 +100,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="frost-panel grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section className="flow-sec grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div className="flex flex-col gap-4 max-w-prose">
             <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">累了就去商店逛逛</h2>
             <p className="leading-8 text-[#27365c]">
@@ -117,7 +120,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="frost-panel flex flex-col gap-8">
+        <section className="flow-sec flex flex-col gap-8">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">第一次來的話,可以從這裡看起</h2>
           <ol className="grid gap-4 md:grid-cols-3">
             {READ_FIRST.map((p, i) => (
@@ -134,7 +137,7 @@ export default function Home() {
           </ol>
         </section>
 
-        <section className="frost-panel grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section className="flow-sec grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">常見問題</h2>
           <div className="flex flex-col divide-y divide-[#13203f]/15 border-y border-[#13203f]/15">
             {FAQ.map((f) => (
@@ -150,6 +153,7 @@ export default function Home() {
             ))}
           </div>
         </section>
+        </div>
       </main>
 
       <SiteFooter />
