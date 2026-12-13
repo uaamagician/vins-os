@@ -12,7 +12,7 @@ const BUILT_IN: { id: AppId; name: string; desc: string }[] = [
   { id: "browser", name: "Wave 瀏覽器", desc: "看課程講義、部落格教學、論壇和新聞,卡關時的線索多半在這裡。" },
   { id: "terminal", name: "終端機", desc: "實際操作的地方。輸入指令跟目標互動,打到一半按 Tab 可以自動補完。" },
   { id: "notes", name: "備忘錄", desc: "自己記筆記,任務清單也在這裡。" },
-  { id: "assistant", name: "AI 助手", desc: "住在電腦裡的小幫手「小波」。照你的進度一次給一點提示,回答不一定都對。" },
+  { id: "assistant", name: "AI 助手", desc: "住在電腦裡的小幫手「小波」。卡關就問它,劇情每一步和每件案子都有完整詳解。" },
   { id: "gigs", name: "案源", desc: "審查、應變、代辦、徵才四類委託。每件都要自己改程式、翻日誌或寫查詢,做完用「執行檢查」批改。" },
   { id: "knowledge", name: "知識庫", desc: "讀講義、做案件、經歷事件會解鎖知識卡,內容和「教學」是同一套。" },
   { id: "folder", name: "資料夾", desc: "下載的檔案和委託的素材都放這裡。" },

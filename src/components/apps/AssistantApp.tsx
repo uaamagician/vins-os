@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
-import { GUIDES, availableGuides } from "@/lib/guides";
+import { GROUPS, SOLUTIONS, findSolution, type Solution } from "@/lib/solutions";
+import { activeQuest } from "@/lib/quest";
 import StoryNext from "../StoryNext";
 import { storyChapter } from "@/lib/story";
 import RiskMeter from "../RiskMeter";
@@ -12,40 +13,18 @@ import AppIcon from "../AppIcon";
 type Msg =
   | { kind: "text"; from: "me" | "ai"; text: string }
   | { kind: "menu" }
-  | { kind: "guide"; id: string; step: number; full: boolean };
+  | { kind: "answer"; id: string };
 
-function scriptedReply(text: string, g: { risk: number; money: number; flags: Record<string, boolean> }) {
-  const f = g.flags;
-  if (/注入|sql|引號|登入|admin|帳號|union|搜尋|查詢/i.test(text)) {
-    if (!f.rangePracticeBypassed)
-      return "靶場的登入頁是把你填的內容直接拼進一段查詢,而圖書館查詢不是。先比較兩邊的差別,再讀部落格第一課與課程第 4 週。要我一步一步帶你,就按「今天要做什麼?」選「練習靶場」。";
-    if (!f.northbayLeaked)
-      return "北灣小舖的搜尋和靶場是同一類問題,但情境不一樣。部落格第三課有骨架,終端機失敗後會依次給提示。要我帶你想一遍,按「今天要做什麼?」選「北灣小舖的委託」。";
-    return "這類問題的根源是「把使用者輸入直接拼進查詢」。真正的修法是參數化查詢,把輸入只當成資料,不當成指令。";
-  }
-  if (/接案|賺錢|案子|工作|講義|課程/.test(text))
-    return "桌面上的「案源」有各種資安相關的委託。接之前先讀清楚內容和委託人是誰;不確定的話,翻一下桌面上的「知識庫」。講義在瀏覽器首頁的「課程平台」。";
-  if (/商店|軟體|下載|安裝/.test(text)) return "桌面上有「Wave 商店」。圖片檢視器、壓縮檔工具、音樂都免費,小盾防護 NT$300。";
-  if (/壓縮|zip|密碼/.test(text)) return "工具包.zip 的密碼不在信裡。中間人說那是「你自己拍的夜景」,細節在照片的詳細資料裡。需要先在商店裝「喵看圖」跟「拉鍊精靈」。";
-  if (/病毒|防毒|附件|釣魚|中毒/.test(text)) {
-    if (f.infected) return "你的電腦好像被入侵了。打開「小盾防護」做全機掃描並隔離,然後把密碼都改掉。";
-    return "來路不明的附件和 .exe 不要隨便開。看寄件網域有沒有拼錯,最保險的是裝個防毒軟體,Wave 商店有「小盾防護」。";
-  }
+function scriptedReply(text: string, g: { risk: number; money: number }) {
   if (/風險|risk|處境/.test(text))
     return "工作列右下角的色條代表你被注意到的程度:綠色安全,偏黃、橘要小心,紅色很危險。做乾淨的事、好好過生活會讓它下降。";
-  if (/錢|安全|賺|轉帳/.test(text)) {
-    if (g.money === 0) return "你目前沒有任何收入。這不一定是壞事。";
-    if (f.path_report) return "你拿到的錢裡,有一部分來自負責任的通報,那是乾淨的。其他的我就不評論了。";
-    return `你的錢包有 NT$${g.money.toLocaleString()}。想想這些錢是誰付的、為什麼付,能不能對別人說得出口。`;
-  }
-  if (/報告|學業|助教|作業/.test(text)) return "把你實際做過的實驗寫進報告,是最好的素材。但別寫任何真實網站的名字。";
-  if (/朋友|小文|人際/.test(text)) return "小文其實一直在觀察你。有些話,說出來並不會讓你變弱。";
-  if (/法律|違法|警察|被抓/.test(text))
-    return "在遊戲裡,所有的測試都只作用在虛構的沙盒。但現實中,未經授權測試別人的系統是違法的,請務必遵守。";
-  return "這個我還在學習中。按下面的「今天要做什麼?」,我會依你的進度列出可以做的事,一步一步帶你。";
+  if (/壓縮|zip/i.test(text)) return "工具包.zip 的密碼是「你自己拍的夜景」照片裡的線索,用「喵看圖」開照片看詳細資料,再用「拉鍊精靈」解壓。兩個 app 都在 Wave 商店。";
+  if (/病毒|防毒|中毒|感染/.test(text)) return "到 Wave 商店裝「小盾防護」,打開做全機掃描並隔離,再把密碼都改掉。";
+  if (/錢/.test(text)) return `你的錢包有 NT$${g.money.toLocaleString()}。`;
+  return "這個我不知道。按「全部詳解」從清單挑,或直接打關卡名稱,例如「靶場」「防火牆」「手作坊」。";
 }
 
-const SUGGESTIONS = ["風險值是什麼?", "怎麼避免中毒?", "我賺的錢安全嗎?"];
+const SUGGESTIONS = ["靶場怎麼解?", "手作坊的程式怎麼改?", "防火牆規則怎麼寫?"];
 
 const card = "rounded-2xl rounded-tl-md bg-white border border-[#cfe2f6] shadow-[0_2px_6px_-2px_rgba(20,70,140,0.15)]";
 
@@ -68,7 +47,7 @@ export default function AssistantApp() {
     {
       kind: "text",
       from: "ai",
-      text: "嗨,我是小波。不知道下一步要做什麼就來問我,我會照你現在的進度列出能做的事,一次給一點提示。\n\n先說好:我的回答不一定都對,重要的事還是要自己判斷。",
+      text: "嗨,我是小波。卡住就問我,劇情每一步和每件案子的完整詳解我都有。\n\n從下面挑一個,或直接打字,例如「靶場怎麼解」。",
     },
     { kind: "menu" },
   ]);
@@ -99,21 +78,17 @@ export default function AssistantApp() {
     const t = text.trim();
     if (!t) return;
     setInput("");
-    if (/做什麼|怎麼辦|下一步|卡住|提示|今天/.test(t)) {
-      say(t, [{ kind: "text", from: "ai", text: "好,照你現在的進度,可以做這些:" }, { kind: "menu" }]);
-      return;
+    const found = findSolution(t);
+    if (found) return say(t, [{ kind: "answer", id: found.id }]);
+    if (/做什麼|怎麼辦|下一步|卡住|提示|詳解|答案|怎麼解|不會/.test(t)) {
+      const now = activeQuest(game);
+      return say(t, now ? [{ kind: "text", from: "ai", text: "你現在卡的應該是這一步:" }, { kind: "answer", id: `q-${now.step.id}` }] : [{ kind: "menu" }]);
     }
     say(t, [{ kind: "text", from: "ai", text: scriptedReply(t, game) }]);
   }
 
-  function pick(id: string) {
-    const g = GUIDES.find((x) => x.id === id);
-    if (!g) return;
-    say(`我想做:${g.title}`, [{ kind: "guide", id, step: 0, full: false }]);
-  }
-
-  function patchGuide(index: number, patch: Partial<{ step: number; full: boolean }>) {
-    setMsgs((m) => m.map((x, i) => (i === index && x.kind === "guide" ? { ...x, ...patch } : x)));
+  function show(s: Solution) {
+    say(`${s.title} 怎麼解?`, [{ kind: "answer", id: s.id }]);
   }
 
   const chip =
@@ -161,79 +136,52 @@ export default function AssistantApp() {
           }
 
           if (m.kind === "menu") {
-            const list = availableGuides(game);
+            const now = activeQuest(game);
             return (
               <Ai key={i} wide>
-                <div className="p-2">
-                  <div className="px-1.5 pb-1.5 text-[11px] text-[#5b7398]">選一個,我帶你做:</div>
-                  <div className="flex flex-col gap-1">
-                    {list.map((g) => {
-                      const done = g.done(game);
-                      return (
-                        <button
-                          key={g.id}
-                          onClick={() => pick(g.id)}
-                          className={`flex items-start gap-2.5 text-left px-2.5 py-2 rounded-xl hover:bg-[#eef6ff] ${done ? "opacity-60" : ""}`}
-                        >
-                          <span
-                            className={`mt-0.5 w-4 h-4 shrink-0 rounded-full flex items-center justify-center text-[10px] text-white ${
-                              done ? "bg-[#2e9e3e]" : "bg-[#f2b230]"
-                            }`}
-                          >
-                            {done ? "✓" : "•"}
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block font-bold text-[13px]">{g.title}</span>
-                            <span className="block text-[11px] text-[#5b7398]">{g.blurb}</span>
-                          </span>
+                <div className="p-2 space-y-1">
+                  {now && (
+                    <button
+                      onClick={() => ask("下一步")}
+                      className="w-full text-left px-2.5 py-2 rounded-xl bg-[#eef6ff] hover:bg-[#e2efff]"
+                    >
+                      <span className="block font-bold text-[13px]">現在這一步:{now.step.title}</span>
+                      <span className="block text-[11px] text-[#5b7398]">看詳解</span>
+                    </button>
+                  )}
+                  {GROUPS.map((group) => (
+                    <details key={group} className="rounded-xl">
+                      <summary className="cursor-pointer px-2.5 py-1.5 text-[12px] font-bold text-[#2f5a94] hover:bg-[#eef6ff] rounded-xl">{group}</summary>
+                      {SOLUTIONS.filter((s) => s.group === group).map((s) => (
+                        <button key={s.id} onClick={() => show(s)} className="block w-full text-left pl-6 pr-2 py-1 text-[12.5px] rounded-lg hover:bg-[#eef6ff]">
+                          {s.done(game) ? "✓ " : ""}
+                          {s.title}
                         </button>
-                      );
-                    })}
-                  </div>
+                      ))}
+                    </details>
+                  ))}
                 </div>
               </Ai>
             );
           }
 
-          const g = GUIDES.find((x) => x.id === m.id)!;
-          const lastHint = m.step >= g.hints.length - 1;
+          const sol = SOLUTIONS.find((x) => x.id === m.id)!;
           return (
             <Ai key={i} wide>
               <div className="p-3.5 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-[13.5px]">{g.title}</span>
-                  {!m.full && (
-                    <span className="flex gap-1">
-                      {g.hints.map((_, k) => (
-                        <span key={k} className={`w-1.5 h-1.5 rounded-full ${k <= m.step ? "bg-[#3f8cff]" : "bg-[#cfe2f6]"}`} />
-                      ))}
-                    </span>
-                  )}
-                </div>
-                <div className="text-[10.5px] text-[#5b7398]">{m.full ? "完整詳解" : `提示 ${m.step + 1} / ${g.hints.length}`}</div>
-                <div className="leading-6 whitespace-pre-wrap text-[13px]">{m.full ? g.full : g.hints[m.step]}</div>
-                {m.full && g.legal && (
-                  <div className="rounded-xl bg-[#fff6dc] border border-[#efd27a] p-2.5 text-[12px] leading-5 text-[#6b4a00]">⚠ {g.legal}</div>
-                )}
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {!m.full && !lastHint && (
-                    <button className={chip} onClick={() => patchGuide(i, { step: m.step + 1 })}>
-                      再給我一點提示
+                <div className="font-bold text-[13.5px]">{sol.title}</div>
+                <div className="leading-6 whitespace-pre-wrap text-[13px]">{sol.text}</div>
+                {sol.code?.map((c) => (
+                  <div key={c} className="rounded-lg bg-[#1c2130] p-2">
+                    <pre className="whitespace-pre-wrap break-all font-mono text-[11px] text-[#d8e6ff] select-all">{c}</pre>
+                    <button className="mt-1 text-[11px] text-[#8fc0ff] hover:underline" onClick={() => void navigator.clipboard.writeText(c)}>
+                      複製
                     </button>
-                  )}
-                  {!m.full ? (
-                    <button className={chip} onClick={() => patchGuide(i, { full: true })}>
-                      直接看詳解
-                    </button>
-                  ) : (
-                    <button className={chip} onClick={() => patchGuide(i, { full: false, step: 0 })}>
-                      回到提示
-                    </button>
-                  )}
-                  <button className={chip} onClick={() => ask("今天要做什麼?")}>
-                    換一件事
-                  </button>
-                </div>
+                  </div>
+                ))}
+                <button className={chip} onClick={() => say(null, [{ kind: "menu" }])}>
+                  看其他詳解
+                </button>
               </div>
             </Ai>
           );
@@ -256,10 +204,10 @@ export default function AssistantApp() {
       <div className="border-t border-[#cfe2f6] bg-white/80 px-3 pt-2 pb-2.5 space-y-2">
         <div className="flex gap-1.5 flex-wrap">
           <button
-            onClick={() => ask("今天要做什麼?")}
+            onClick={() => say(null, [{ kind: "menu" }])}
             className="px-3 py-1 text-[11px] rounded-full font-bold text-[#5c4a12] border border-[#d9b84a] bg-gradient-to-b from-[#fff3c4] to-[#ffd96a] hover:brightness-105"
           >
-            今天要做什麼?
+            全部詳解
           </button>
           {SUGGESTIONS.map((s) => (
             <button key={s} onClick={() => ask(s)} className={chip}>
@@ -273,7 +221,7 @@ export default function AssistantApp() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && ask(input)}
             className="flex-1 bg-white border border-[#9fbde6] rounded-lg px-3 py-1.5 text-xs outline-none focus:border-[#3f8cff] placeholder:text-[#9aabc8]"
-            placeholder="問小波,例如:壓縮檔密碼在哪?"
+            placeholder="問小波,例如:靶場怎麼解?"
           />
           <button
             onClick={() => ask(input)}
