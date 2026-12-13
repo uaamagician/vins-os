@@ -194,7 +194,13 @@ function formatResponse(res: HttpResponse, includeHeaders: boolean): string[] {
   const lines: string[] = [];
   if (includeHeaders) {
     lines.push(`HTTP/1.1 ${res.status} ${res.statusText || STATUS_TEXT[res.status] || ""}`);
-    for (const [k, v] of Object.entries(res.headers)) lines.push(`${k}: ${v}`);
+    const standard = {
+      server: "vins-sandbox/1.4",
+      date: new Date().toUTCString(),
+      "content-type": "text/plain; charset=utf-8",
+      "content-length": String(new TextEncoder().encode(res.body).length),
+    };
+    for (const [k, v] of Object.entries({ ...standard, ...res.headers })) lines.push(`${k}: ${v}`);
     lines.push("");
   }
   lines.push(...res.body.split("\n"));

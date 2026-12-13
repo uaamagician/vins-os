@@ -41,12 +41,12 @@ const FAQ = [
 
 export default function Home() {
   return (
-    <div className="site flex-1 flex flex-col">
+    <div className="site home flex-1 flex flex-col">
+      <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
       <SiteNav />
 
       <section
-        className="relative flex flex-col bg-cover bg-bottom min-h-[calc(100svh-3.5rem)]"
-        style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }}
+        className="relative flex flex-col min-h-[calc(100svh-3.5rem)]"
       >
         <div className="flex-1 w-full max-w-6xl mx-auto px-5 pt-10 sm:pt-14 pb-10 flex flex-col gap-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-10">
@@ -55,7 +55,7 @@ export default function Home() {
               不代表可以看。
             </h1>
             <p className="leading-8 text-[#13203f] bg-white/75 backdrop-blur-sm rounded-lg px-4 py-3 max-w-xl">
-              VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。下面這台電腦現在就能用:點開信件回覆、跟小文聊天、在終端機打指令,視窗可以拖著走。
+              VINS_OS 是一款在瀏覽器裡玩的資安敘事遊戲。下面這台電腦現在就能用:點開信件回覆、在聊天室跟其他訪客說話、在終端機打指令,視窗可以拖著走。
             </p>
           </div>
           <HomeDesktop />
@@ -68,15 +68,15 @@ export default function Home() {
         </div>
       </section>
 
-      <main className="w-full max-w-6xl mx-auto px-5">
-        <section className="py-16 sm:py-20 border-b border-[#d3e0f5] flex flex-col gap-8">
+      <main className="w-full max-w-6xl mx-auto px-3 sm:px-5 py-8 sm:py-12 flex flex-col gap-6 sm:gap-8">
+        <section className="frost-panel flex flex-col gap-8">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">小試身手</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRY_NOW.map((t) => (
               <li key={t.href}>
-                <Link href={t.href} className="group flex flex-col gap-3 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">
+                <Link href={t.href} className="group flex flex-col gap-3 h-full frost p-5">
                   <span className="font-bold fs-2">{t.title}</span>
-                  <span className="text-[#4a5878] leading-7">{t.note}</span>
+                  <span className="text-[#27365c] leading-7">{t.note}</span>
                   <span className="mt-auto font-bold text-[#1f5fd6] group-hover:underline underline-offset-4">{t.action}</span>
                 </Link>
               </li>
@@ -84,25 +84,25 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="py-16 sm:py-20 flex flex-col gap-6">
+        <section className="frost-panel flex flex-col gap-6">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">網站是怎麼出事的</h2>
-          <p className="leading-8 text-[#4a5878] max-w-prose">從你按下搜尋那一刻講起,一路講到被打進來之後怎麼辦。想看哪個就點哪個。</p>
+          <p className="leading-8 text-[#27365c] max-w-prose">從你按下搜尋那一刻講起,一路講到被打進來之後怎麼辦。想看哪個就點哪個。</p>
           <ul className="grid gap-4 sm:grid-cols-2">
             {CHAPTERS.map((c) => (
               <li key={c.id}>
-                <Link href={`/learn#${c.id}`} className="flex flex-col gap-1.5 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 transition hover:border-[#1f5fd6] hover:-translate-y-0.5">
+                <Link href={`/learn#${c.id}`} className="flex flex-col gap-1.5 h-full frost p-5">
                   <span className="font-bold text-lg">{c.title}</span>
-                  <span className="text-[#4a5878] leading-7">{c.lead}</span>
+                  <span className="text-[#27365c] leading-7">{c.lead}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section className="frost-panel grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div className="flex flex-col gap-4 max-w-prose">
             <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">累了就去商店逛逛</h2>
-            <p className="leading-8 text-[#4a5878]">
+            <p className="leading-8 text-[#27365c]">
               Wave 商店裡除了劇情會用到的工具,也有幾個跟主線無關的小程式。報告寫不下去的時候,掃個雷、畫張圖,番茄鐘響了再回來。
             </p>
           </div>
@@ -112,23 +112,23 @@ export default function Home() {
                 <AppTile id={a.id} size={44} />
                 <span className="flex flex-col gap-1">
                   <span className="font-bold">{a.name}</span>
-                  <span className="text-[#4a5878] leading-7">{a.note}</span>
+                  <span className="text-[#27365c] leading-7">{a.note}</span>
                 </span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] flex flex-col gap-8">
+        <section className="frost-panel flex flex-col gap-8">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">第一次來的話,可以從這裡看起</h2>
           <ol className="grid gap-4 md:grid-cols-3">
             {READ_FIRST.map((p, i) => (
               <li key={p.href}>
-                <Link href={p.href} className="group flex gap-4 h-full rounded-lg bg-white border border-[#c9d9f3] p-5 hover:border-[#1f5fd6]">
+                <Link href={p.href} className="group flex gap-4 h-full frost p-5">
                   <span className="font-mono font-bold text-[#1f5fd6] pt-0.5">{i + 1}</span>
                   <span className="flex flex-col gap-1.5">
                     <span className="font-bold group-hover:underline underline-offset-4">{p.title}</span>
-                    <span className="text-[#4a5878] leading-7">{p.note}</span>
+                    <span className="text-[#27365c] leading-7">{p.note}</span>
                   </span>
                 </Link>
               </li>
@@ -136,9 +136,9 @@ export default function Home() {
           </ol>
         </section>
 
-        <section className="py-16 sm:py-20 border-t border-[#d3e0f5] grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section className="frost-panel grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <h2 className="font-hand fs-2 font-bold text-[#0b3fa8]">常見問題</h2>
-          <div className="flex flex-col divide-y divide-[#d3e0f5] border-y border-[#d3e0f5]">
+          <div className="flex flex-col divide-y divide-[#13203f]/15 border-y border-[#13203f]/15">
             {FAQ.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="cursor-pointer font-bold list-none flex justify-between gap-4 [&::-webkit-details-marker]:hidden">
@@ -147,7 +147,7 @@ export default function Home() {
                     +
                   </span>
                 </summary>
-                <p className="mt-3 leading-8 text-[#4a5878] max-w-prose">{f.a}</p>
+                <p className="mt-3 leading-8 text-[#27365c] max-w-prose">{f.a}</p>
               </details>
             ))}
           </div>

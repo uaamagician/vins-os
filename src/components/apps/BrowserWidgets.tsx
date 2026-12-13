@@ -17,7 +17,9 @@ async function call(host: string, method: "GET" | "POST", path: string, query: R
   const outcome = await dispatch(host, req, game);
   if ("error" in outcome) return { ok: false as const, message: outcome.error };
   if (outcome.patch) useDesktopStore.getState().patchGame(outcome.patch);
-  return { ok: true as const, status: outcome.response.status, body: outcome.response.body, patch: outcome.patch, before: game };
+  const { status, statusText, headers, body: text } = outcome.response;
+  const shown = [`HTTP/1.1 ${status} ${statusText}`, ...Object.entries(headers).map(([k, v]) => `${k}: ${v}`), "", text].join("\n");
+  return { ok: true as const, status, body: shown, patch: outcome.patch, before: game };
 }
 
 const inputCls = "w-full rounded-lg border px-3 py-2 text-sm text-[#1d2b4d]";

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import AppTile from "@/components/AppTile";
+import LiveChat from "@/components/site/LiveChat";
+import TermLine, { PROMPT } from "@/components/TermLine";
 import { runCurl } from "@/lib/term/curl";
 import { DEFAULT_GAME_STATE, type AppId } from "@/lib/types";
 
@@ -11,7 +13,7 @@ type WinId = "mail" | "term" | "chat";
 const WINDOWS: Record<WinId, { title: string; icon: AppId; label: string; pos: string }> = {
   mail: { title: "郵件:收件匣", icon: "mail", label: "郵件", pos: "lg:left-[92px] lg:top-0 lg:w-[370px]" },
   term: { title: "終端機", icon: "terminal", label: "終端機", pos: "lg:right-0 lg:top-0 lg:w-[500px]" },
-  chat: { title: "Wave 聊天:小文", icon: "chat", label: "聊天", pos: "lg:right-[70px] lg:top-[325px] lg:w-[360px]" },
+  chat: { title: "Wave 聊天室", icon: "chat", label: "聊天", pos: "lg:right-[70px] lg:top-[325px] lg:w-[360px]" },
 };
 
 const MAILS = [
@@ -45,26 +47,17 @@ const MAILS = [
   },
 ];
 
-const CHAT: { them: string; choices: { text: string; next: number }[] }[] = [
-  { them: "欸,你這週又不出來吃飯喔?", choices: [{ text: "在趕資安報告", next: 1 }, { text: "有人出錢請我查網站", next: 2 }] },
-  { them: "好啦。那報告寫完請你喝飲料。在查什麼?", choices: [{ text: "別人的訂單看不看得到", next: 3 }] },
-  { them: "出錢的是誰啊?你有看到他店裡的同意書嗎?", choices: [{ text: "……沒有", next: 3 }] },
-  { them: "查得到不代表可以看吧。先問店家啦。", choices: [{ text: "重新聊一次", next: 0 }] },
-];
-
+const SEARCH = 'curl -i "http://library.campus.test/search?q=SQL"';
 const FILES: Record<string, string> = {
-  "readme.txt": "歡迎。這是一台假的電腦,怎麼打都不會壞。\n試試 cat 備忘.txt,或 search 資料庫",
-  "備忘.txt": "助教說:先有授權,才叫測試。\n題庫在 /quiz,練習場在 /lab。",
-  "密碼.txt": "cat: 密碼.txt: 密碼不該寫在文字檔裡。",
+  "readme.txt": "沙盒終端機:所有請求都在你的瀏覽器裡執行,只能連到 *.test 虛構主機。\n先讀 scope.txt 再開始。",
+  "scope.txt": "授權範圍:library.campus.test 的公開查詢。\n範圍以外的主機,未取得書面同意前不得測試。",
 };
-const COMMANDS = ["help", "ls", "cat", "search", "curl", "whoami", "date", "echo", "clear"];
+const COMMANDS = ["help", "ls", "cat", "curl", "whoami", "uname", "date", "echo", "clear"];
 const HELP = [
-  "help                 這份清單",
-  "ls / cat <檔名>      看檔案",
-  "search <關鍵字>      查校園圖書館",
-  "curl <網址>          送出請求(只到 .test 假主機)",
-  "whoami / date / echo / clear",
-  "↑↓ 翻歷史,Tab 補完",
+  "檔案   ls  cat <file>",
+  "網路   curl [-i] <url>",
+  "系統   whoami  uname -a  date  echo  clear",
+  "↑↓ 瀏覽歷史,Tab 補完",
 ];
 
 function Mail() {
@@ -113,40 +106,8 @@ function Mail() {
   );
 }
 
-function Chat() {
-  const [log, setLog] = useState<{ me: boolean; text: string }[]>([{ me: false, text: CHAT[0].them }]);
-  const [node, setNode] = useState(0);
-  const [typing, setTyping] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [log, typing]);
-  function pick(text: string, next: number) {
-    setTyping(true);
-    setLog((l) => (next === 0 ? [] : [...l, { me: true, text }]));
-    setTimeout(() => {
-      setLog((l) => [...l, { me: false, text: CHAT[next].them }]);
-      setNode(next);
-      setTyping(false);
-    }, 700);
-  }
-  return (
-    <div className="flex flex-col">
-      <div ref={box} className="h-36 overflow-y-auto p-3 flex flex-col gap-2" aria-live="polite">
-        {log.map((m, i) => (
-          <span key={i} className={`site-rise max-w-[85%] rounded-2xl px-3 py-1.5 ${m.me ? "self-end bg-[#1f5fd6] text-white" : "self-start bg-[#eef4fc]"}`}>{m.text}</span>
-        ))}
-        {typing && <span className="self-start text-[#4a5878] vins-pulse">輸入中…</span>}
-      </div>
-      <div className="flex flex-wrap gap-2 p-2 border-t border-[#e3ebfb]">
-        {!typing && CHAT[node].choices.map((c) => (
-          <button key={c.text} onClick={() => pick(c.text, c.next)} className="rounded-full border border-[#9db8ea] px-3 py-1 hover:bg-[#dbe7fb]">{c.text}</button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Terminal() {
-  const [lines, setLines] = useState<string[]>(["VINS_OS 終端機。打 help 看指令,再按 Enter。"]);
+  const [lines, setLines] = useState<string[]>(["VINS/OS sandbox shell", "輸入 help 查看指令。"]);
   const [value, setValue] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
@@ -167,29 +128,29 @@ function Terminal() {
     if (cmd === "help") out = HELP;
     else if (cmd === "ls") out = [Object.keys(FILES).join("   ")];
     else if (cmd === "cat") out = (FILES[arg] ?? `cat: ${arg || "?"}: 沒有這個檔案`).split("\n");
-    else if (cmd === "whoami") out = ["student(訪客)"];
-    else if (cmd === "date") out = [new Date().toLocaleString("zh-TW")];
+    else if (cmd === "whoami") out = ["student"];
+    else if (cmd === "uname") out = [arg === "-a" ? "VINS 2.4.0-sandbox #1 wasm32 sql.js GNU/Linux" : "VINS"];
+    else if (cmd === "date") out = [new Date().toString()];
     else if (cmd === "echo") out = [arg];
-    else if (cmd === "search" || cmd === "curl") {
-      const url = cmd === "search" ? `"http://library.campus.test/search?q=${encodeURIComponent(arg)}"` : arg;
+    else if (cmd === "curl") {
       try {
-        out = (await runCurl(url, DEFAULT_GAME_STATE)).lines;
+        out = (await runCurl(arg, DEFAULT_GAME_STATE)).lines;
       } catch {
         out = ["沙盒資料庫載入失敗,請重新整理頁面再試一次。"];
       }
-    } else out = [`${cmd}: command not found(打 help 看看)`];
-    setLines((l) => [...l, `$ ${line}`, ...out]);
+    } else out = [`${cmd}: command not found`];
+    setLines((l) => [...l, `${PROMPT} ${line}`, ...out]);
   }
 
   return (
-    <div className="bg-[#121a2e] text-[#d8dbe6] font-mono text-[13px] leading-6 px-3 py-2" onClick={() => input.current?.focus()}>
+    <div className="bg-[#0c0f16]/90 text-[#c9d1e0] font-mono text-[12.5px] leading-6 px-3 py-2" onClick={() => input.current?.focus()}>
       <div ref={box} className="h-44 overflow-y-auto whitespace-pre-wrap break-all" aria-live="polite">
         {lines.map((l, i) => (
-          <div key={i} className={l.startsWith("$ ") ? "text-[#7dffc3]" : undefined}>{l || " "}</div>
+          <TermLine key={i} line={l} />
         ))}
       </div>
       <form className="flex gap-2 border-t border-[#2a3350] pt-1.5" onSubmit={(e) => { e.preventDefault(); exec(value); }}>
-        <span className="text-[#7dffc3]">$</span>
+        <span className="text-[#5ee6a8]">$</span>
         <input
           ref={input}
           aria-label="終端機指令"
@@ -213,15 +174,15 @@ function Terminal() {
         />
       </form>
       <div className="flex flex-wrap gap-2 pt-2">
-        {["help", "ls", "cat readme.txt", "search 資料庫"].map((c) => (
-          <button key={c} onClick={() => exec(c)} className="rounded border border-[#394469] px-2 text-[12px] hover:border-[#7dffc3] hover:text-[#7dffc3]">{c}</button>
+        {["help", "cat scope.txt", SEARCH, "uname -a"].map((c) => (
+          <button key={c} onClick={() => exec(c)} className="rounded border border-[#394469] px-2 text-[12px] hover:border-[#7dffc3] hover:text-[#7dffc3]">{c === SEARCH ? "curl 查詢圖書館" : c}</button>
         ))}
       </div>
     </div>
   );
 }
 
-const BODY: Record<WinId, () => React.ReactNode> = { mail: Mail, term: Terminal, chat: Chat };
+const BODY: Record<WinId, () => React.ReactNode> = { mail: Mail, term: Terminal, chat: LiveChat };
 
 export default function HomeDesktop() {
   const [order, setOrder] = useState<WinId[]>(["mail", "chat", "term"]);
@@ -256,10 +217,10 @@ export default function HomeDesktop() {
             aria-label={WINDOWS[id].title}
             onPointerDown={() => front(id)}
             style={{ zIndex: order.indexOf(id) + 1, translate: `${offset[id].x}px ${offset[id].y}px` }}
-            className={`relative lg:absolute w-full ${WINDOWS[id].pos} rounded-[10px] overflow-hidden border-2 border-[#1f5fd6] bg-white text-[#13203f] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] site-pop ${hidden.includes(id) ? "hidden" : ""}`}
+            className={`relative lg:absolute w-full ${WINDOWS[id].pos} rounded-[10px] overflow-hidden border-2 border-[#1f5fd6]/70 bg-white/75 backdrop-blur-xl text-[#13203f] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] site-pop ${hidden.includes(id) ? "hidden" : ""}`}
           >
             <div
-              className="luna-bar flex items-center justify-between pl-3 pr-1.5 h-8 text-white font-bold lg:cursor-move select-none touch-none"
+              className="luna-bar opacity-95 flex items-center justify-between pl-3 pr-1.5 h-8 text-white font-bold lg:cursor-move select-none touch-none"
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button") || !matchMedia("(min-width: 1024px)").matches) return;
                 drag.current = { id, x: e.clientX - offset[id].x, y: e.clientY - offset[id].y };

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
+import TermLine, { PROMPT } from "@/components/TermLine";
 import { runCurl } from "@/lib/term/curl";
 import { dotCommand, knownDatabases, runQuery } from "@/lib/term/sqlite";
 
@@ -13,28 +14,57 @@ import { dotCommand, knownDatabases, runQuery } from "@/lib/term/sqlite";
 type Mode = "shell" | "sqlite";
 
 const FILES: Record<string, string> = {
-  "cheatsheet.md":
-    "# 指令小抄\n\n## curl\n  curl [-i] [-X GET|POST] [-d 'k=v&k2=v2'] [-H 'Header: value'] <url>\n  -i   連標頭一起印出來\n  -d   送出表單資料(預設會變成 POST)\n  -H   加一個標頭\n\n## sqlite3\n  sqlite3 <db>        連進資料庫,進入 sqlite> 主控台\n  .tables             列出資料表\n  .schema [table]     看建表語法\n  .headers on|off     查詢結果要不要印欄位名稱\n  .quit               離開\n\n## urlencode\n  urlencode '<text>'  把文字轉成網址可以放的編碼\n",
+  "scope.txt": `# 測試授權範圍
+目標主機   library.campus.test(公開查詢)、range.lab.test(練習靶場)
+允許行為   送出請求、觀察回應、記錄結果
+禁止行為   對未列出的主機測試、下載或散布他人資料
+備註       其他主機需取得擁有者書面同意`,
+  "cheatsheet.md": `# 指令速查
+
+## HTTP
+curl [-i] [-X GET|POST] [-d 'k=v&k2=v2'] [-H 'Header: value'] <url>
+  -i    顯示狀態列與回應標頭
+  -d    送出表單資料(方法自動改為 POST)
+  -H    加入請求標頭
+
+## SQLite
+sqlite3 <db>          開啟資料庫主控台
+.tables               列出資料表
+.schema [table]       顯示建表語法
+.headers on|off       是否輸出欄位名稱
+.quit                 離開
+
+## 文字處理
+urlencode '<text>'    將文字轉為 URL 編碼
+grep <字串> <檔案>    搜尋檔案內容
+head <檔案>           顯示前 10 行`,
 };
+
+const page = (name: string, summary: string, synopsis: string, options: string[], examples: string[]) => [
+  "NAME",
+  `    ${name} - ${summary}`,
+  "SYNOPSIS",
+  `    ${synopsis}`,
+  ...(options.length ? ["DESCRIPTION", ...options.map((o) => `    ${o}`)] : []),
+  "EXAMPLES",
+  ...examples.map((e) => `    ${e}`),
+];
 
 const HELP: Record<string, string[]> = {
-  curl: [
-    "curl [-i] [-X GET|POST] [-d 'k=v&k2=v2'] [-H 'Header: value'] <url>",
-    "  對這個沙盒裡的虛構主機發出 HTTP 請求(主機一定是 *.test)。",
-    "  -i   回應標頭也印出來",
-    "  -d   送出表單資料,預設會把方法變成 POST",
-    "  -X   指定方法(GET 或 POST)",
-    "範例:curl \"http://library.campus.test/search?q=SQL\"",
-  ],
-  sqlite3: [
-    "sqlite3 <db>",
-    `  連進資料庫並進入 sqlite> 主控台。目前有:${knownDatabases().join(", ")}`,
-    "  主控台裡可以用 .tables、.schema、.headers on、.quit,其餘當 SQL 執行。",
-  ],
-  urlencode: ["urlencode <text>", "  把文字轉成可以放進網址查詢字串的編碼,例如空白會變成 %20。"],
+  curl: page(
+    "curl",
+    "傳送 HTTP 請求(僅限 *.test 沙盒主機)",
+    "curl [-i] [-X GET|POST] [-d data] [-H header] <url>",
+    ["-i  一併輸出狀態列與回應標頭", "-d  表單資料,未指定 -X 時使用 POST", "-X  指定請求方法", "-H  附加請求標頭"],
+    ['curl -i "http://library.campus.test/search?q=SQL"']
+  ),
+  sqlite3: page("sqlite3", "SQLite 命令列主控台", "sqlite3 <db>", [`可用資料庫:${knownDatabases().join(", ")}`, "主控台內輸入 .help 查看點指令,其餘視為 SQL 執行。"], ["sqlite3 course.db"]),
+  urlencode: page("urlencode", "URL 百分比編碼", "urlencode <text>", ["空白、引號等字元須編碼後才能放入網址。"], ['urlencode "資料庫 系統"']),
+  grep: page("grep", "搜尋檔案中符合的行", "grep <pattern> <file>", [], ["grep curl cheatsheet.md"]),
+  cat: page("cat", "輸出檔案內容", "cat <file>", [], ["cat scope.txt"]),
 };
 
-const CMDS = ["help", "man", "clear", "history", "ls", "cat", "urlencode", "curl", "sqlite3", "status"];
+const CMDS = ["help", "man", "clear", "history", "ls", "cat", "head", "grep", "pwd", "whoami", "id", "uname", "date", "urlencode", "curl", "sqlite3", "status"];
 
 interface Suggestion {
   label: string;
@@ -49,7 +79,11 @@ function rank<T>(items: T[], key: (t: T) => string, q: string): T[] {
 }
 
 export default function TerminalApp() {
-  const [lines, setLines] = useState<string[]>(["VINS Terminal — bash 風格。輸入 help 查看指令,man <指令> 看完整用法。"]);
+  const [lines, setLines] = useState<string[]>([
+    "VINS/OS sandbox shell (tty1)",
+    "網路:僅可連線至 *.test 虛構主機,所有請求均在本機沙盒執行。",
+    "輸入 help 查看指令;測試前請先閱讀 scope.txt。",
+  ]);
   const [input, setInput] = useState("");
   const [sel, setSel] = useState(0);
   const [history, setHistory] = useState<string[]>([]);
@@ -90,40 +124,40 @@ export default function TerminalApp() {
   function teachRangeLogin(n: number) {
     if (n === 1) {
       print(
-        "[提示] range.lab.test 的 /login 把你送出的 username、password 直接拼進這段查詢(用 curl -i 可以在 x-debug-query 標頭看到實際跑的 SQL):",
+        "[分析] /login 將 username 與 password 直接串接進查詢。以 curl -i 檢視 x-debug-query 標頭:",
         "  SELECT username, role FROM users WHERE username = '<username>' AND password = '<password>'"
       );
     } else if (n === 2) {
-      print("[提示] 密碼大概猜不到。但如果 username 欄位本身能讓後面的 WHERE 子句永遠成立……密碼檢查是不是就不重要了?");
+      print("[分析] 密碼不需要猜中。請思考:輸入內容能否改變 WHERE 子句的邏輯,使密碼條件失效?");
     } else if (n === 3) {
       print(
-        "[提示] 三個工具:單引號 ' 可以提前結束字串;OR 1=1 永遠成立;-- 把後面全部變成註解。",
-        "  試試:curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login"
+        "[分析] 相關語法:單引號 ' 結束字串常值;OR 1=1 恆為真;-- 將其後內容視為註解。",
+        "  curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login"
       );
     } else if (n >= 5) {
-      print("[提示·答案] curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login");
+      print("[分析] 解法:curl -i -X POST -d \"username=' OR 1=1 --&password=x\" http://range.lab.test/login");
     }
   }
 
   function teachSearchLeak(n: number, host: string, table: string, cols: string) {
     if (n === 1) {
-      print(`[提示] ${host}/search 把 q 直接拼進 LIKE '%<q>%',只回傳兩個欄位。`);
+      print(`[分析] ${host}/search 將參數 q 串接進 LIKE '%<q>%',回應固定兩個欄位。`);
     } else if (n === 2) {
-      print(`[提示] 如果能讓資料庫從另一張表(${table})多擠出型別對得上的 ${cols} 接在後面……`);
+      print(`[分析] UNION SELECT 可將另一張資料表(${table})的結果併入回應,欄位數與型別須對應:${cols}`);
     } else if (n === 3) {
       print(
-        `[提示] 用 ' 跳出字串,接 UNION SELECT ${cols} FROM ${table},最後用 -- 註解掉結尾。網址裡有空白和引號,記得先用 urlencode:`,
+        `[分析] 以 ' 結束字串,接 UNION SELECT ${cols} FROM ${table},再以 -- 註解剩餘語法。送出前需編碼:`,
         `  urlencode "x' UNION SELECT ${cols} FROM ${table} --"`
       );
     } else if (n >= 5) {
       const enc = encodeURIComponent(`x' UNION SELECT ${cols} FROM ${table} --`);
-      print(`[提示·答案] curl "http://${host}/search?q=${enc}"`);
+      print(`[分析] 解法:curl "http://${host}/search?q=${enc}"`);
     }
   }
 
   async function runShellLine(raw: string) {
     const trimmed = raw.trim();
-    print(`$ ${raw}`);
+    print(`${PROMPT} ${raw}`);
     if (!trimmed) return;
 
     const sp = trimmed.indexOf(" ");
@@ -135,16 +169,18 @@ export default function TerminalApp() {
         print(...HELP[rest]);
       } else {
         print(
-          `可用指令:${CMDS.join(", ")}`,
-          "man <指令> 看完整用法;cat cheatsheet.md 看指令小抄。",
-          "建議從 curl \"http://library.campus.test/search?q=SQL\" 開始。"
+          "檔案     ls  cat  head  grep  pwd",
+          "網路     curl  urlencode",
+          "資料庫   sqlite3",
+          "系統     whoami  id  uname  date  history  clear  status",
+          "說明     man <指令>,或 cat cheatsheet.md"
         );
       }
       return;
     }
     if (verb === "man") {
-      if (!rest) return print("用法:man <指令>");
-      print(...(HELP[rest] ?? [`沒有 ${rest} 的說明。`]));
+      if (!rest) return print("usage: man <command>");
+      print(...(HELP[rest] ?? [`No manual entry for ${rest}`]));
       return;
     }
     if (verb === "clear") {
@@ -160,17 +196,35 @@ export default function TerminalApp() {
       return;
     }
     if (verb === "cat") {
-      if (!rest) return print("用法:cat <檔名>");
+      if (!rest) return print("usage: cat <file>");
       const content = FILES[rest];
-      print(...(content ? content.split("\n") : [`cat: ${rest}: 找不到檔案`]));
+      print(...(content ? content.split("\n") : [`cat: ${rest}: No such file or directory`]));
       return;
     }
+    if (verb === "head") {
+      const content = FILES[rest];
+      print(...(content ? content.split("\n").slice(0, 10) : [`head: ${rest || "?"}: No such file or directory`]));
+      return;
+    }
+    if (verb === "grep") {
+      const [pattern, file] = rest.split(/\s+/);
+      if (!pattern || !file) return print("usage: grep <pattern> <file>");
+      const content = FILES[file];
+      if (!content) return print(`grep: ${file}: No such file or directory`);
+      print(...content.split("\n").filter((l) => l.includes(pattern.replace(/^["']|["']$/g, ""))));
+      return;
+    }
+    if (verb === "pwd") return print("/home/student");
+    if (verb === "whoami") return print("student");
+    if (verb === "id") return print("uid=1000(student) gid=1000(student) groups=1000(student)");
+    if (verb === "uname") return print(rest === "-a" ? "VINS 2.4.0-sandbox #1 wasm32 sql.js GNU/Linux" : "VINS");
+    if (verb === "date") return print(new Date().toString());
     if (verb === "status") {
       print(`章節 ${chapter}　風險值 ${risk}　金錢 NT$${money}`);
       return;
     }
     if (verb === "urlencode") {
-      if (!rest) return print("用法:urlencode <文字>");
+      if (!rest) return print("usage: urlencode <text>");
       print(encodeURIComponent(rest.replace(/^["']|["']$/g, "")));
       return;
     }
@@ -199,27 +253,27 @@ export default function TerminalApp() {
           }
         } else if (host === "library.campus.test") {
           if (patch?.flags?.lib_search && !before.flags.lib_search) {
-            print("[提示] 這個端點是「參數化查詢」:q 只會被當成資料綁定進去。試試在關鍵字裡加一個引號,例如 q=資料庫'");
+            print("[分析] 此端點使用參數化查詢(curl -i 可見 x-debug-query 與 params)。嘗試在關鍵字中加入引號:q=資料庫'");
           }
           if (patch?.flags?.lib_quote_tried && !before.flags.lib_quote_tried) {
             print(
-              "[提示] 你輸入的符號被當成一般文字處理了,查詢結構完全沒變——這就是參數化查詢。",
-              "接下來去 range.lab.test 的 /login 看一個沒做參數化的例子:curl -i -X POST -d 'username=admin&password=x' http://range.lab.test/login"
+              "[分析] 引號被視為資料而非語法,查詢結構未改變,這是參數化查詢的效果。",
+              "下一步比較未參數化的端點:curl -i -X POST -d 'username=admin&password=x' http://range.lab.test/login"
             );
           }
         } else if (host === "northbay.shop.test" && path === "/order") {
           if (status === 200 && patch?.flags?.northbayIdorLeaked && !before.flags.northbayIdorLeaked) {
-            print("[提示] 這張單不是你的,查詢卻一樣成功——伺服器只檢查「有沒有這筆訂單」,沒檢查「是不是你的」。這就是存取控制失效(IDOR)。");
+            print("[分析] 成功讀取他人訂單:伺服器僅確認資料存在,未驗證擁有者。分類:存取控制失效(IDOR,OWASP A01)。");
           } else if (status === 200 && !before.flags.northbayIdorLeaked) {
-            print("[提示] 這是你自己的測試訂單(id=1002)。試著把 id 換成別的數字,例如 1001、1003、1004,看看會發生什麼事。");
+            print("[分析] id=1002 為你的測試訂單。比較其他編號(1001、1003、1004)的回應,確認是否檢查擁有者。");
           } else if (status === 404) {
-            print("[提示] 這個編號不存在。訂單編號大概在 1000 出頭,換一個數字試試。");
+            print("[分析] 此編號不存在。訂單編號為 1001 起的連續整數,可預測的識別碼會放大越權風險。");
           }
         } else if (host === "northbay.shop.test" && path === "/review") {
           if (status === 201 && patch?.flags?.northbayXssStored && !before.flags.northbayXssStored) {
-            print("[提示] 評論送出了,內容也含有標籤。去查看評論列表:curl \"http://northbay.shop.test/reviews?product=露營爐具\",看看它被怎麼顯示出來。");
+            print("[分析] 含標籤的內容已被儲存。讀取列表確認是否原樣回傳:curl -i \"http://northbay.shop.test/reviews?product=露營爐具\"");
           } else if (status === 201) {
-            print("[提示] 評論送出了。如果內容裡帶一段像 <script>...</script> 的標籤,顯示的時候又沒做跳脫,會發生什麼事?");
+            print("[分析] 評論已儲存。若內容包含 <script> 標籤且輸出時未跳脫,會發生什麼?");
           }
         }
       }
@@ -246,15 +300,15 @@ export default function TerminalApp() {
     }
 
     if (verb === "sqlite3") {
-      if (!rest) return print("用法:sqlite3 <db>");
+      if (!rest) return print("usage: sqlite3 <db>");
       if (!knownDatabases().includes(rest)) {
-        print(`sqlite3: Error: unable to open database "${rest}": no such database`, `目前提供:${knownDatabases().join(", ")}`);
+        print(`sqlite3: Error: unable to open database "${rest}": no such database`, `可用資料庫:${knownDatabases().join(", ")}`);
         return;
       }
       setSqliteDb(rest);
       setSqliteHeaders(false);
       setMode("sqlite");
-      print(`已連線:${rest}`, `輸入 .tables 看資料表、.schema 看建表語法,.quit 離開。`);
+      print("SQLite version 3 (sql.js)", `Connected to ${rest}. Enter ".help" for usage hints.`);
       return;
     }
 
@@ -266,7 +320,6 @@ export default function TerminalApp() {
     const trimmed = raw.trim();
     if (!trimmed) return;
     if (trimmed === ".quit" || trimmed === ".exit") {
-      print(`已離開 ${sqliteDb}`);
       setMode("shell");
       setSqliteDb(null);
       return;
@@ -329,12 +382,10 @@ export default function TerminalApp() {
   }
 
   return (
-    <div className="flex flex-col h-full font-mono text-xs bg-[#14161d] text-[#d8dbe6]">
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-0.5">
+    <div className="flex flex-col h-full font-mono text-[12.5px] leading-[1.65] bg-[#0c0f16] text-[#c9d1e0]" onClick={() => !window.getSelection()?.toString() && inputRef.current?.focus()}>
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-3">
         {lines.map((l, i) => (
-          <div key={i} className="whitespace-pre-wrap">
-            {l}
-          </div>
+          <TermLine key={i} line={l} />
         ))}
       </div>
       {suggestions.length > 0 && (
@@ -361,7 +412,7 @@ export default function TerminalApp() {
         </div>
       )}
       <div className="flex items-center border-t border-[#2a2e38] px-3 py-2">
-        <span className="mr-1 text-emerald-400">{mode === "sqlite" ? "sqlite>" : "$"}</span>
+        <span className="mr-2 text-[#5ee6a8]">{mode === "sqlite" ? "sqlite>" : PROMPT}</span>
         <input
           ref={inputRef}
           value={input}

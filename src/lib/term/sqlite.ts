@@ -14,6 +14,9 @@ export async function dotCommand(dbName: string, cmd: string): Promise<string[]>
     const schema = await getSchema(dbName, arg);
     return schema && schema.length > 0 ? schema : [`(no matching table)`];
   }
+  if (verb === ".help") {
+    return [".tables              列出資料表", ".schema [table]      顯示建表語法", ".headers on|off      是否輸出欄位名稱", ".quit                離開主控台"];
+  }
   if (verb === ".headers" || verb === ".mode") {
     return []; // accepted, cosmetic only in this sandbox
   }

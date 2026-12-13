@@ -32,5 +32,32 @@ service cloud.firestore {
         && request.resource.data.last == request.time
         && request.time > resource.data.last + duration.value(30, 's');
     }
+
+    // 首頁聊天室:公開可讀;登入(含匿名)才能發言,不能改也不能刪。
+    match /chat/{id} {
+      allow list: if request.query.limit <= 50;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['name', 'text', 'uid', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'text', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/chatThrottle/$(request.auth.uid)).data.msg == id
+        && getAfter(/databases/$(database)/documents/chatThrottle/$(request.auth.uid)).data.last == request.time;
+    }
+
+    // 每個帳號 3 秒一則。
+    match /chatThrottle/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last', 'msg'])
+        && request.resource.data.last == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last', 'msg'])
+        && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(3, 's');
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { addReview, attemptLogin, getOrder, listReviews, searchBooks, searchListings, searchProducts, searchPulse } from "@/lib/sandboxDb";
 import type { GameState } from "@/lib/types";
-import type { Host, HttpRequest } from "./types";
+import type { Host, HostResult, HttpRequest } from "./types";
 
 // Every host here is entirely fictional and only ever talks to the sql.js
 // sandbox in sandboxDb.ts — never a real network. The .test TLD is the one
@@ -21,13 +21,7 @@ const library: Host = {
           };
         }
         const res = await searchBooks(q);
-        const lines =
-          res.rows.length === 0
-            ? ["[]"]
-            : res.rows.map((r) => `  { "title": "${r.title}", "author": "${r.author}" }`);
-        const body = [`執行的查詢(參數化,q 只會被當成資料綁定進去):`, `  ${res.query}`, `  參數:[ "%${q}%" ]`, "", "回應:", `[`, ...lines, `]`].join(
-          "\n"
-        );
+        const body = JSON.stringify(res.rows.map((r) => ({ title: r.title, author: r.author })), null, 2);
         const flags = { ...g.flags };
         let changed = false;
         if (res.rows.length > 0 && !flags.lib_search) {
@@ -39,7 +33,12 @@ const library: Host = {
           changed = true;
         }
         return {
-          response: { status: 200, statusText: "OK", headers: { "content-type": "application/json" }, body },
+          response: {
+            status: 200,
+            statusText: "OK",
+            headers: { "content-type": "application/json; charset=utf-8", "x-debug-query": `${res.query}  -- params: ["%${q}%"]` },
+            body,
+          },
           patch: changed ? { flags } : undefined,
         };
       },
@@ -102,14 +101,14 @@ const range: Host = {
 
 function leakRoute(
   search: (kw: string) => Promise<{ query: string; rows: Record<string, unknown>[]; error: string | null; leaked: boolean }>,
-  format: (r: Record<string, unknown>) => string,
+  pick: (r: Record<string, unknown>) => Record<string, unknown>,
   flagKey: string,
   riskGain: number
 ) {
   return {
     method: "GET" as const,
     path: "/search",
-    handler: async (req: HttpRequest, g: GameState) => {
+    handler: async (req: HttpRequest, g: GameState): Promise<HostResult> => {
       const q = req.query.q ?? "";
       if (!q) {
         return {
@@ -122,11 +121,13 @@ function leakRoute(
           response: { status: 500, statusText: "Internal Server Error", headers: {}, body: `查詢執行失敗:${result.error}` },
         };
       }
-      const lines = result.rows.length === 0 ? ["[]"] : ["[", ...result.rows.map((r) => `  ${format(r)}`), "]"];
-      const body = [`SELECT ... WHERE ... LIKE '%${q}%'`, "", ...lines].join("\n");
+      const body = JSON.stringify(result.rows.map(pick), null, 2);
       const patch =
         result.leaked && !g.flags[flagKey] ? { risk: Math.min(100, g.risk + riskGain), flags: { ...g.flags, [flagKey]: true } } : undefined;
-      return { response: { status: 200, statusText: "OK", headers: {}, body }, patch };
+      return {
+        response: { status: 200, statusText: "OK", headers: { "content-type": "application/json; charset=utf-8", "x-debug-query": `LIKE '%${q}%'` }, body },
+        patch,
+      };
     },
   };
 }
@@ -136,7 +137,7 @@ const XSS_TAG = /<\s*(script|img|svg|iframe)\b/i;
 const northbay: Host = {
   name: "northbay.shop.test",
   routes: [
-    leakRoute(searchProducts, (r) => `{ "name": "${r.name}", "price": ${r.price} }`, "northbayLeaked", 6),
+    leakRoute(searchProducts, (r) => ({ name: r.name, price: r.price }), "northbayLeaked", 6),
     {
       // The query itself is parameterized and safe — the bug here is that
       // nothing checks whether the requester actually owns this order
@@ -202,18 +203,10 @@ const northbay: Host = {
           return { response: { status: 400, statusText: "Bad Request", headers: {}, body: "缺少查詢參數:reviews?product=<商品名稱>" } };
         }
         const rows = await listReviews(product);
-        const lines =
-          rows.length === 0
-            ? ["[]"]
-            : [
-                "[",
-                ...rows.map((r) => {
-                  const flagged = XSS_TAG.test(r.content) ? "  ← 含有未跳脫的標籤,正式網站若沒做輸出跳脫,瀏覽器會把它當成程式碼執行" : "";
-                  return `  { "author": "${r.author}", "content": "${r.content}" }${flagged}`;
-                }),
-                "]",
-              ];
-        return { response: { status: 200, statusText: "OK", headers: {}, body: lines.join("\n") } };
+        const headers: Record<string, string> = { "content-type": "application/json; charset=utf-8" };
+        if (rows.some((r) => XSS_TAG.test(r.content))) headers["x-sandbox-warning"] = "response contains unescaped HTML markup";
+        const body = JSON.stringify(rows.map((r) => ({ author: r.author, content: r.content })), null, 2);
+        return { response: { status: 200, statusText: "OK", headers, body } };
       },
     },
   ],
@@ -222,13 +215,13 @@ const northbay: Host = {
 const pulse: Host = {
   name: "pulse.social.test",
   unlock: (g) => g.risk >= 10 || g.flags.path_greed === true,
-  routes: [leakRoute(searchPulse, (r) => `{ "username": "${r.username}", "content": "${r.content}" }`, "pulseLeaked", 8)],
+  routes: [leakRoute(searchPulse, (r) => ({ username: r.username, content: r.content }), "pulseLeaked", 8)],
 };
 
 const glowdesk: Host = {
   name: "glowdesk.biz.test",
   unlock: (g) => g.flags.path_greed === true,
-  routes: [leakRoute(searchListings, (r) => `{ "name": "${r.name}", "rating": ${r.rating} }`, "reviewLeaked", 8)],
+  routes: [leakRoute(searchListings, (r) => ({ name: r.name, rating: r.rating }), "reviewLeaked", 8)],
 };
 
 export const HOSTS: Host[] = [library, range, northbay, pulse, glowdesk];
