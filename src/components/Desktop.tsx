@@ -241,7 +241,7 @@ export default function Desktop() {
             </>
           )}
           <OnboardingTour />
-          <ChapterCard />
+          {stage === "play" && <ChapterCard />}
           <MusicEngine />
           {!phone && <ChatWatcher />}
           <ToastHost />

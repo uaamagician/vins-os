@@ -395,15 +395,6 @@ body {
 
 .site.home { overflow-x: clip; }
 
-.assignment {
-  background:repeating-linear-gradient(white 0 31px,#dce6f4 31px 32px);
-  border-left:4px solid #4776c6;
-  box-shadow:0 4px 14px #18396512,0 1px 2px #18396522;
-  padding:16px clamp(16px,3vw,32px);
-  background-position:0 12px;
-  line-height:32px;
-}
-.assignment h2 { line-height:32px; color:#2257ae; }
 @media(max-width:1023px) {
   .practice-desk section { translate:none!important; }
   .practice-desk input { font-size:16px; }
@@ -463,4 +454,72 @@ body {
 
 @media(max-height:480px) {
   .phone:has(:is(input, textarea):focus) :is(.phone-dock,.phone-status,.phone-hint) { display:none; }
+}
+
+/* Chapter transitions */
+.chapter-scene {
+  background: radial-gradient(ellipse at 68% 25%, #0c346b, #061532 45%, #030a1c 85%);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.chapter-scene canvas { opacity:.78; }
+.chapter-copy p { text-shadow:0 1px 3px #030a1c, 0 0 10px #030a1c; }
+.chapter-radar {
+  overflow:hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(4.5rem, 20vw, 7.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #4fd8ff88;
+  color: #d7faff;
+  background: repeating-radial-gradient(circle, transparent 0 29%, #4fd8ff44 30% 31%, transparent 32% 33%);
+  box-shadow: 0 0 28px #4fd8ff38, inset 0 0 15px #4fd8ff38;
+}
+.chapter-radar::before, .chapter-radar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(transparent 68%, #4fd8ff66 99%, #bdfaff);
+}
+.chapter-radar::after {
+  inset: 0;
+  background: repeating-conic-gradient(#88f2ff 0deg 1deg, transparent 1deg 10deg);
+  mask-image: radial-gradient(circle, transparent 65%, black 66%);
+}
+.chapter-radar span { z-index: 1; text-shadow: 0 0 12px #4fd8ff; }
+.chapter-beam { position:relative; box-shadow:0 0 12px #4fd8ff; }
+.chapter-glyph { position:relative; display:inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-radar::before { animation: chapter-turn 3s linear infinite; }
+  .chapter-radar::after { animation: chapter-turn 28s linear reverse infinite; }
+  .chapter-beam::after {
+    content:""; position:absolute; top:-1px; left:0; height:3px; width:16%;
+    background:linear-gradient(90deg, transparent, white);
+    filter:drop-shadow(0 0 4px cyan);
+    animation:chapter-trace 2.4s ease-in-out infinite;
+  }
+  .chapter-glyph { animation: chapter-reveal .45s both; }
+  .chapter-glyph::before {
+    position:absolute; inset:0; text-align:center; color:#75f1ff; font-family:monospace;
+    animation: chapter-decode .45s steps(1) both;
+    animation-delay:inherit;
+  }
+}
+@keyframes chapter-turn { to { transform:rotate(360deg); } }
+@keyframes chapter-trace { from { translate:0; opacity:0; } 30%,70% { opacity:1; } to { translate:525%; opacity:0; } }
+@keyframes chapter-reveal { 0%,79% { color:transparent; text-shadow:none; } 80% { color:#80efff; } }
+@keyframes chapter-decode {
+  0% { content:"0"; } 20% { content:"/"; } 40% { content:"1"; }
+  60% { content:"#"; } 80%,100% { content:""; }
+}
+
+@media (max-height:500px) {
+  .chapter-copy { padding-block:16px; gap:10px; }
+  .chapter-copy h2 { font-size:2rem; margin-top:4px; }
+  .chapter-copy p { font-size:15px; line-height:1.5; }
+  .chapter-copy .chapter-radar { width:64px; }
+  .chapter-copy .chapter-radar span { font-size:22px; }
+  .chapter-copy > div:last-child { padding-top:4px; }
 }
