@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { KNOWLEDGE, type KnowledgeCard } from "@/lib/knowledge";
+import { usePhone } from "@/lib/usePhone";
 
 const TAG_STYLE: Record<KnowledgeCard["tag"], string> = {
   觀念: "bg-[#d3e1ff] text-[#2a4fb0]",
@@ -15,6 +16,9 @@ export default function KnowledgeApp() {
   const game = useDesktopStore((s) => s.game);
   const arg = useDesktopStore((s) => s.appArgs.knowledge);
   const [picked, setPicked] = useState<string | null>(null);
+  const phone = usePhone();
+  // on a phone the list and the card take turns
+  const [reading, setReading] = useState(!!arg);
 
   const open = (c: KnowledgeCard) => c.unlock(game);
   const got = KNOWLEDGE.filter(open).length;
@@ -36,13 +40,16 @@ export default function KnowledgeApp() {
       </div>
 
       <div className="flex flex-1 min-h-0">
-        <aside className="w-56 shrink-0 overflow-y-auto border-r border-[#dbe6fb] bg-white/60 p-2 space-y-1">
+        <aside className={`overflow-y-auto border-r border-[#dbe6fb] bg-white/60 p-2 space-y-1 ${phone ? (reading ? "hidden" : "w-full") : "w-56 shrink-0"}`}>
           {KNOWLEDGE.map((c) => {
             const ok = open(c);
             return (
               <button
                 key={c.id}
-                onClick={() => setPicked(c.id)}
+                onClick={() => {
+                  setPicked(c.id);
+                  setReading(true);
+                }}
                 className={`w-full text-left rounded-xl px-2.5 py-2 ${
                   curId === c.id ? "bg-white shadow-sm border border-[#c9d8f5]" : "border border-transparent hover:bg-white/80"
                 } ${ok ? "" : "opacity-60"}`}
@@ -57,7 +64,12 @@ export default function KnowledgeApp() {
           })}
         </aside>
 
-        <main className="flex-1 min-w-0 overflow-y-auto p-5">
+        <main className={`flex-1 min-w-0 overflow-y-auto p-5 ${phone && !reading ? "hidden" : ""}`}>
+          {phone && (
+            <button onClick={() => setReading(false)} className="mb-2 py-1 text-[13px] font-bold text-[#1f5fd6]">
+              ‹ 全部知識卡
+            </button>
+          )}
           {cur && open(cur) ? (
             <article className="max-w-[60ch] space-y-3 leading-6">
               <div className="flex items-center gap-2">

@@ -400,6 +400,8 @@ export default function TerminalApp() {
       <div className="flex items-center border-t border-[#2a2e38] px-3 py-2">
         <span className="mr-2 text-[#5ee6a8]">{mode === "sqlite" ? "sqlite>" : PROMPT}</span>
         <input
+          autoCapitalize="off"
+          autoCorrect="off"
           ref={inputRef}
           value={input}
           onChange={(e) => {

@@ -37,7 +37,7 @@ function ToastItem({ t }: { t: Toast }) {
 export default function ToastHost() {
   const toasts = useDesktopStore((s) => s.toasts);
   return (
-    <div className="pointer-events-none fixed right-3 bottom-14 z-[9999] flex flex-col gap-2">
+    <div className="toast-host pointer-events-none fixed right-3 bottom-14 z-[9999] flex flex-col gap-2">
       <AnimatePresence>
         {toasts.map((t) => (
           <ToastItem key={t.id} t={t} />

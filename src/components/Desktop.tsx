@@ -7,6 +7,8 @@ import DesktopIcon from "./DesktopIcon";
 import Window from "./Window";
 import Taskbar from "./Taskbar";
 import ToastHost from "./ToastHost";
+import PhoneShell from "./PhoneShell";
+import { usePhone } from "@/lib/usePhone";
 import MusicEngine from "./MusicEngine";
 import KnowledgeNote from "./KnowledgeNote";
 import StoryGuideNote from "./StoryGuideNote";
@@ -70,6 +72,7 @@ function defaultIconPos(index: number) {
 
 export default function Desktop() {
   useGameSave();
+  const phone = usePhone();
   const [stage, setStage] = useState<Stage>("boot");
   const windows = useDesktopStore((s) => s.windows);
   const downOnDesktop = useRef(false);
@@ -141,7 +144,7 @@ export default function Desktop() {
 
   return (
     <div
-      className="relative w-full h-screen overflow-hidden bg-[#74b9f5]"
+      className={`relative w-full overflow-hidden bg-[#74b9f5] ${phone ? "phone h-dvh" : "h-screen"}`}
       style={THEMES[loaded ? prefs.theme : DEFAULT_PREFS.theme].vars as React.CSSProperties}
       onMouseDown={(e) => {
         downOnDesktop.current = e.button === 0 && e.target === e.currentTarget;
@@ -175,37 +178,43 @@ export default function Desktop() {
         <>
           <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} risk={risk} infected={infected} />
 
-          {icons.map((id, i) => {
-            const pos = iconPositions[id] ?? defaultIconPos(i);
-            return (
-              <DesktopIcon key={`${id}-${refreshKey}`} appId={id} x={pos.x} y={pos.y} selected={selected.includes(id)} onOpen={openApp} onMove={move} />
-            );
-          })}
+          {phone ? (
+            <PhoneShell icons={icons} />
+          ) : (
+            <>
+              {icons.map((id, i) => {
+                const pos = iconPositions[id] ?? defaultIconPos(i);
+                return (
+                  <DesktopIcon key={`${id}-${refreshKey}`} appId={id} x={pos.x} y={pos.y} selected={selected.includes(id)} onOpen={openApp} onMove={move} />
+                );
+              })}
 
-          {/* Windows get their own layer, so however high their stacking
-              numbers climb they stay under the taskbar, the tour and menus. */}
-          <div className="absolute inset-0 z-[5] pointer-events-none">
-            <AnimatePresence>
-              {windows.map((w) => (
-                <Window key={w.id} win={w}>
-                  <AppRenderer appId={w.appId} />
-                </Window>
-              ))}
-            </AnimatePresence>
-          </div>
+              {/* Windows get their own layer, so however high their stacking
+                  numbers climb they stay under the taskbar, the tour and menus. */}
+              <div className="absolute inset-0 z-[5] pointer-events-none">
+                <AnimatePresence>
+                  {windows.map((w) => (
+                    <Window key={w.id} win={w}>
+                      <AppRenderer appId={w.appId} />
+                    </Window>
+                  ))}
+                </AnimatePresence>
+              </div>
 
-          {band && (
-            <div
-              aria-hidden
-              className="fixed z-[4] pointer-events-none border border-[#bfe4ff] bg-[#2f7bff]/25 shadow-[0_0_12px_rgba(79,216,255,0.6)]"
-              style={{ left: band.x, top: band.y, width: band.w, height: band.h }}
-            />
+              {band && (
+                <div
+                  aria-hidden
+                  className="fixed z-[4] pointer-events-none border border-[#bfe4ff] bg-[#2f7bff]/25 shadow-[0_0_12px_rgba(79,216,255,0.6)]"
+                  style={{ left: band.x, top: band.y, width: band.w, height: band.h }}
+                />
+              )}
+
+              <StickyNotes />
+              <Taskbar />
+              <KnowledgeNote />
+              <StoryGuideNote />
+            </>
           )}
-
-          <StickyNotes />
-          <Taskbar />
-          <KnowledgeNote />
-          <StoryGuideNote />
           <OnboardingTour />
           <ChapterCard />
           <MusicEngine />

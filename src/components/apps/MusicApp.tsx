@@ -5,6 +5,7 @@ import { useDesktopStore } from "@/lib/store";
 import { TRACKS, useMusic, type PlayList } from "@/lib/music";
 import Cover from "../Cover";
 import Vinyl from "../Vinyl";
+import { usePhone } from "@/lib/usePhone";
 
 const ACCENT = "#ff7eb6";
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -30,6 +31,7 @@ export default function MusicApp() {
 
   const friendOpen = flags.friend_warm === true;
   const tracks = TRACKS.filter((t) => t.list === m.list);
+  const phone = usePhone();
   const cur = TRACKS.find((t) => t.id === m.current) ?? null;
   const heroTrack = cur ?? tracks[0];
   const done = (id: string) => flags[`music_${id}`] === true;
@@ -42,7 +44,7 @@ export default function MusicApp() {
     <div ref={rootRef} className="flex flex-col h-full bg-black text-white text-xs select-none">
       <div className="flex flex-1 min-h-0 gap-2 p-2">
         {/* sidebar */}
-        <aside className="w-44 shrink-0 rounded-lg bg-[#121212] p-3 flex flex-col gap-3">
+        <aside className={`w-44 shrink-0 rounded-lg bg-[#121212] p-3 flex-col gap-3 ${phone ? "hidden" : "flex"}`}>
           <div className="flex items-center gap-2 px-1">
             <span className="w-6 h-6 rounded-full flex items-center justify-center text-black text-[11px]" style={{ background: ACCENT }}>
               ♪
@@ -82,6 +84,15 @@ export default function MusicApp() {
 
         {/* main */}
         <main className="flex-1 min-w-0 rounded-lg overflow-y-auto bg-gradient-to-b from-[#3a2a44] via-[#181818] to-[#121212]">
+          {phone && (
+            <div className="flex gap-2 px-3 pt-3">
+              {LISTS.filter((l) => l.id !== "friend" || friendOpen).map((l) => (
+                <button key={l.id} onClick={() => m.setList(l.id)} className={`px-3 py-1.5 rounded-full text-[12px] ${m.list === l.id ? "bg-white text-black font-bold" : "bg-[#2a2a2a]"}`}>
+                  {l.name}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex items-end gap-4 p-4">
             <Cover track={heroTrack} className="w-28 h-28 rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.5)] text-4xl" />
             <div className="min-w-0">
@@ -108,10 +119,10 @@ export default function MusicApp() {
           </div>
 
           <div className="px-2 pb-4">
-            <div className="grid grid-cols-[28px_1fr_90px_44px] gap-2 px-3 py-1.5 text-[10px] text-[#b3b3b3] border-b border-[#2a2a2a]">
+            <div className={`grid ${phone ? "grid-cols-[24px_1fr_52px]" : "grid-cols-[28px_1fr_90px_44px]"} gap-2 px-3 py-1.5 text-[10px] text-[#b3b3b3] border-b border-[#2a2a2a]`}>
               <span>#</span>
               <span>標題</span>
-              <span>專輯</span>
+              {!phone && <span>專輯</span>}
               <span className="text-right">時長</span>
             </div>
             {tracks.map((t, i) => {
@@ -121,7 +132,7 @@ export default function MusicApp() {
                   type="button"
                   key={t.id}
                   onClick={() => m.play(t.id)}
-                  className={`group grid grid-cols-[28px_1fr_90px_44px] gap-2 items-center w-full text-left px-3 py-1.5 rounded-md cursor-pointer ${
+                  className={`group grid ${phone ? "grid-cols-[24px_1fr_52px]" : "grid-cols-[28px_1fr_90px_44px]"} gap-2 items-center w-full text-left px-3 py-1.5 rounded-md cursor-pointer ${
                     active ? "bg-[#ffffff14]" : "hover:bg-[#ffffff0d]"
                   }`}
                 >
@@ -137,7 +148,7 @@ export default function MusicApp() {
                       <span className="block truncate text-[#b3b3b3] text-[10px]">{t.artist}</span>
                     </span>
                   </span>
-                  <span className="truncate text-[#b3b3b3]">{t.album}</span>
+                  {!phone && <span className="truncate text-[#b3b3b3]">{t.album}</span>}
                   <span className="text-right text-[#b3b3b3] tabular-nums">
                     {done(t.id) && <span className="text-[#47c97a] mr-1">✓</span>}
                     {fmt(t.len)}
@@ -169,8 +180,8 @@ export default function MusicApp() {
       </div>
 
       {/* player bar */}
-      <footer className="h-[68px] shrink-0 px-3 flex items-center gap-3 bg-black">
-        <div className="flex items-center gap-2.5 w-[28%] min-w-0">
+      <footer className={`shrink-0 px-3 flex items-center gap-3 bg-black ${phone ? "flex-col py-2 gap-1" : "h-[68px]"}`}>
+        <div className={`flex items-center gap-2.5 min-w-0 ${phone ? "w-full" : "w-[28%]"}`}>
           <Cover track={cur} className="w-11 h-11 rounded shrink-0" />
           <div className="min-w-0">
             <div className="truncate font-medium">{cur ? cur.title : "—"}</div>
@@ -178,7 +189,7 @@ export default function MusicApp() {
           </div>
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col items-center gap-1">
+        <div className={`min-w-0 flex flex-col items-center gap-1 ${phone ? "w-full" : "flex-1"}`}>
           <div className="flex items-center gap-1.5">
             <button className={ctl} onClick={m.toggleShuffle} style={m.shuffle ? { color: ACCENT } : undefined} title="隨機播放">
               ⇄
@@ -222,7 +233,7 @@ export default function MusicApp() {
           </div>
         </div>
 
-        <div className="w-[22%] min-w-0 flex items-center justify-end gap-2 text-[#b3b3b3]">
+        <div className={`w-[22%] min-w-0 items-center justify-end gap-2 text-[#b3b3b3] ${phone ? "hidden" : "flex"}`}>
           <button onClick={() => m.setVolume(m.volume > 0 ? 0 : 0.7)} aria-label={m.volume === 0 ? "解除靜音" : "靜音"}>
             {m.volume === 0 ? "🔇" : m.volume < 0.4 ? "🔈" : "🔊"}
           </button>

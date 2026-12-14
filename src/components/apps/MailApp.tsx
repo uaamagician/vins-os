@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { Attachment, MailTag, ReplyOption, visibleMails } from "@/lib/story";
 import StoryNext from "../StoryNext";
+import { usePhone } from "@/lib/usePhone";
 import { avActive } from "@/lib/security";
 
 const TAG_STYLE: Record<MailTag, string> = {
@@ -25,6 +26,7 @@ export default function MailApp() {
   const [filter, setFilter] = useState<MailTag | "全部">("全部");
 
   const [query, setQuery] = useState("");
+  const phone = usePhone();
 
   const { readMail, flags } = game;
   const mails = visibleMails(game);
@@ -80,7 +82,7 @@ export default function MailApp() {
 
   return (
     <div className="flex h-full text-sm bg-[#f3f7ff] text-[#1d2b4d]">
-      <div className="w-[34%] max-w-52 shrink-0 border-r border-[#dbe6fb] flex flex-col bg-white/70">
+      <div className={`border-r border-[#dbe6fb] flex-col bg-white/70 ${phone ? (current ? "hidden" : "flex w-full") : "flex w-[34%] max-w-52 shrink-0"}`}>
         <div className="px-3 py-2 border-b border-[#dbe6fb] text-[11px] text-[#6b7ba0] flex items-center justify-between">
           <span className="font-bold text-[#1d2b4d]">收件匣</span>
           <span>{unread > 0 ? `${unread} 封未讀` : "全部已讀"}</span>
@@ -134,7 +136,12 @@ export default function MailApp() {
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 p-4 overflow-y-auto">
+      <div className={`flex-1 min-w-0 p-4 overflow-y-auto ${phone && !current ? "hidden" : ""}`}>
+        {phone && (
+          <button onClick={() => useDesktopStore.setState((s) => ({ appArgs: { ...s.appArgs, mail: undefined } }))} className="mb-2 py-1 text-[13px] font-bold text-[#1f5fd6]">
+            ‹ 收件匣
+          </button>
+        )}
         {current ? (
           <div key={current.id} className="vins-slide-in">
             <div className="rounded-2xl bg-white border border-[#e3ebfb] shadow-sm p-4">

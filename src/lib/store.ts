@@ -54,6 +54,7 @@ interface DesktopStore {
   selectMail: (id: string) => void;
   openApp: (appId: AppId, arg?: string) => void;
   closeWindow: (id: string) => void;
+  goHome: () => void;
   focusWindow: (id: string) => void;
   moveWindow: (id: string, x: number, y: number) => void;
   minimizeWindow: (id: string) => void;
@@ -135,6 +136,8 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
     };
     set((s) => ({ windows: [...s.windows, newWin] }));
   },
+
+  goHome: () => set((s) => ({ tucked: [], windows: s.windows.map((w) => (w.minimized ? w : { ...w, minimized: true })) })),
 
   closeWindow: (id) =>
     set((s) => ({

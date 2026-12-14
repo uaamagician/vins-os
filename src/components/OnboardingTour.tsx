@@ -7,6 +7,7 @@ import { APP_META, type AppId, type GameState } from "@/lib/types";
 import { CHAPTER_TITLES, questSteps } from "@/lib/quest";
 import { storyChapter } from "@/lib/story";
 import AppIcon from "./AppIcon";
+import { usePhone } from "@/lib/usePhone";
 import { WinControls } from "./VinsChrome";
 
 // The tour is the mission panel for whichever chapter the player is in: it
@@ -96,6 +97,7 @@ export default function OnboardingTour() {
   const game = useDesktopStore((s) => s.game);
   const windows = useDesktopStore((s) => s.windows);
   const [i, setI] = useState(0);
+  const phone = usePhone();
   // The step the player stepped back onto. Going back never auto-skips forward again.
   const [cameBack, setCameBack] = useState<number | null>(null);
   const autoTriggeredChapters = useRef<Set<number>>(new Set());
@@ -222,7 +224,10 @@ export default function OnboardingTour() {
     );
   const vw = typeof window === "undefined" ? 1280 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
-  const cardW = 340;
+  const cardW = Math.min(340, vw - 16);
+  // A phone app fills the screen, so the card steps aside; the strip under the
+  // app's title bar carries the hint meanwhile.
+  if (phone && busy && step.done) return null;
 
   // Next to the icon while the player still has to open it; tucked in the
   // bottom-right corner once the app is open so it never covers the work.
@@ -230,6 +235,9 @@ export default function OnboardingTour() {
   let tail = false;
   if (!step.target) {
     pos = { left: vw / 2 - cardW / 2, top: Math.max(24, vh / 2 - 150) };
+  } else if (phone) {
+    // stay clear of the icon: dock icons get the card above, the rest below
+    pos = rect && rect.top < vh / 2 ? { left: 8, bottom: 100 } : { left: 8, top: 36 };
   } else if (rect && !appOpen && !busy) {
     tail = true;
     pos = { left: Math.min(rect.right + 16, vw - cardW - 12), top: Math.min(Math.max(12, rect.top - 4), vh - 300) };
@@ -284,7 +292,7 @@ export default function OnboardingTour() {
               <div className="font-bold text-[15px] leading-snug text-[#10254d]">{step.title}</div>
             </div>
           </div>
-          <p className="px-3.5 pt-2 text-[12.5px] leading-[1.75] whitespace-pre-line text-[#33425f]">{step.body}</p>
+          <p className="px-3.5 pt-2 text-[12.5px] leading-[1.75] whitespace-pre-line text-[#33425f]">{phone ? step.body.replace(/雙擊/g, "點一下").replace(/桌面上的/g, "主畫面上的") : step.body}</p>
 
           {step.key !== "outro" && (
             <div className="mx-3.5 mt-3 flex items-center">

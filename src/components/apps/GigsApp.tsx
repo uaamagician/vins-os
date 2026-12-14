@@ -176,6 +176,8 @@ function GigDetail({ gig, onBack }: { gig: Gig; onBack: () => void }) {
             <span className="font-bold text-[#2a4fb0]">{f.label}</span>
             {(f.rows ?? 1) > 1 ? (
               <textarea
+                autoCapitalize="off"
+                autoCorrect="off"
                 value={values[f.name]}
                 onChange={(e) => edit(f.name, e.target.value)}
                 rows={f.rows}
@@ -185,6 +187,8 @@ function GigDetail({ gig, onBack }: { gig: Gig; onBack: () => void }) {
               />
             ) : (
               <input
+                autoCapitalize="off"
+                autoCorrect="off"
                 value={values[f.name]}
                 onChange={(e) => edit(f.name, e.target.value)}
                 placeholder={f.placeholder}

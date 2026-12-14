@@ -15,6 +15,7 @@ import {
   type ContactId,
 } from "@/lib/chat";
 import LiveChat from "../site/LiveChat";
+import { usePhone } from "@/lib/usePhone";
 
 function Avatar({ c, size = 36 }: { c: Contact; size?: number }) {
   return (
@@ -47,12 +48,16 @@ export default function ChatApp() {
   const pushToast = useDesktopStore((s) => s.pushToast);
   const [active, setActive] = useState<ContactId | "lounge">(() => unreadChat(game)[0]?.contact ?? "boyu");
   const [typing, setTyping] = useState(false);
+  const phone = usePhone();
+  // on a phone: the contact list first, then one conversation
+  const [inList, setInList] = useState(true);
+  const listed = phone && inList;
   const [attempts, setAttempts] = useState<{ msg: string; choice: string }[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const contact = CONTACTS.find((c) => c.id === active) ?? CONTACTS[0];
   const thread = active === "lounge" ? [] : visibleChat(game, active);
-  const unseen = thread.filter((m) => !game.flags[seenFlag(m.id)]);
+  const unseen = listed ? [] : thread.filter((m) => !game.flags[seenFlag(m.id)]);
   const unseenKey = unseen.map((m) => m.id).join(",");
 
   // New messages show a short "typing…" beat before they appear, then count as read.
@@ -94,7 +99,7 @@ export default function ChatApp() {
 
   return (
     <div className="flex h-full text-[#1d2b4d] text-xs select-none">
-      <aside className="w-52 shrink-0 flex flex-col bg-gradient-to-b from-[#eaf2fe] to-[#d9e7fb] border-r border-[#b9cdee]">
+      <aside className={`flex-col bg-gradient-to-b from-[#eaf2fe] to-[#d9e7fb] border-r border-[#b9cdee] ${phone ? (inList ? "flex w-full" : "hidden") : "flex w-52 shrink-0"}`}>
         <div className="flex items-center gap-2 px-3 py-3 border-b border-[#c6d7f2]">
           <span className="w-9 h-9 rounded-full bg-gradient-to-b from-[#ffe48f] to-[#f2b230] border-2 border-white shadow flex items-center justify-center font-bold text-[#7a4a0a]">
             我
@@ -120,6 +125,7 @@ export default function ChatApp() {
                 key={c.id}
                 onClick={() => {
                   setActive(c.id);
+                  setInList(false);
                   setAttempts([]);
                 }}
                 className={`w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left ${
@@ -141,7 +147,10 @@ export default function ChatApp() {
           })}
         </div>
         <button
-          onClick={() => setActive("lounge")}
+          onClick={() => {
+            setActive("lounge");
+            setInList(false);
+          }}
           className={`m-1.5 px-2.5 py-2 rounded-lg text-left border border-[#b9cdee] ${active === "lounge" ? "bg-white" : "hover:bg-white/60"}`}
         >
           <span className="block font-bold text-[12px]">訪客聊天室</span>
@@ -150,16 +159,26 @@ export default function ChatApp() {
       </aside>
 
       {active === "lounge" ? (
-        <section className="flex-1 min-w-0 min-h-0 flex flex-col bg-[#f4f8fe]">
+        <section className={`flex-1 min-w-0 min-h-0 flex-col bg-[#f4f8fe] ${listed ? "hidden" : "flex"}`}>
           <header className="px-4 py-2.5 bg-white border-b border-[#d6e2f5]">
+            {phone && (
+              <button onClick={() => setInList(true)} className="py-1 text-[13px] font-bold text-[#1f5fd6]">
+                ‹ 聯絡人
+              </button>
+            )}
             <div className="font-bold text-[14px]">訪客聊天室</div>
             <div className="text-[#5d7299]">這裡是真的。官網和遊戲裡的訪客看到的是同一個聊天室。</div>
           </header>
           <LiveChat fill />
         </section>
       ) : (
-      <section className="flex-1 min-w-0 flex flex-col bg-[#f4f8fe]">
+      <section className={`flex-1 min-w-0 flex-col bg-[#f4f8fe] ${listed ? "hidden" : "flex"}`}>
         <header className="flex items-center gap-2.5 px-4 py-2.5 bg-white border-b border-[#d6e2f5]">
+          {phone && (
+            <button onClick={() => setInList(true)} aria-label="回聯絡人" className="px-1 text-2xl leading-none text-[#1f5fd6]">
+              ‹
+            </button>
+          )}
           <Avatar c={contact} size={38} />
           <div className="min-w-0">
             <div className="font-bold text-[14px]">{contact.name}</div>

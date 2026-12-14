@@ -389,3 +389,8 @@ body {
   backdrop-filter: blur(14px) saturate(1.5);
 }
 .site header.luna-bar { box-shadow: 0 1px 0 rgba(143, 230, 255, 0.55); }
+
+/* 手機上的遊戲 */
+.phone input, .phone textarea, .phone select { font-size: 16px !important; } /* iOS 才不會一點就放大 */
+.phone .toast-host { top: calc(2rem + env(safe-area-inset-top)); bottom: auto; left: 0.5rem; right: 0.5rem; align-items: center; }
+.site.home { overflow-x: clip; }
