@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { storyChapter } from "@/lib/story";
 import { hasProgress, readAutosave, requestNewGame } from "@/lib/saves";
@@ -45,7 +46,7 @@ export default function PlayButton() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {!progress ? (
-        <button onClick={() => router.push("/play")} className={start}>{glyph}開始遊戲</button>
+        <Link href="/play" className={start}>{glyph}開始遊戲</Link>
       ) : confirm ? (
         <>
           <button onClick={startNew} className="play-btn play-danger">確定重新開始</button>
@@ -53,7 +54,7 @@ export default function PlayButton() {
         </>
       ) : (
         <>
-          <button onClick={() => router.push("/play")} className={start}>{glyph}繼續遊戲</button>
+          <Link href="/play" className={start}>{glyph}繼續遊戲</Link>
           <button onClick={() => setConfirm(true)} className={task}>開新遊戲</button>
         </>
       )}
