@@ -58,7 +58,7 @@ export default function PlayButton() {
           <button onClick={() => setConfirm(true)} className={task}>開新遊戲</button>
         </>
       )}
-      <span className="text-sm text-[#13203f] py-1">{note}</span>
+      <span className="text-sm text-[#13203f] bg-white/70 backdrop-blur rounded-full px-3 py-1">{note}</span>
     </div>
   );
 }

@@ -2,10 +2,13 @@ import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
+import NetField from "@/components/site/NetField";
 import HomeDesktop from "@/components/site/HomeDesktop";
 import { CHAPTERS } from "@/lib/site/course";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const TICKER = ["VINS_OS  //  NORTHBAY", "TLS 1.3", "GET /search   200 OK", "R-01  公開商品", "R-02  資料庫錯誤", "R-03  內部備註", "403 Forbidden", "SHA-256", "CASE STATUS  //  調查中"];
 
 const lessons = [
   ["http", "查一本書", "在圖書館輸入書名後，瀏覽器送了什麼給伺服器？"],
@@ -23,55 +26,73 @@ const questions = [
 
 export default function Home() {
   return (
-    <div className="site classroom flex-1 text-[#172e50]">
+    <div className="site home flex-1 flex flex-col">
+      <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
+      <NetField tone="light" />
       <SiteNav />
       <main>
-        <div className="max-w-6xl mx-auto px-4 sm:px-8">
-          <section className="grid gap-6 lg:grid-cols-[1fr_0.92fr] items-center py-7 sm:py-12">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-[#2257ae]">資訊安全概論　／　期中分組作業</p>
-              <h1 className="font-hand font-bold text-[clamp(1.8rem,4.5vw,3.25rem)] leading-[1.3] mt-3 mb-4">搜尋商品時，<br />誰能看見<span className="marker">店內備註</span>？</h1>
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-12 pb-10">
+          <section className="grid gap-5 lg:grid-cols-[auto_1fr] lg:gap-10 items-center mb-7">
+            <div className="text-[#071f56] [text-shadow:0_1px_0_#ffffffbb]">
+              <p className="font-bold tracking-widest text-sm">資安調查遊戲　／　北灣小舖事件</p>
+              <h1 className="font-hand font-bold text-[clamp(1.75rem,9vw,3.65rem)] lg:text-[min(4.65vw,3.65rem)] leading-[1.22] mt-2">
+                駭客入侵？<br />誰洩漏了你的訂單？
+              </h1>
+            </div>
+            <div className="flex flex-col gap-4">
+              <p className="leading-7 text-[#13203f] bg-white/70 backdrop-blur-md rounded-2xl border border-white/70 px-4 py-3">
+                「藤椅一張，兩千四，對嗎？」電話那頭的詐騙集團，連你昨天買了什麼都知道。打開模擬桌面，和同學比對店家的三筆搜尋紀錄，查出網站哪裡出了問題。
+              </p>
               <PlayButton />
             </div>
-            <div className="assignment">
-              <h2 className="font-hand text-2xl font-bold">這週的資安任務</h2>
-              <p>北灣小舖寄來三筆搜尋紀錄。其中一筆多了一行只有店員才能看的備註。光憑這一行，能確定顧客資料外流了嗎？</p>
-              <p>在 VINS_OS 模擬桌面裡，和同學一起讀信、查資料，再把你們的判斷寫進報告。</p>
-              <div className="flex gap-6 text-[#174da0] font-bold underline underline-offset-4"><Link href="/how-to-play">遊戲操作說明</Link><Link href="/story">人物與背景</Link></div>
-            </div>
           </section>
-          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 mb-3">
-            <h2 className="text-xl font-bold">課前試玩</h2>
-            <p className="text-sm">在終端機按「查詢圖書館」，看看哪些書符合關鍵字。</p>
-          </div>
-          <div className="practice-desk" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }}>
+          <div className="practice-desk">
             <HomeDesktop />
           </div>
-          <section className="my-12 sm:my-16 grid md:grid-cols-[1fr_2fr] gap-5">
-            <div>
-              <h2 className="font-hand text-3xl font-bold mb-3">隨堂講義</h2>
-              <p>依照遊戲進度，選一題來讀。</p>
-              <Link className="inline-block py-3 text-[#174da0] font-bold underline underline-offset-4" href="/learn">全部 {CHAPTERS.length} 篇講義 →</Link>
-            </div>
-            <ol className="border-t border-[#abbfd9]">
-              {lessons.map(([id, title, question], i) => (
-                <li key={id}><Link href={`/learn#${id}`} className="flex gap-4 items-baseline py-4 border-b border-[#abbfd9] hover:bg-white">
-                  <span className="font-mono text-[#2257ae]">0{i+1}</span>
-                  <div className="flex-1"><strong className="text-lg">{title}</strong><p className="mt-1 leading-7">{question}</p></div>
-                  <span aria-hidden>↗</span>
-                </Link></li>
+        </div>
+
+        <div aria-hidden className="ticker font-mono text-sm text-[#8fe6ff]">
+          <div>
+            {[...TICKER, ...TICKER].map((t, i) => <span key={i}>{t}</span>)}
+          </div>
+        </div>
+
+        <div className="flow mt-6">
+          <div className="max-w-6xl mx-auto px-5 pt-12 sm:pt-20 pb-12">
+            <section className="flow-sec grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                ["/how-to-play", "玩法說明", "先熟悉桌面和任務提示"],
+                ["/story", "故事背景", "認識組員和北灣小舖"],
+                ["/quiz", "隨堂測驗", "檢查這堂課學會了什麼"],
+                ["/board", "留言板", "和其他同學討論線索"],
+              ].map(([href, title, note]) => (
+                <Link key={href} href={href} className="frost bg-white/60 p-5 flex flex-col gap-2">
+                  <h2 className="font-hand text-2xl font-bold text-[#0b3fa8]">{title}</h2>
+                  <span>{note} →</span>
+                </Link>
               ))}
-            </ol>
-          </section>
-          <nav aria-label="課後活動" className="flex flex-wrap gap-x-6 items-center py-3 px-5 rounded-lg bg-[#dcedff] font-bold">
-            <h2 className="mr-auto">下課前</h2>
-            <Link className="py-3 underline underline-offset-4" href="/quiz">做隨堂測驗</Link>
-            <Link className="py-3 underline underline-offset-4" href="/board">到留言板提問</Link>
-          </nav>
-          <section className="my-12 sm:my-16 grid md:grid-cols-[1fr_2fr] gap-5">
-            <h2 className="font-hand text-3xl font-bold">常見問題</h2>
-            <div>{questions.map(([q,a]) => <details key={q} className="border-b border-[#abbfd9]"><summary className="cursor-pointer py-4 font-bold">{q}</summary><p className="pb-5 leading-8">{a}</p></details>)}</div>
-          </section>
+            </section>
+            <section className="flow-sec grid md:grid-cols-[1fr_2fr] gap-5">
+              <div>
+                <h2 className="font-hand text-3xl font-bold mb-3">隨堂講義</h2>
+                <p>依照遊戲進度，選一題來讀。</p>
+                <Link className="inline-block py-3 text-[#174da0] font-bold underline underline-offset-4" href="/learn">全部 {CHAPTERS.length} 篇講義 →</Link>
+              </div>
+              <ol className="border-t border-[#abbfd9]">
+                {lessons.map(([id, title, question], i) => (
+                  <li key={id}><Link href={`/learn#${id}`} className="flex gap-4 items-baseline py-4 border-b border-[#abbfd9] hover:bg-white">
+                    <span className="font-mono text-[#2257ae]">0{i+1}</span>
+                    <div className="flex-1"><strong className="text-lg">{title}</strong><p className="mt-1 leading-7">{question}</p></div>
+                    <span aria-hidden>↗</span>
+                  </Link></li>
+                ))}
+              </ol>
+            </section>
+            <section className="flow-sec grid md:grid-cols-[1fr_2fr] gap-5">
+              <h2 className="font-hand text-3xl font-bold">常見問題</h2>
+              <div>{questions.map(([q,a]) => <details key={q} className="border-b border-[#abbfd9]"><summary className="cursor-pointer py-4 font-bold">{q}</summary><p className="pb-5 leading-8">{a}</p></details>)}</div>
+            </section>
+          </div>
         </div>
       </main>
       <SiteFooter />
