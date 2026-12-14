@@ -381,3 +381,21 @@ body {
 .ticker > div { display: inline-flex; gap: 2.5rem; padding: 0.55rem 1.25rem; animation: ticker 28s linear infinite; }
 @keyframes ticker { to { translate: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .ticker > div { animation: none; } }
+
+/* 網站的藍:半透明的漸層玻璃,底邊一道流動的青光。遊戲裡的視窗不受影響 */
+.site header.luna-bar {
+  background: linear-gradient(105deg, rgba(10, 22, 66, 0.78), rgba(28, 74, 178, 0.6) 45%, rgba(20, 160, 205, 0.55) 75%, rgba(96, 92, 220, 0.6));
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 8px 28px -12px rgba(20, 110, 220, 0.6);
+}
+.site header.luna-bar::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #6ff3ff, #b9a6ff, transparent) 0 0 / 50% 100%;
+  animation: bar-glow 5s linear infinite;
+}
+@keyframes bar-glow { from { background-position: -100% 0; } to { background-position: 100% 0; } }
+.site.home .luna-bar:not(header) {
+  background: linear-gradient(105deg, rgba(14, 36, 100, 0.86), rgba(36, 96, 205, 0.76) 55%, rgba(32, 168, 208, 0.74));
+  backdrop-filter: blur(10px);
+}
+@media (prefers-reduced-motion: reduce) { .site header.luna-bar::after { animation: none; } }
