@@ -17,7 +17,7 @@ import { useStoryHint } from "./StoryGuideNote";
 
 // The first page holds what the story sends you to; the rest follow.
 const FIRST: AppId[] = ["mail", "chat", "browser", "terminal", "gigs", "folder", "knowledge", "assistant", "notes", "store", "settings", "trash"];
-const PER_PAGE = 12; // three rows of four
+const PER_PAGE = 9; // three rows of three, so a new player already has two pages
 
 function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; tour: boolean }) {
   const badge = useDesktopStore((s) => (id === "chat" ? unreadChat(s.game).length : 0));
@@ -36,7 +36,7 @@ function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; to
   );
 }
 
-// Three rows of four per page. Swiping is read from the pointer, so it works with
+// Three rows of three per page. Swiping is read from the pointer, so it works with
 // a finger and with a mouse alike.
 function Pager({ ids, onOpen, onSwipeUp, tour = false, className = "", children }: { ids: AppId[]; onOpen: (id: AppId) => void; onSwipeUp?: () => void; tour?: boolean; className?: string; children?: React.ReactNode }) {
   const [page, setPage] = useState(0);
@@ -63,7 +63,7 @@ function Pager({ ids, onOpen, onSwipeUp, tour = false, className = "", children 
       <div className="shrink-0 overflow-hidden">
         <div className="flex transition-transform duration-300 ease-out" style={{ transform: `translateX(-${current * 100}%)` }}>
           {Array.from({ length: count }, (_, i) => (
-            <div key={i} inert={i !== current} className="w-full shrink-0 grid grid-cols-4 grid-rows-[repeat(3,4.25rem)] gap-y-3 landscape:gap-y-0 justify-items-center content-start px-4 pt-1">
+            <div key={i} inert={i !== current} className="w-full shrink-0 grid grid-cols-3 grid-rows-[repeat(3,4.25rem)] gap-y-3 landscape:gap-y-0 justify-items-center content-start px-6 pt-1">
               {ids.slice(i * PER_PAGE, (i + 1) * PER_PAGE).map((id) => (
                 <Icon key={id} id={id} onOpen={onOpen} tour={tour} />
               ))}
