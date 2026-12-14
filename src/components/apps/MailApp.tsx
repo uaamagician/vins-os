@@ -97,12 +97,12 @@ export default function MailApp() {
             className="w-full bg-white border border-[#c9d8f5] rounded-full px-3 py-1 text-xs outline-none focus:border-[#3f8cff] placeholder:text-[#9aabc8]"
           />
         </div>
-        <div className="flex flex-wrap gap-1 px-2 py-1.5 border-b border-[#dbe6fb]">
+        <div className="flex overflow-x-auto shrink-0 gap-1 px-2 py-1.5 border-b border-[#dbe6fb]">
           {tags.map((t) => (
             <button
               key={t}
               onClick={() => setFilter(t)}
-              className={`px-2 py-0.5 rounded-full text-[10px] ${
+              className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] ${
                 filter === t ? "bg-[var(--accent)] text-white" : "text-[#6b7ba0] hover:bg-[#e9f0fc]"
               }`}
             >
@@ -136,7 +136,7 @@ export default function MailApp() {
         </div>
       </div>
 
-      <div className={`flex-1 min-w-0 p-4 overflow-y-auto ${phone && !current ? "hidden" : ""}`}>
+      <div key={current?.id ?? "inbox"} className={`flex-1 min-w-0 p-4 overflow-y-auto ${phone && !current ? "hidden" : ""}`}>
         {phone && (
           <button onClick={() => useDesktopStore.setState((s) => ({ appArgs: { ...s.appArgs, mail: undefined } }))} className="mb-2 py-1 text-[13px] font-bold text-[#1f5fd6]">
             ‹ 收件匣
@@ -146,10 +146,10 @@ export default function MailApp() {
           <div key={current.id} className="vins-slide-in">
             <div className="rounded-2xl bg-white border border-[#e3ebfb] shadow-sm p-4">
               <div className="flex items-center gap-2 mb-1.5">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] ${TAG_STYLE[current.tag]}`}>{current.tag}</span>
-                <span className="text-xs text-[#6b7ba0] truncate">
+                <span className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] ${TAG_STYLE[current.tag]}`}>{current.tag}</span>
+                <span className="text-xs text-[#526487] break-all">
                   來自:{current.from}
-                  {current.address && <span className="text-[#8a97b8]"> &lt;{current.address}&gt;</span>}
+                  {current.address && <span className="text-[#526487]"> &lt;{current.address}&gt;</span>}
                 </span>
               </div>
               <div className="font-bold mb-3 text-base">{current.subject}</div>
@@ -191,7 +191,7 @@ export default function MailApp() {
                   </div>
                 ) : (
                   <div className="flex flex-col gap-1.5">
-                    <div className="text-[#6b7ba0] text-xs mb-1">回覆:(選擇後無法更改)</div>
+                    <div className="text-[#6b7ba0] text-xs mb-1">選擇回覆後就會寄出，無法更改。</div>
                     {current.replyOptions.map((o) => (
                       <button
                         key={o.id}

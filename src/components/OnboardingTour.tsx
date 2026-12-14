@@ -27,7 +27,7 @@ const CHAPTER_INTRO: Record<number, { title: string; body: (n: number) => string
   1: {
     title: "這是你這學期的電腦",
     body: (n) =>
-      `不先介紹按鈕,直接做第一件事:跟組員把期中報告的題目定下來。\n\n一共 ${n} 步,下面是會用到的 app。每一步要點的圖示會用黃框標出來,做完會自動往下。`,
+      `先和柏宇討論期中報告的題目。\n\n一共 ${n} 步,下面是會用到的 app。每一步要點的圖示會用黃框標出來,做完會自動往下。`,
   },
   2: {
     title: "練習靶場:第一次真正的 SQL Injection",
@@ -37,11 +37,11 @@ const CHAPTER_INTRO: Record<number, { title: string; body: (n: number) => string
   3: {
     title: "北灣小舖:有授權的審查",
     body: (n) =>
-      `店家願意讓你審查搜尋功能。這 ${n} 步會帶你走完確認範圍、動手查、回報結果的完整流程——這次是正式授權的。`,
+      `林姐只同意大家讀她提供的紀錄。這 ${n} 步要釐清哪些是觀察結果，哪些還需要工程師查證。`,
   },
   4: {
-    title: "結案:報告、釣魚、事件應變",
-    body: (n) => `學期快結束了。這 ${n} 步會把報告交出去,也補上釣魚信辨識和帳號被盜之後怎麼辦。`,
+    title: "整理報告",
+    body: (n) => `再 ${n} 步就可以交件。先讀助教的提醒，再回信確認小組的結論。`,
   },
 };
 
@@ -56,7 +56,7 @@ const CHAPTER_OUTRO: Record<number, { title: string; body: string }> = {
   },
   3: {
     title: "審查告一段落",
-    body: "搜尋功能的問題找到了,報告也寄出去了。之後就是學期末的收尾:把報告交出去、處理生活裡大大小小的事。",
+    body: "把查證結果交給組員，記得註明哪些問題還要等店家確認。",
   },
   4: {
     title: "這學期到這裡",
@@ -96,7 +96,7 @@ export default function OnboardingTour() {
   const openApp = useDesktopStore((s) => s.openApp);
   const game = useDesktopStore((s) => s.game);
   const windows = useDesktopStore((s) => s.windows);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(1);
   const phone = usePhone();
   // The step the player stepped back onto. Going back never auto-skips forward again.
   const [cameBack, setCameBack] = useState<number | null>(null);
@@ -124,7 +124,7 @@ export default function OnboardingTour() {
   };
 
   const chapter = storyChapter(game);
-  const quest = questSteps(chapter);
+  const quest = questSteps(chapter, game);
   const tourDone = game.flags[`tour_done_${chapter}`] === true;
 
   const intro = CHAPTER_INTRO[chapter] ?? CHAPTER_INTRO[1];
@@ -137,11 +137,11 @@ export default function OnboardingTour() {
   ];
 
   useEffect(() => {
-    if (loaded && !tourDone && !autoTriggeredChapters.current.has(chapter)) {
+    if (!phone && loaded && !tourDone && !autoTriggeredChapters.current.has(chapter)) {
       autoTriggeredChapters.current.add(chapter);
       setTourOpen(true);
     }
-  }, [loaded, tourDone, chapter, setTourOpen]);
+  }, [phone, loaded, tourDone, chapter, setTourOpen]);
 
   const [prevTourOpen, setPrevTourOpen] = useState(tourOpen);
   const [prevChapter, setPrevChapter] = useState(chapter);
@@ -149,12 +149,12 @@ export default function OnboardingTour() {
     setPrevTourOpen(tourOpen);
     setPrevChapter(chapter);
     if (tourOpen) {
-      setI(0);
+      setI(1);
       setCameBack(null);
     }
   }
 
-  const step = STEPS[i];
+  const step = STEPS[Math.min(i, STEPS.length - 1)];
 
   function finish() {
     setTourOpen(false);
@@ -201,8 +201,8 @@ export default function OnboardingTour() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tourOpen, i]);
 
-  const rect = useRect(step?.target ?? null, tourOpen);
-  if (!loaded || !tourOpen || !step) return null;
+  const rect = useRect(step?.target ?? null, tourOpen && !phone);
+  if (phone || !loaded || !tourOpen || !step || !quest.length) return null;
 
   const questIndex = quest.findIndex((q) => q.id === step.key);
   const appOpen = !!step.app && windows.some((w) => w.appId === step.app && !w.minimized);
@@ -225,19 +225,12 @@ export default function OnboardingTour() {
   const vw = typeof window === "undefined" ? 1280 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
   const cardW = Math.min(340, vw - 16);
-  // A phone app fills the screen, so the card steps aside; the strip under the
-  // app's title bar carries the hint meanwhile.
-  if (phone && busy && step.done) return null;
-
   // Next to the icon while the player still has to open it; tucked in the
   // bottom-right corner once the app is open so it never covers the work.
   let pos: React.CSSProperties;
   let tail = false;
   if (!step.target) {
     pos = { left: vw / 2 - cardW / 2, top: Math.max(24, vh / 2 - 150) };
-  } else if (phone) {
-    // stay clear of the icon: dock icons get the card above, the rest below
-    pos = rect && rect.top < vh / 2 ? { left: 8, bottom: 100 } : { left: 8, top: 36 };
   } else if (rect && !appOpen && !busy) {
     tail = true;
     pos = { left: Math.min(rect.right + 16, vw - cardW - 12), top: Math.min(Math.max(12, rect.top - 4), vh - 300) };
@@ -292,7 +285,7 @@ export default function OnboardingTour() {
               <div className="font-bold text-[15px] leading-snug text-[#10254d]">{step.title}</div>
             </div>
           </div>
-          <p className="px-3.5 pt-2 text-[12.5px] leading-[1.75] whitespace-pre-line text-[#33425f]">{phone ? step.body.replace(/雙擊/g, "點一下").replace(/桌面上的/g, "主畫面上的") : step.body}</p>
+          <p className="px-3.5 pt-2 text-[12.5px] leading-[1.75] whitespace-pre-line text-[#33425f]">{step.body}</p>
 
           {step.key !== "outro" && (
             <div className="mx-3.5 mt-3 flex items-center">

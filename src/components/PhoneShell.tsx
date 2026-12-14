@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
 import { APP_META, type AppId } from "@/lib/types";
+import { visibleMails } from "@/lib/story";
 import { unreadChat } from "@/lib/chat";
 import { useMusic } from "@/lib/music";
 import AppTile from "./AppTile";
@@ -20,7 +21,7 @@ const FIRST: AppId[] = ["mail", "chat", "browser", "terminal", "gigs", "folder",
 const PER_PAGE = 9; // three rows of three, so a new player already has two pages
 
 function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; tour: boolean }) {
-  const badge = useDesktopStore((s) => (id === "chat" ? unreadChat(s.game).length : 0));
+  const badge = useDesktopStore((s) => (id === "chat" ? unreadChat(s.game).length : id === "mail" ? visibleMails(s.game).filter(m => !s.game.readMail.includes(m.id)).length : 0));
   return (
     <button data-tour={tour ? `icon-${id}` : undefined} onClick={() => onOpen(id)} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
       <span className="relative">
@@ -31,7 +32,7 @@ function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; to
           </span>
         )}
       </span>
-      <span className="text-[11px] text-white text-center leading-tight whitespace-nowrap [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">{APP_META[id].label}</span>
+      <span className="text-[13px] font-medium text-white text-center leading-tight whitespace-nowrap [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">{APP_META[id].label}</span>
     </button>
   );
 }
@@ -60,10 +61,10 @@ function Pager({ ids, onOpen, onSwipeUp, tour = false, className = "", children 
       className={`flex flex-col touch-none ${className}`}
     >
       {children}
-      <div className="shrink-0 overflow-hidden">
+      <div className="phone-grid shrink-0 overflow-hidden">
         <div className="flex transition-transform duration-300 ease-out" style={{ transform: `translateX(-${current * 100}%)` }}>
           {Array.from({ length: count }, (_, i) => (
-            <div key={i} inert={i !== current} className="w-full shrink-0 grid grid-cols-3 grid-rows-[repeat(3,4.25rem)] gap-y-3 landscape:gap-y-0 justify-items-center content-start px-6 pt-1">
+            <div key={i} inert={i !== current} className="w-full shrink-0 grid grid-cols-3 grid-rows-[repeat(3,4.75rem)] gap-y-3 landscape:gap-y-0 justify-items-center content-start px-6 pt-1">
               {ids.slice(i * PER_PAGE, (i + 1) * PER_PAGE).map((id) => (
                 <Icon key={id} id={id} onOpen={onOpen} tour={tour} />
               ))}
@@ -71,16 +72,24 @@ function Pager({ ids, onOpen, onSwipeUp, tour = false, className = "", children 
           ))}
         </div>
       </div>
-      <div className="shrink-0 h-6 flex items-center justify-center gap-1">
+      <div className="shrink-0 phone-pages h-11 flex items-center justify-center">
         {count > 1 &&
           Array.from({ length: count }, (_, i) => (
-            <button key={i} aria-label={`第 ${i + 1} 頁`} onClick={() => setPage(i)} className="p-1">
+            <button key={i} aria-label={`第 ${i + 1} 頁`} aria-current={i === current ? "page" : undefined} onClick={() => setPage(i)} className="h-11 w-11 grid place-items-center">
               <span className={`block h-1.5 rounded-full transition-all ${i === current ? "w-5 bg-white" : "w-1.5 bg-white/55"}`} />
             </button>
           ))}
       </div>
     </motion.div>
   );
+}
+
+function PhoneAlert() {
+  const toast = useDesktopStore((s) => s.toasts.at(-1));
+  const dismiss = useDesktopStore((s) => s.dismissToast);
+  return toast ? (
+    <button role="status" onClick={() => dismiss(toast.id)} className="mx-2 truncate text-xs">{toast.text}</button>
+  ) : null;
 }
 
 export default function PhoneShell({ icons }: { icons: AppId[] }) {
@@ -97,8 +106,10 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
   const money = useDesktopStore((s) => s.game.money);
   const playing = useMusic((s) => s.playing);
   const hint = useStoryHint();
+  const selectedMail = useDesktopStore((s) => s.appArgs.mail);
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
+  const [guide, setGuide] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const barSwiped = useRef(false);
 
@@ -139,9 +150,10 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
   }
 
   return (
-    <div className="absolute inset-0 z-[5] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none">
-      <div className="h-7 shrink-0 flex items-center justify-between px-4 text-[12px] font-bold text-white bg-black/25 backdrop-blur-sm">
+    <div className="absolute inset-0 z-[5] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none">
+      <div className="phone-status h-7 shrink-0 flex items-center justify-between px-4 text-[12px] font-bold text-white bg-black/25 backdrop-blur-sm">
         <span className="tabular-nums">{time}</span>
+        <PhoneAlert />
         <span className="flex items-center gap-2">
           {playing && <span aria-label="正在播放音樂">🎵</span>}
           <RiskMeter risk={risk} className="w-10" />
@@ -149,19 +161,20 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
         </span>
       </div>
 
-      <Pager ids={ordered} onOpen={open} onSwipeUp={() => setDrawer(true)} tour className={`flex-1 min-h-0 ${active || switching ? "hidden" : ""}`}>
-        <div className="flex-1 min-h-0 overflow-hidden px-4 pt-6 landscape:pt-1 [@media(max-height:700px)]:pt-3">
-          <div className="mb-4 text-center text-white [text-shadow:0_1px_8px_rgba(10,40,90,0.55)] landscape:hidden [@media(max-height:700px)]:hidden">
-            <div className="text-[64px] leading-none font-light tabular-nums">{time}</div>
-            <div className="mt-1 text-[13px]">{date}</div>
+      <Pager ids={ordered} onOpen={open} onSwipeUp={() => setDrawer(true)} tour className={`phone-home flex-1 min-h-0 ${active || switching ? "hidden" : ""}`}>
+        <div className="phone-summary flex-1 min-h-0 px-4 flex flex-col justify-evenly">
+          <div className="phone-clock text-center text-white [text-shadow:0_1px_8px_rgba(10,40,90,0.75)]">
+            <div className="text-[58px] leading-none font-light tabular-nums">{time}</div>
+            <div className="mt-1 text-sm">{date}</div>
           </div>
           {hint && (
-            <button data-tour="story-note" onClick={hint.go} className="w-full text-left rounded-2xl bg-white/75 backdrop-blur-md border border-white/70 px-4 py-3 landscape:py-1.5 text-[#13306b] shadow-lg active:scale-[0.98]">
-              <span className="flex justify-between text-[11px] font-bold">
-                <span>🧭 下一步</span>
-                <span className="opacity-70">{hint.title}</span>
+            <button data-tour="story-note" onClick={hint.go} className="w-full text-left rounded-2xl bg-white/95 border border-white px-4 py-3 text-[#13306b] shadow-lg active:scale-[0.98]">
+              <span className="flex justify-between text-xs font-bold text-[#285ba6]">
+                <span>{hint.title} {hint.quest && ` · ${hint.quest.index}/${hint.quest.total}`}</span>
+                <span>下一步 →</span>
               </span>
-              <span className="mt-1 block text-[13px] leading-5 line-clamp-2 landscape:line-clamp-1">{hint.hint}</span>
+              <span className="mt-1 block text-base font-bold">{hint.quest?.step.title ?? hint.hint}</span>
+              {hint.quest && <span className="phone-description mt-1 block text-sm leading-5 break-all line-clamp-2">{hint.hint}</span>}
             </button>
           )}
         </div>
@@ -180,7 +193,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="absolute inset-x-0 bottom-[calc(1.75rem+env(safe-area-inset-bottom))] z-20 rounded-t-[28px] bg-[#0d1f4d]/85 backdrop-blur-2xl border-t border-white/30"
+            className="absolute inset-x-0 bottom-[calc(3rem+env(safe-area-inset-bottom))] max-h-[75%] overflow-y-auto z-20 rounded-t-[28px] bg-[#0d1f4d]/85 backdrop-blur-2xl border-t border-white/30"
           >
             {/* drag the grip down to put the sheet away */}
             <motion.button onPanEnd={(_, info) => info.offset.y > 30 && setDrawer(false)} onClick={() => setDrawer(false)} aria-label="收起" className="block w-full touch-none pt-2.5 pb-3">
@@ -215,12 +228,13 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
       >
         {windows.map((w) => {
           const name = APP_META[w.appId].label;
+          const here = hint?.quest?.step.app === w.appId && (!hint.quest.step.mailId || selectedMail === hint.quest.step.mailId);
           return (
             <div key={w.id} data-card={w.id} className={switching ? "w-full h-[76%] shrink-0 snap-center flex flex-col gap-2" : w.id === active?.id ? "flex-1 min-h-0 flex flex-col" : "hidden"}>
               {switching && (
                 <div className="shrink-0 flex items-center justify-between text-white text-[13px] font-bold">
                   <span>{name}</span>
-                  <button onClick={() => closeWindow(w.id)} aria-label={`關閉${name}`} className="h-7 w-7 rounded-full bg-white/20">
+                  <button onClick={() => closeWindow(w.id)} aria-label={`關閉${name}`} className="h-10 w-10 rounded-full bg-white/20">
                     ✕
                   </button>
                 </div>
@@ -232,18 +246,25 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
                   className={`flex flex-col bg-[#f3f7ff] text-[#1d2b4d] select-text ${switching ? "absolute top-0 left-0 origin-top-left w-[151.5%] h-[151.5%] scale-[0.66]" : "flex-1 min-h-0 vins-slide-in"}`}
                 >
                   <header className="h-11 shrink-0 grid grid-cols-[5rem_1fr_5rem] items-center t-title text-white">
-                    <button onClick={goHome} className="h-full text-left pl-3 text-[13px]">
+                    <button onClick={() => { setGuide(false); goHome(); }} className="h-full text-left pl-3 text-[13px]">
                       ‹ 主畫面
                     </button>
                     <span className="text-center text-sm font-bold truncate">{name}</span>
+                    <button onClick={() => closeWindow(w.id)} className="h-full text-sm">關閉</button>
                   </header>
                   {hint && (
-                    <button onClick={hint.go} className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-left text-[11.5px] bg-[#d9f3ff] text-[#174a63] border-b border-[#9fd6ef]">
-                      <span className="font-bold shrink-0">🧭</span>
-                      <span className="truncate">{hint.hint}</span>
-                    </button>
+                    <div className="phone-hint flex shrink-0 items-stretch bg-[#eaf3ff] text-[#174581] border-b border-[#c0d4eb]">
+                      <button onClick={() => setGuide(!guide)} aria-expanded={guide} className="flex-1 min-w-0 px-3 text-left text-sm py-2 truncate">
+                        <strong>{hint.quest ? `${hint.quest.index}/${hint.quest.total}　` : ""}</strong>
+                        {hint.quest?.step.title ?? hint.hint} {guide ? "⌃" : "⌄"}
+                      </button>
+                      <button onClick={() => { if (here) setGuide(!guide); else { setGuide(false); hint.go(); } }} className="shrink-0 border-l border-[#c0d4eb] px-4 font-bold text-sm">{here ? (guide ? "收起" : "提示") : "前往 →"}</button>
+                    </div>
                   )}
-                  <div className="flex-1 min-h-0 overflow-auto">
+                  {guide && hint && <p className="shrink-0 max-h-[25%] overflow-y-auto px-4 py-3 bg-white text-sm leading-6 break-words whitespace-pre-line">
+                    {(hint.quest && (hint.quest.chapter === 1 || hint.quest.step.app === "mail") ? hint.quest.step.body : hint.hint).replace(/雙擊/g, "點一下").replace(/桌面上的/g, "主畫面上的")}
+                  </p>}
+                  <div data-app={w.appId} className="phone-app flex-1 min-h-0 overflow-auto">
                     <AppRenderer appId={w.appId} />
                   </div>
                 </section>
@@ -264,22 +285,21 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
         })}
       </div>
 
-      {switching && (
-        <button onClick={goHome} className="shrink-0 py-2 bg-[#06122e]/70 text-white text-[13px]">
-          回主畫面
-        </button>
-      )}
-
-      <motion.button
-        onPointerDownCapture={() => (barSwiped.current = false)}
-        onPanStart={() => (barSwiped.current = true)}
-        onPanEnd={(_, info) => info.offset.y < -20 && pullBar()}
-        onClick={() => !barSwiped.current && tapBar()}
-        aria-label="切換 app"
-        className="relative z-30 h-7 shrink-0 flex items-center justify-center bg-[#0f1c3d] touch-none"
-      >
-        <span className="block h-1.5 w-32 rounded-full bg-white/90" />
-      </motion.button>
+      <nav aria-label="遊戲操作" className="phone-dock relative z-30 h-12 shrink-0 grid grid-cols-3 text-sm font-bold text-white bg-[#112749]/95">
+        <button onClick={() => { setDrawer(false); setGuide(false); goHome(); }}>主畫面</button>
+        <motion.button
+          onPointerDownCapture={() => (barSwiped.current = false)}
+          onPanStart={() => (barSwiped.current = true)}
+          onPanEnd={(_, info) => info.offset.y < -20 && pullBar()}
+          onClick={() => !barSwiped.current && tapBar()}
+          aria-label="切換 app"
+          className="flex flex-col gap-1 items-center justify-center touch-none"
+        >
+          <span className="block h-1 w-12 rounded-full bg-white/80" />
+          切換程式 {windows.length || ""}
+        </motion.button>
+        <button onClick={() => { setGuide(false); open("notes"); }}>任務清單</button>
+      </nav>
     </div>
   );
 }

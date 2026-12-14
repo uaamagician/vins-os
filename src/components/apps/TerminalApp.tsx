@@ -409,8 +409,9 @@ export default function TerminalApp() {
             setSel(0);
           }}
           onKeyDown={handleKey}
-          className="flex-1 bg-transparent outline-none"
-          autoFocus
+          className="min-w-0 flex-1 bg-transparent outline-none"
+          aria-label="輸入指令"
+          autoFocus={typeof window !== "undefined" && matchMedia("(pointer:fine)").matches}
           spellCheck={false}
         />
       </div>

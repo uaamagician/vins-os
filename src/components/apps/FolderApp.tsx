@@ -125,7 +125,7 @@ export default function FolderApp() {
 
   return (
     <div className="flex h-full text-xs bg-[#f4f8ff] text-[#1d2b4d]">
-      <div className="w-32 shrink-0 border-r border-[#c9d8f5] bg-[#e6eefc] p-2 space-y-0.5">
+      <div className="folder-nav w-32 shrink-0 border-r border-[#c9d8f5] bg-[#e6eefc] p-2 space-y-0.5">
         <div className="px-2 py-1 text-[10px] font-bold text-[#6b7ba0]">我的電腦</div>
         {FOLDERS.map((name) => {
           const n = available.filter((f) => f.folder === name && !trash.includes(f.name)).length;
@@ -198,12 +198,13 @@ export default function FolderApp() {
         </div>
 
         {current && (
-          <div className="border-t border-[#c9d8f5] bg-white p-3 flex flex-col gap-2 max-h-[45%]">
+          <div className="folder-preview border-t border-[#c9d8f5] bg-white p-3 flex flex-col gap-2 max-h-[45%]">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="font-medium truncate">{current.name}</div>
                 <div className="text-[#8a97b8]">{current.size}</div>
               </div>
+              <button className="folder-back hidden" onClick={() => setSelected(null)}>回清單</button>
               <button
                 onClick={() => moveToTrash(current.name)}
                 className="shrink-0 px-2.5 py-1 rounded-md border border-[#9db8ea] bg-gradient-to-b from-white to-[#e3ecfb] hover:brightness-95"

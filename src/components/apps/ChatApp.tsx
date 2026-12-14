@@ -54,12 +54,13 @@ export default function ChatApp() {
   const listed = phone && inList;
   // a preview in the switcher must not count as reading
   const previewing = useDesktopStore((s) => s.switching);
+  const foreground = useDesktopStore((s) => s.windows.filter((w) => !w.minimized).sort((a,b) => b.zIndex - a.zIndex)[0]?.appId === "chat");
   const [attempts, setAttempts] = useState<{ msg: string; choice: string }[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const contact = CONTACTS.find((c) => c.id === active) ?? CONTACTS[0];
   const thread = active === "lounge" ? [] : visibleChat(game, active);
-  const unseen = listed || previewing ? [] : thread.filter((m) => !game.flags[seenFlag(m.id)]);
+  const unseen = listed || previewing || (phone && !foreground) ? [] : thread.filter((m) => !game.flags[seenFlag(m.id)]);
   const unseenKey = unseen.map((m) => m.id).join(",");
 
   // New messages show a short "typing…" beat before they appear, then count as read.

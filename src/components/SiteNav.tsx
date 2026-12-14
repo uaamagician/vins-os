@@ -27,8 +27,8 @@ export default function SiteNav() {
         </div>
 
         <details className="lg:hidden relative">
-          <summary className="list-none cursor-pointer task-btn rounded-md px-3 py-1.5 [&::-webkit-details-marker]:hidden">選單</summary>
-          <div className="absolute right-0 mt-2 w-48 rounded-lg overflow-hidden bg-white text-[var(--ink,#13203f)] shadow-xl border border-[#9db8ea]">
+          <summary className="list-none cursor-pointer task-btn rounded-md px-4 py-2.5 [&::-webkit-details-marker]:hidden">選單</summary>
+          <div className="absolute right-0 mt-2 w-56 max-h-[calc(100dvh-5rem)] rounded-lg overflow-y-auto overscroll-contain bg-white text-[var(--ink,#13203f)] shadow-xl border border-[#9db8ea]">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="block px-4 py-3 border-b border-[#e3ebfb] hover:bg-[#eef4fc]">
                 {l.label}

@@ -59,8 +59,13 @@ export default function HowToPlayPage() {
         <div className="flex flex-col gap-5">
           <h1 className="font-hand fs-1 font-bold text-[#0b3fa8]">玩法說明</h1>
           <p className="leading-8 text-[#4a5878] max-w-prose">
-            登入後你會看到一個模擬桌面。雙擊圖示開啟應用程式,視窗和圖示都可以拖曳、縮小、關閉。
-            第一次進入會有導覽,帶你實際操作到第一章結束;之後隨時可以從左下角的開始選單重看。
+            先到 Wave 聊天讀柏宇的訊息，接著找助教的信。畫面上的「下一步」會跟著你讀過的內容更新。
+          </p>
+          <p className="leading-8 text-[#27365c] max-w-prose">
+            <strong>手機操作　</strong>點圖示開啟程式，左右滑動主畫面換頁。點上方的任務名稱看提示，按「前往」切換到下一個程式。底部的「任務清單」可以查看本章進度。
+          </p>
+          <p className="leading-8 text-[#27365c] max-w-prose">
+            <strong>電腦操作　</strong>雙擊圖示開啟程式，拖曳標題列移動視窗。要重新看導覽，打開左下角的開始選單。
           </p>
         </div>
 

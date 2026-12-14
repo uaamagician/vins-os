@@ -2,7 +2,7 @@ import type { AppId, GameState } from "./types";
 import { seenFlag } from "./chat";
 import { seen as seenPage, KNOWLEDGE } from "./knowledge";
 import { gigDoneFlag } from "./gigs";
-import { storyChapter, endingReached } from "./story";
+import { storyChapter, endingReached, nextStoryMail } from "./story";
 
 // 每一章都是跨 app 任務:玩家在做事的過程中認識桌面,不是先聽一輪介紹。
 // 每一步的 app 跟著故事自然會用到的那個——不是為了湊數硬塞進去的。
@@ -10,6 +10,7 @@ import { storyChapter, endingReached } from "./story";
 export interface QuestStep {
   id: string;
   app: AppId;
+  mailId?: string;
   title: string;
   body: string;
   note: string; // short line for the desktop sticky note
@@ -33,11 +34,12 @@ export const QUESTS: Record<number, QuestStep[]> = {
       app: "chat",
       title: "柏宇傳訊息給你",
       body: "「Wave 聊天」是你跟同學聯絡的地方。雙擊桌面上的圖示打開,看柏宇說了什麼。",
-      note: "打開 Wave 聊天,看柏宇的訊息。",
+      note: "到 Wave 聊天，選擇「陳柏宇」。",
       done: (g) => g.flags[seenFlag("b1")] === true,
     },
     {
       id: "mail",
+      mailId: "m3",
       app: "mail",
       title: "讀助教的信",
       body: "老師、助教和店家寄的正式信件都在「郵件」。打開它,讀「期中小組報告:下週五繳交」。",
@@ -78,6 +80,7 @@ export const QUESTS: Record<number, QuestStep[]> = {
     },
     {
       id: "intro",
+      mailId: "case_intro",
       app: "mail",
       title: "接下期中題目",
       body: "助教寄來「課堂選題|店家願意提供審查紀錄」。在郵件裡打開它,選「把北灣小舖列為期中題目」回覆。",
@@ -137,6 +140,7 @@ export const QUESTS: Record<number, QuestStep[]> = {
     },
     {
       id: "g1mail",
+      mailId: "g1",
       app: "mail",
       title: "讀第 5、6 週講義",
       body: "助教注意到你動手做過練習了,寄來「第 5、6 週講義已開放」的信。打開郵件讀一下。",
@@ -148,11 +152,12 @@ export const QUESTS: Record<number, QuestStep[]> = {
   3: [
     {
       id: "scope",
+      mailId: "case_scope",
       app: "mail",
       title: "確認審查範圍",
-      body: "打開「郵件」,看店長或中間人怎麼接觸你。決定要怎麼參與這次的搜尋功能審查。",
-      note: "去郵件處理北灣小舖的委託聯繫。",
-      done: (g) => f(g, "case_review_open") || f(g, "took_job") || f(g, "case_declined"),
+      body: "林姐說明了哪些紀錄可以看。讀完限制，再決定是否接下審查。",
+      note: "讀林姐的信，確認可以使用哪些資料。",
+      done: (g) => f(g, "case_review_open") || f(g, "case_declined") || f(g, "path_report"),
     },
     {
       id: "blog3",
@@ -223,6 +228,7 @@ export const QUESTS: Record<number, QuestStep[]> = {
   4: [
     {
       id: "m9mail",
+      mailId: "m9",
       app: "mail",
       title: "期中報告:最後提醒",
       body: "打開「郵件」,讀助教的「期中報告:最後提醒」,決定怎麼回覆。",
@@ -247,6 +253,7 @@ export const QUESTS: Record<number, QuestStep[]> = {
     },
     {
       id: "phishmail",
+      mailId: "m16",
       app: "mail",
       title: "處理那封「帳號將停用」的信",
       body: "打開「郵件」,搜尋「停用」,打開「【緊急】您的校園帳號將於 24 小時內停用」。這封就是釣魚信:看寄件人地址的網域(不是學校的),然後在信下面回覆「轉寄給真正的資訊中心」。附件不要下載。",
@@ -280,12 +287,43 @@ export const QUESTS: Record<number, QuestStep[]> = {
   ],
 };
 
-export function questSteps(chapter: number): QuestStep[] {
+const reviewSteps: QuestStep[] = [
+  {
+    id: "records", app: "mail", mailId: "case_review",
+    title: "比對三筆搜尋紀錄",
+    note: "讀阿哲的信，找出哪一筆出現了內部資料。",
+    body: "只看店家提供的紀錄。哪一筆只顯示錯誤？哪一筆真的出現不該公開的內容？回信時把兩者分開。",
+    done: (g) => !!(g.flags.path_report || g.flags.repair_handoff),
+  },
+  {
+    id: "verify", app: "mail", mailId: "case_verify",
+    title: "核對修補結果",
+    note: "回覆阿哲的複查信，說明還有哪些事待查。",
+    body: "把 V-01 到 V-03 和原本的紀錄對照。修補後的測試能回答林姐對過去的疑問嗎？",
+    done: (g) => !!(g.flags.repair_verified || g.flags.repair_handoff),
+  },
+];
+
+export function questSteps(chapter: number, g: GameState): QuestStep[] {
+  if (chapter === 3 && (g.flags.case_review_open || g.flags.path_report)) {
+    return [QUESTS[3][0], ...reviewSteps];
+  }
+  if (chapter === 2 && (g.flags.case_invited || g.flags.took_job)) {
+    return [...QUESTS[2], QUESTS[3][0]];
+  }
+  if (chapter === 4) {
+    if (endingReached(g)) return [];
+    // Keep the report reachable even when the student declined the case.
+    const final = QUESTS[4].find((s) => s.id === "ending")!;
+    const close = nextStoryMail(g);
+    return [QUESTS[4][0], { ...final, mailId: close?.id }];
+  }
   return QUESTS[chapter] ?? [];
 }
 
-export function activeQuest(g: GameState): { chapter: number; step: QuestStep } | undefined {
+export function activeQuest(g: GameState) {
   const chapter = storyChapter(g);
-  const step = questSteps(chapter).find((s) => !s.done(g));
-  return step ? { chapter, step } : undefined;
+  const steps = questSteps(chapter, g);
+  const step = steps.find((s) => !s.done(g));
+  return step ? { chapter, step, index: steps.indexOf(step) + 1, total: steps.length } : undefined;
 }

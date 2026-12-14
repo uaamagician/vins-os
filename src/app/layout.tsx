@@ -23,10 +23,10 @@ const wenkai = LXGW_WenKai_TC({
 
 export const metadata: Metadata = {
   title: "VINS_OS",
-  description: "在一台假的電腦上學 SQL Injection 的資安敘事遊戲",
+  description: "資安課堂遊戲。跟同學一起讀搜尋紀錄、核對權限，完成北灣小舖的調查報告。",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

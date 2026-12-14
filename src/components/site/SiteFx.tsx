@@ -11,7 +11,7 @@ export default function SiteFx() {
   const path = usePathname();
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.querySelector(".classroom") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const running = new Map<Text, { id: ReturnType<typeof setInterval>; text: string }>();
 
     // 只改文字節點的內容,不動 DOM 結構,React 之後照常更新

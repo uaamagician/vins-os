@@ -243,7 +243,7 @@ export default function Desktop() {
           <OnboardingTour />
           <ChapterCard />
           <MusicEngine />
-          <ChatWatcher />
+          {!phone && <ChatWatcher />}
           <ToastHost />
           <ContextMenu />
         </>

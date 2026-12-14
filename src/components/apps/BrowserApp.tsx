@@ -358,7 +358,7 @@ export default function BrowserApp() {
           ⌂
         </button>
         <div
-          className="flex-1 flex items-center gap-2 rounded-md px-2 h-8 mx-0.5 border"
+          className="min-w-0 flex-1 flex items-center gap-2 rounded-md px-2 h-8 mx-0.5 border"
           style={{ background: c.field, borderColor: c.fieldLine }}
         >
           <SiteGlyph site={site} size={16} />
@@ -368,7 +368,7 @@ export default function BrowserApp() {
             defaultValue={isSearch ? `${query}` : url}
             onKeyDown={(e) => e.key === "Enter" && goFromBar()}
             onFocus={(e) => e.currentTarget.select()}
-            className="flex-1 bg-transparent text-xs outline-none"
+            className="min-w-0 flex-1 bg-transparent text-xs outline-none"
             style={{ color: c.text }}
             placeholder="輸入網址或搜尋關鍵字"
           />
@@ -382,7 +382,7 @@ export default function BrowserApp() {
       </div>
 
       {prefs.showBookmarks && (
-        <div className="flex items-center gap-0.5 px-2 py-1 overflow-x-auto" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
+        <div className="shrink-0 flex items-center gap-0.5 px-2 py-1 overflow-x-auto" style={{ background: c.bar, borderBottom: `1px solid ${c.line}` }}>
           {BOOKMARKS.map((b) => (
             <button
               key={b.url}
@@ -433,11 +433,11 @@ export default function BrowserApp() {
               <input
                 onKeyDown={(e) => e.key === "Enter" && go(e.currentTarget.value)}
                 placeholder="搜尋 Wave…"
-                className="flex-1 px-4 py-2.5 text-sm outline-none text-[#1d2638]"
+                className="min-w-0 flex-1 px-4 py-2.5 text-sm outline-none text-[#1d2638]"
               />
               <span className="px-4 flex items-center text-white bg-gradient-to-b from-[#4b95ff] to-[#1d56d0] text-xs font-bold">搜尋</span>
             </div>
-            <div className="grid grid-cols-5 gap-x-3 gap-y-4 mt-9 w-full max-w-lg">
+            <div className="browser-links grid grid-cols-5 gap-x-3 gap-y-4 mt-9 w-full max-w-lg">
               {BOOKMARKS.slice(1).map((b) => (
                 <button key={b.url} onClick={() => go(b.url)} className="flex flex-col items-center gap-2 group">
                   <span className="group-hover:-translate-y-0.5 transition-transform">

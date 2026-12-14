@@ -3,22 +3,8 @@
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import StoryNext from "../StoryNext";
-import { endingReached } from "@/lib/story";
-
-interface Quest {
-  group: string;
-  label: string;
-  done: boolean;
-}
-
-const GROUP_STYLE: Record<string, string> = {
-  新手: "bg-[#d3f5c9] text-[#2a7a1a]",
-  主線: "bg-[#ffd8a8] text-[#8a4b08]",
-  學業: "bg-[#c9e4ff] text-[#1c5a9a]",
-  人際: "bg-[#ffd0e0] text-[#a02c5c]",
-  調查: "bg-[#e3d4ff] text-[#5a3aa0]",
-  道德: "bg-[#c9f0d4] text-[#1f7a42]",
-};
+import { QUESTS, questSteps, CHAPTER_TITLES } from "@/lib/quest";
+import { endingReached, storyChapter } from "@/lib/story";
 
 const ENDING_TEXT = {
   good: "結局 A · 期末發表邀請",
@@ -27,44 +13,22 @@ const ENDING_TEXT = {
 } as const;
 
 export default function NotesApp() {
+  const openApp = useDesktopStore((s) => s.openApp);
   const notes = useDesktopStore((s) => s.game.notes);
-  const flags = useDesktopStore((s) => s.game.flags);
+
   const game = useDesktopStore((s) => s.game);
   const patchGame = useDesktopStore((s) => s.patchGame);
   const [tab, setTab] = useState<"quests" | "notes">("quests");
   const ending = endingReached(game);
-  const f = (k: string) => flags[k] === true;
-
-  const quests: Quest[] = [
-    { group: "新手", label: "終端機:curl library.campus.test/search,查一本書(第一次資料庫查詢)", done: f("lib_search") },
-    { group: "新手", label: "試試在關鍵字裡加一個單引號,看看圖書館系統怎麼反應", done: f("lib_quote_tried") },
-    { group: "主線", label: "完成課程靶場的網站安全練習", done: f("rangePracticeBypassed") },
-    { group: "主線", label: "讀北灣小舖委託，確認要如何處理", done: game.readMail.includes("m5") || f("case_invited") },
-    { group: "主線", label: "回覆店家或中間人，決定怎麼處理紀錄", done: f("case_review_open") || f("case_declined") || f("proof_delivered") || f("proof_withheld") },
-    { group: "學業", label: "回覆柏宇,決定要不要回到小組", done: f("group_ok") || f("group_cold") },
-    { group: "學業", label: "回覆助教,決定報告怎麼交", done: f("report_written") || f("report_late") },
-    { group: "人際", label: "回覆小文,決定要不要敞開心房", done: f("friend_warm") || f("friend_distant") },
-    { group: "調查", label: "處理校園資訊中心的異常流量通知", done: f("it_warned_heeded") || f("it_warned_ignored") },
-    { group: "道德", label: "確認修補、保留紀錄或完成交接", done: f("repair_verified") || f("repair_handoff") || ending !== null },
-    { group: "道德", label: "走完一條結局路線(A / B / C)", done: ending !== null },
-    { group: "學業", label: "案源:累積 3 件審查或教學案件(Aegis Lab 面試資格)", done: f("corp_applied") },
-    { group: "道德", label: "案源:有些委託要先在終端機動手才能交付,想清楚再決定接不接", done: ["gig_stalk", "gig_reviewfarm"].some((k) => f(k)) },
-    { group: "調查", label: "到 Wave 商店安裝防毒軟體「小盾防護」", done: game.unlockedApps.includes("antivirus") },
-    ...(f("dl_zip")
-      ? [
-          { group: "調查", label: "在照片的詳細資料裡找到壓縮檔密碼", done: f("found_zip_pw") },
-          { group: "調查", label: "用「拉鍊精靈」解開工具包.zip", done: f("zip_extracted") },
-        ]
-      : []),
-    ...(f("infected") || f("q_phish") || f("phish_blocked") || f("dl_phish")
-      ? [{ group: "調查", label: "處理可疑檔案:掃描並清除/隔離", done: !f("infected") && (f("q_phish") || f("phish_blocked")) }]
-      : []),
-  ];
+  const chapter = storyChapter(game);
+  const quests = questSteps(chapter, game).map((step) => ({
+    label: step.title, done: step.done(game),
+  }));
   const doneCount = quests.filter((q) => q.done).length;
-  const pct = Math.round((doneCount / quests.length) * 100);
+  const pct = quests.length ? Math.round((doneCount / quests.length) * 100) : 100;
 
   return (
-    <div className="flex flex-col h-full text-xs bg-[#fff6c4]">
+    <div className="flex flex-col h-full text-sm bg-[#fff9da]">
       <div className="flex items-end gap-1 px-2 pt-2 bg-[#ffe98a]">
         {([["quests", "任務清單"], ["notes", "自由筆記"]] as const).map(([id, label]) => (
           <button
@@ -84,8 +48,8 @@ export default function NotesApp() {
           <div className="mb-3">
             <StoryNext />
             <div className="mt-3 flex items-center justify-between text-[#6b4a00] mb-1">
-              <span className="font-bold">今日待辦</span>
-              <span>{doneCount} / {quests.length}</span>
+              <span className="font-bold">第 {chapter} 章 · {CHAPTER_TITLES[chapter]}</span>
+              <span>{ending ? "已結案" : `${doneCount} / ${quests.length}`}</span>
             </div>
             <div className="h-2 rounded-full bg-[#f0dc8a] overflow-hidden">
               <div className="h-full rounded-full bg-[#f5a623] transition-all duration-500" style={{ width: `${pct}%` }} />
@@ -110,12 +74,21 @@ export default function NotesApp() {
                   ✓
                 </span>
                 <div className="min-w-0">
-                  <span className={`inline-block px-1.5 rounded text-[10px] mb-0.5 ${GROUP_STYLE[q.group]}`}>{q.group}</span>
                   <div className={`text-[#4a3a10] ${q.done ? "line-through" : ""}`}>{q.label}</div>
                 </div>
               </div>
             ))}
           </div>
+          {chapter === 4 && (
+            <details className="mt-4 bg-white/70 rounded-lg px-3">
+              <summary className="cursor-pointer py-3 font-bold">課後練習（不影響交件）</summary>
+              {QUESTS[4].filter((step) => step.id !== "m9mail" && step.id !== "ending").map((step) => (
+                <button key={step.id} onClick={() => openApp(step.app, step.mailId)} className="block text-left py-3 border-t border-amber-200 w-full">
+                  {step.title} →
+                </button>
+              ))}
+            </details>
+          )}
         </div>
       ) : (
         <textarea

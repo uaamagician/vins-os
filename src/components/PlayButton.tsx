@@ -2,11 +2,12 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { storyChapter } from "@/lib/story";
 import { hasProgress, readAutosave, requestNewGame } from "@/lib/saves";
 
 const subscribe = () => () => {};
 
-// 讀取瀏覽器裡的自動存檔:有進度就回傳摘要
+// 讀取瀏覽器裡的自動存檔　有進度就回傳摘要
 function useProgress(): string | null {
   return useSyncExternalStore(
     subscribe,
@@ -14,7 +15,7 @@ function useProgress(): string | null {
       const s = readAutosave();
       if (!s) return null;
       const g = s.game;
-      return hasProgress(g) ? `第 ${g.chapter} 章,NT$${g.money.toLocaleString()}` : null;
+      return hasProgress(g) ? `第 ${storyChapter(g)} 章　NT$${g.money.toLocaleString()}` : null;
     },
     () => null
   );
@@ -39,12 +40,12 @@ export default function PlayButton() {
       <path d="M5 3.5v13l11-6.5z" />
     </svg>
   );
-  const note = !progress ? "不用安裝,存檔留在這個瀏覽器" : confirm ? "目前進度會先備份,之後可在設定裡讀回" : `存檔:${progress}`;
+  const note = !progress ? "進度會自動儲存在這個瀏覽器" : confirm ? "目前進度會先備份,之後可在設定裡讀回" : `存檔　${progress}`;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       {!progress ? (
-        <button onClick={startNew} className={start}>{glyph}開始遊戲</button>
+        <button onClick={() => router.push("/play")} className={start}>{glyph}開始遊戲</button>
       ) : confirm ? (
         <>
           <button onClick={startNew} className="play-btn play-danger">確定重新開始</button>
@@ -56,7 +57,7 @@ export default function PlayButton() {
           <button onClick={() => setConfirm(true)} className={task}>開新遊戲</button>
         </>
       )}
-      <span className="text-sm text-[#13203f] bg-white/60 backdrop-blur rounded-full px-3 py-1">{note}</span>
+      <span className="text-sm text-[#13203f] py-1">{note}</span>
     </div>
   );
 }
