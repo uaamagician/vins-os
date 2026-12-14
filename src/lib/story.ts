@@ -307,7 +307,7 @@ export const MAILS: Mail[] = [
       {
         id: "report",
         label: "這看起來像釣魚信,轉寄給真正的資訊中心。",
-        response: "(你注意到寄件網域是 campus-it.help,不是學校的 campus.edu。轉寄出去之後,心裡踏實了一點。)",
+        response: "(你注意到寄件網域是 campus-it.help,不是學校的 campus.test。轉寄出去之後,心裡踏實了一點。)",
         effect: { risk: -2, flags: ["phish_reported"] },
       },
       {

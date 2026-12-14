@@ -249,7 +249,7 @@ export const QUESTS: Record<number, QuestStep[]> = {
       id: "phishmail",
       app: "mail",
       title: "處理那封「帳號將停用」的信",
-      body: "打開「郵件」,看看校園帳號停用通知——寄件網域對不對?會不會太急迫了?",
+      body: "打開「郵件」,搜尋「停用」,打開「【緊急】您的校園帳號將於 24 小時內停用」。這封就是釣魚信:看寄件人地址的網域(不是學校的),然後在信下面回覆「轉寄給真正的資訊中心」。附件不要下載。",
       note: "去郵件處理「帳號將停用」的通知。",
       done: (g) => f(g, "phish_reported") || f(g, "q_phish") || f(g, "phish_blocked") || f(g, "infected"),
     },
