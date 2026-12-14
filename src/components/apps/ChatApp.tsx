@@ -52,12 +52,14 @@ export default function ChatApp() {
   // on a phone: the contact list first, then one conversation
   const [inList, setInList] = useState(true);
   const listed = phone && inList;
+  // a preview in the switcher must not count as reading
+  const previewing = useDesktopStore((s) => s.switching);
   const [attempts, setAttempts] = useState<{ msg: string; choice: string }[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const contact = CONTACTS.find((c) => c.id === active) ?? CONTACTS[0];
   const thread = active === "lounge" ? [] : visibleChat(game, active);
-  const unseen = listed ? [] : thread.filter((m) => !game.flags[seenFlag(m.id)]);
+  const unseen = listed || previewing ? [] : thread.filter((m) => !game.flags[seenFlag(m.id)]);
   const unseenKey = unseen.map((m) => m.id).join(",");
 
   // New messages show a short "typing…" beat before they appear, then count as read.

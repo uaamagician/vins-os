@@ -27,9 +27,12 @@ const HANDLES: { dir: Dir; cls: string; cursor: string }[] = [
 
 export default function Window({
   win,
+  slot,
   children,
 }: {
   win: WindowState;
+  /** Set while the switcher is open: where this window sits as a preview. */
+  slot?: { x: number; y: number; scale: number };
   children: React.ReactNode;
 }) {
   const closeWindow = useDesktopStore((s) => s.closeWindow);
@@ -43,7 +46,7 @@ export default function Window({
   );
   const dragRef = useRef<{ startX: number; startY: number; ox: number; oy: number } | null>(null);
 
-  if (win.minimized) return null;
+  if (win.minimized && !slot) return null;
 
   const meta = APP_META[win.appId];
   const maximized = !!win.restore;
@@ -101,10 +104,10 @@ export default function Window({
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
+      animate={slot ? { opacity: 1, ...slot } : { opacity: 1, x: 0, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }}
-      transition={{ duration: 0.15 }}
-      onMouseDown={() => focusWindow(win.id)}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+      onMouseDown={() => !slot && focusWindow(win.id)}
       onContextMenu={(e) => {
         // Inside a window only text fields get the browser's own menu.
         const t = e.target as HTMLElement;
@@ -148,7 +151,21 @@ export default function Window({
           maximized={maximized}
         />
       </div>
-      <div className="flex-1 overflow-auto bg-[#f3f7ff] text-[#1d2b4d]">{children}</div>
+      <div inert={!!slot} className="flex-1 overflow-auto bg-[#f3f7ff] text-[#1d2b4d]">{children}</div>
+      {slot && (
+        <div className="absolute inset-0 z-20">
+          <button onClick={() => focusWindow(win.id)} aria-label={`切換到${meta.label}`} className="absolute inset-0 rounded-[8px] hover:bg-[#2f7bff]/15 hover:ring-[6px] hover:ring-inset hover:ring-[#4fd8ff]" />
+          {/* drawn at full size however small the preview is */}
+          <button
+            onClick={() => closeWindow(win.id)}
+            aria-label={`關閉${meta.label}`}
+            className="absolute top-1 right-1 origin-top-right h-7 w-7 rounded-full bg-[#e5532d] border-2 border-white text-white text-sm font-bold leading-none shadow-lg"
+            style={{ transform: `scale(${1 / slot.scale})` }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
       {!maximized &&
         HANDLES.map((h) => (
           <div

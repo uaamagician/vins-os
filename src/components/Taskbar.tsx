@@ -32,8 +32,8 @@ export default function Taskbar() {
   const musicCur = useMusic((s) => s.current);
   const hint = useStoryHint();
   const anyVisible = windows.some((w) => !w.minimized);
-  const toggleDesktop = useDesktopStore((s) => s.toggleDesktop);
-  const tuckedCount = useDesktopStore((s) => s.tucked.filter((id) => s.windows.some((w) => w.id === id && w.minimized)).length);
+  const switching = useDesktopStore((s) => s.switching);
+  const setSwitching = useDesktopStore((s) => s.setSwitching);
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -160,25 +160,15 @@ export default function Taskbar() {
           </div>
         </div>
 
-        {/* The home bar: like a phone's, one tap goes back to the desktop and
-            the next tap brings the same windows back. */}
+        {/* The home bar: like a phone's, it opens the window switcher. */}
         <button
-          onClick={toggleDesktop}
-          disabled={windows.length === 0}
-          title={anyVisible ? "回桌面(再按一次叫回視窗)" : tuckedCount ? `叫回 ${tuckedCount} 個視窗` : "回桌面"}
-          aria-label={anyVisible ? "回桌面" : "叫回視窗"}
-          className="group relative h-9 w-28 flex items-center justify-center rounded-full hover:bg-white/15 disabled:hover:bg-transparent disabled:cursor-default"
+          onClick={() => setSwitching(!switching)}
+          title="切換視窗"
+          aria-label="切換視窗"
+          aria-pressed={switching}
+          className={`group h-9 w-28 flex items-center justify-center rounded-full hover:bg-white/15 ${switching ? "bg-white/20" : ""}`}
         >
-          <span
-            className={`block h-1.5 rounded-full transition-all duration-300 shadow-[0_1px_2px_rgba(0,20,70,0.4)] ${
-              !anyVisible && tuckedCount ? "w-10 bg-[#ffd34d]" : "w-16 bg-white"
-            } ${windows.length === 0 ? "opacity-50" : "group-hover:w-20"}`}
-          />
-          {!anyVisible && tuckedCount > 0 && (
-            <span className="absolute right-2 top-1/2 -translate-y-1/2 min-w-4 h-4 px-1 rounded-full bg-[#ffd34d] text-[#4a3a00] text-[10px] font-bold leading-4">
-              {tuckedCount}
-            </span>
-          )}
+          <span className="block h-1.5 w-16 rounded-full bg-white shadow-[0_1px_2px_rgba(0,20,70,0.4)] transition-all duration-300 group-hover:w-20" />
         </button>
 
         <div className="min-w-0 h-full flex items-center justify-end gap-1.5">

@@ -13,6 +13,7 @@ import { useStoryHint } from "./StoryGuideNote";
 
 // The same desktop, laid out the way a phone would: home pages you swipe through,
 // one app at a time filling the screen, and a bar at the bottom that never leaves.
+// Tapping the bar shows the open apps as cards; swiping it up goes home.
 
 // The first page holds what the story sends you to; the rest follow.
 const FIRST: AppId[] = ["mail", "chat", "browser", "terminal", "gigs", "folder", "knowledge", "assistant", "notes", "store", "settings", "trash"];
@@ -86,6 +87,12 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
   const windows = useDesktopStore((s) => s.windows);
   const openApp = useDesktopStore((s) => s.openApp);
   const goHome = useDesktopStore((s) => s.goHome);
+  const focusWindow = useDesktopStore((s) => s.focusWindow);
+  const closeWindow = useDesktopStore((s) => s.closeWindow);
+  const switching = useDesktopStore((s) => s.switching);
+  const setSwitching = useDesktopStore((s) => s.setSwitching);
+  const deck = useRef<HTMLDivElement>(null);
+  const cardSwiped = useRef(false);
   const risk = useDesktopStore((s) => s.game.risk);
   const money = useDesktopStore((s) => s.game.money);
   const playing = useMusic((s) => s.playing);
@@ -115,10 +122,20 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
     openApp(id);
   }
 
-  // The bar goes home from an app; on the home screen it pulls the drawer up.
-  function bar() {
-    if (active) goHome();
-    else setDrawer((d) => !d);
+  // open the cards on the app you were just in
+  const activeId = active?.id;
+  useEffect(() => {
+    if (switching) deck.current?.querySelector(`[data-card="${activeId}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [switching, activeId]);
+
+  function tapBar() {
+    setDrawer(false);
+    setSwitching(!switching);
+  }
+
+  function pullBar() {
+    if (switching || active) goHome();
+    else setDrawer(true);
   }
 
   return (
@@ -132,7 +149,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
         </span>
       </div>
 
-      <Pager ids={ordered} onOpen={open} onSwipeUp={() => setDrawer(true)} tour className={`flex-1 min-h-0 ${active ? "hidden" : ""}`}>
+      <Pager ids={ordered} onOpen={open} onSwipeUp={() => setDrawer(true)} tour className={`flex-1 min-h-0 ${active || switching ? "hidden" : ""}`}>
         <div className="flex-1 min-h-0 overflow-hidden px-4 pt-6 landscape:pt-1 [@media(max-height:700px)]:pt-3">
           <div className="mb-4 text-center text-white [text-shadow:0_1px_8px_rgba(10,40,90,0.55)] landscape:hidden [@media(max-height:700px)]:hidden">
             <div className="text-[64px] leading-none font-light tabular-nums">{time}</div>
@@ -151,10 +168,10 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
       </Pager>
 
       <AnimatePresence>
-        {drawer && !active && (
+        {drawer && !active && !switching && (
           <motion.div key="shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} className="absolute inset-0 z-10 bg-[#06122e]/45" />
         )}
-        {drawer && !active && (
+        {drawer && !active && !switching && (
           <motion.div
             key="sheet"
             role="dialog"
@@ -163,7 +180,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="absolute inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-20 rounded-t-[28px] bg-[#0d1f4d]/85 backdrop-blur-2xl border-t border-white/30"
+            className="absolute inset-x-0 bottom-[calc(1.75rem+env(safe-area-inset-bottom))] z-20 rounded-t-[28px] bg-[#0d1f4d]/85 backdrop-blur-2xl border-t border-white/30"
           >
             {/* drag the grip down to put the sheet away */}
             <motion.button onPanEnd={(_, info) => info.offset.y > 30 && setDrawer(false)} onClick={() => setDrawer(false)} aria-label="收起" className="block w-full touch-none pt-2.5 pb-3">
@@ -175,34 +192,91 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
         )}
       </AnimatePresence>
 
-      {/* every open app stays mounted, so going home and back keeps what you typed */}
-      {windows.map((w) => (
-        <section key={w.id} aria-label={APP_META[w.appId].label} className={`flex-1 min-h-0 flex-col bg-[#f3f7ff] text-[#1d2b4d] select-text ${w.id === active?.id ? "flex vins-slide-in" : "hidden"}`}>
-          <header className="h-11 shrink-0 grid grid-cols-[5rem_1fr_5rem] items-center t-title text-white">
-            <button onClick={goHome} className="h-full text-left pl-3 text-[13px]">
-              ‹ 主畫面
-            </button>
-            <span className="text-center text-sm font-bold truncate">{APP_META[w.appId].label}</span>
-          </header>
-          {hint && (
-            <button onClick={hint.go} className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-left text-[11.5px] bg-[#d9f3ff] text-[#174a63] border-b border-[#9fd6ef]">
-              <span className="font-bold shrink-0">🧭</span>
-              <span className="truncate">{hint.hint}</span>
-            </button>
-          )}
-          <div className="flex-1 min-h-0 overflow-auto">
-            <AppRenderer appId={w.appId} />
-          </div>
-        </section>
-      ))}
+      {switching && windows.length === 0 && (
+        <button onClick={() => setSwitching(false)} className="flex-1 bg-[#06122e]/70 text-white text-sm">
+          目前沒有開啟的 app
+        </button>
+      )}
+
+      {/* every open app stays mounted, so switching and coming back keeps what you
+          typed; the switcher only shrinks what is already there */}
+      <div
+        ref={deck}
+        onClick={(e) => switching && e.target === e.currentTarget && setSwitching(false)}
+        className={
+          switching
+            ? windows.length
+              ? "flex-1 min-h-0 flex items-center gap-4 overflow-x-auto snap-x snap-mandatory px-[17%] bg-[#06122e]/70 backdrop-blur-md [scrollbar-width:none]"
+              : "hidden"
+            : active
+              ? "flex-1 min-h-0 flex flex-col"
+              : "hidden"
+        }
+      >
+        {windows.map((w) => {
+          const name = APP_META[w.appId].label;
+          return (
+            <div key={w.id} data-card={w.id} className={switching ? "w-full h-[76%] shrink-0 snap-center flex flex-col gap-2" : w.id === active?.id ? "flex-1 min-h-0 flex flex-col" : "hidden"}>
+              {switching && (
+                <div className="shrink-0 flex items-center justify-between text-white text-[13px] font-bold">
+                  <span>{name}</span>
+                  <button onClick={() => closeWindow(w.id)} aria-label={`關閉${name}`} className="h-7 w-7 rounded-full bg-white/20">
+                    ✕
+                  </button>
+                </div>
+              )}
+              <div className={`relative flex-1 min-h-0 flex flex-col ${switching ? "overflow-hidden rounded-2xl shadow-2xl" : ""}`}>
+                <section
+                  aria-label={name}
+                  inert={switching}
+                  className={`flex flex-col bg-[#f3f7ff] text-[#1d2b4d] select-text ${switching ? "absolute top-0 left-0 origin-top-left w-[151.5%] h-[151.5%] scale-[0.66]" : "flex-1 min-h-0 vins-slide-in"}`}
+                >
+                  <header className="h-11 shrink-0 grid grid-cols-[5rem_1fr_5rem] items-center t-title text-white">
+                    <button onClick={goHome} className="h-full text-left pl-3 text-[13px]">
+                      ‹ 主畫面
+                    </button>
+                    <span className="text-center text-sm font-bold truncate">{name}</span>
+                  </header>
+                  {hint && (
+                    <button onClick={hint.go} className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-left text-[11.5px] bg-[#d9f3ff] text-[#174a63] border-b border-[#9fd6ef]">
+                      <span className="font-bold shrink-0">🧭</span>
+                      <span className="truncate">{hint.hint}</span>
+                    </button>
+                  )}
+                  <div className="flex-1 min-h-0 overflow-auto">
+                    <AppRenderer appId={w.appId} />
+                  </div>
+                </section>
+                {/* tap a card to go there, flick it up to close it */}
+                {switching && (
+                  <motion.button
+                    onPointerDownCapture={() => (cardSwiped.current = false)}
+                    onPanStart={() => (cardSwiped.current = true)}
+                    onPanEnd={(_, info) => info.offset.y < -70 && closeWindow(w.id)}
+                    onClick={() => !cardSwiped.current && focusWindow(w.id)}
+                    aria-label={`切換到${name}`}
+                    className="absolute inset-0 touch-pan-x"
+                  />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {switching && (
+        <button onClick={goHome} className="shrink-0 py-2 bg-[#06122e]/70 text-white text-[13px]">
+          回主畫面
+        </button>
+      )}
 
       <motion.button
         onPointerDownCapture={() => (barSwiped.current = false)}
         onPanStart={() => (barSwiped.current = true)}
-        onPanEnd={(_, info) => info.offset.y < -20 && (active ? goHome() : setDrawer(true))}
-        onClick={() => !barSwiped.current && bar()}
-        aria-label={active ? "回主畫面" : "所有 app"}
-        className="relative z-30 h-6 shrink-0 flex items-center justify-center bg-[#0f1c3d] touch-none"
+        onPanEnd={(_, info) => info.offset.y < -20 && pullBar()}
+        onClick={() => !barSwiped.current && tapBar()}
+        aria-label="切換 app"
+        className="relative z-30 h-7 shrink-0 flex items-center justify-center bg-[#0f1c3d] touch-none"
       >
         <span className="block h-1.5 w-32 rounded-full bg-white/90" />
       </motion.button>

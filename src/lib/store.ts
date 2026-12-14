@@ -55,6 +55,9 @@ interface DesktopStore {
   openApp: (appId: AppId, arg?: string) => void;
   closeWindow: (id: string) => void;
   goHome: () => void;
+  /** The window switcher: every open window shrunk to a preview. */
+  switching: boolean;
+  setSwitching: (v: boolean) => void;
   focusWindow: (id: string) => void;
   moveWindow: (id: string, x: number, y: number) => void;
   minimizeWindow: (id: string) => void;
@@ -106,6 +109,7 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       };
     }),
   openApp: (appId, arg) => {
+    set({ switching: false });
     if (arg !== undefined) {
       if (appId === "mail") get().selectMail(arg);
       else set((s) => ({ appArgs: { ...s.appArgs, [appId]: arg } }));
@@ -137,7 +141,9 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
     set((s) => ({ windows: [...s.windows, newWin] }));
   },
 
-  goHome: () => set((s) => ({ tucked: [], windows: s.windows.map((w) => (w.minimized ? w : { ...w, minimized: true })) })),
+  switching: false,
+  setSwitching: (v) => set({ switching: v }),
+  goHome: () => set((s) => ({ switching: false, tucked: [], windows: s.windows.map((w) => (w.minimized ? w : { ...w, minimized: true })) })),
 
   closeWindow: (id) =>
     set((s) => ({
@@ -147,6 +153,7 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
 
   focusWindow: (id) =>
     set((s) => ({
+      switching: false,
       windows: s.windows.map((w) =>
         w.id === id ? { ...w, zIndex: ++zCounter, minimized: false } : w
       ),

@@ -75,6 +75,8 @@ export default function Desktop() {
   const phone = usePhone();
   const [stage, setStage] = useState<Stage>("boot");
   const windows = useDesktopStore((s) => s.windows);
+  const switching = useDesktopStore((s) => s.switching);
+  const setSwitching = useDesktopStore((s) => s.setSwitching);
   const downOnDesktop = useRef(false);
   const [selected, setSelected] = useState<AppId[]>([]);
   const [band, setBand] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -93,6 +95,7 @@ export default function Desktop() {
   // F5 refreshes the desktop instead of reloading the whole page.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") useDesktopStore.getState().setSwitching(false);
       if (e.key !== "F5") return;
       e.preventDefault();
       setRefreshKey((k) => k + 1);
@@ -118,6 +121,21 @@ export default function Desktop() {
     const dx = Math.max(x - from.x, -Math.min(...group.map((g) => g.x)));
     const dy = Math.max(y - from.y, -Math.min(...group.map((g) => g.y)));
     group.forEach((g) => moveIcon(g.id, g.x + dx, g.y + dy));
+  }
+
+  // In the switcher every window shrinks into its own cell of a grid.
+  function slotOf(i: number) {
+    const w = windows[i];
+    const cols = Math.ceil(Math.sqrt(windows.length));
+    const rows = Math.ceil(windows.length / cols);
+    const margin = 48;
+    const gap = 32;
+    const cellW = (window.innerWidth - margin * 2 - gap * (cols - 1)) / cols;
+    const cellH = (window.innerHeight - TASKBAR_H - margin * 2 - gap * (rows - 1)) / rows;
+    const scale = Math.min(0.7, cellW / w.width, cellH / w.height);
+    const x = margin + (i % cols) * (cellW + gap) + cellW / 2 - (w.x + w.width / 2);
+    const y = margin + Math.floor(i / cols) * (cellH + gap) + cellH / 2 - (w.y + w.height / 2);
+    return { x, y, scale };
   }
 
   function stretch(e: React.PointerEvent<HTMLDivElement>) {
@@ -191,10 +209,17 @@ export default function Desktop() {
 
               {/* Windows get their own layer, so however high their stacking
                   numbers climb they stay under the taskbar, the tour and menus. */}
-              <div className="absolute inset-0 z-[5] pointer-events-none">
+              <div className={`absolute inset-0 pointer-events-none ${switching ? "z-[9990]" : "z-[5]"}`}>
+                {switching && (
+                  <div onClick={() => setSwitching(false)} className="absolute inset-0 pointer-events-auto bg-[#06122e]/60 backdrop-blur-sm">
+                    <p className="pt-4 text-center text-[13px] text-white">
+                      {windows.length ? "點一個視窗切換過去,按 ✕ 關掉,點空白處返回" : "目前沒有開啟的視窗"}
+                    </p>
+                  </div>
+                )}
                 <AnimatePresence>
-                  {windows.map((w) => (
-                    <Window key={w.id} win={w}>
+                  {windows.map((w, i) => (
+                    <Window key={w.id} win={w} slot={switching ? slotOf(i) : undefined}>
                       <AppRenderer appId={w.appId} />
                     </Window>
                   ))}
