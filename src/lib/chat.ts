@@ -137,6 +137,21 @@ export const CHAT: ChatMsg[] = [
     text: "你最近都在線上,可是群組都不回……還好嗎?有事可以講。",
   },
   {
+    id: "dept1",
+    contact: "wen",
+    text: "你微積分(二)小考幾分?我只能說,我的分數跟我的睡眠時間差不多 🫠",
+  },
+  {
+    id: "dept2",
+    contact: "wen",
+    text: "電子電路實驗我們那組又燒一顆 IC,助教現在看到我們會先嘆氣。",
+  },
+  {
+    id: "dept3",
+    contact: "wen",
+    text: "還有前端期末的網頁你做了嗎?我目前只做好一顆很漂亮的按鈕。",
+  },
+  {
     id: "w1",
     contact: "wen",
     when: (g) => g.readMail.includes("m3"),

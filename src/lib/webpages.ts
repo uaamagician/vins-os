@@ -222,6 +222,7 @@ export const PAGES: Record<string, WebPage> = {
       { label: "壓縮檔密碼到底要去哪找啦", url: "wave://forum/zip" },
       { label: "那封「帳號將停用」的信可以點嗎?", url: "wave://forum/phishq" },
       { label: "手作坊那件登入怎麼改都過不了?", url: "wave://forum/gigsq" },
+      { label: "系上哪一科最硬?(理性討論)", url: "wave://forum/dept" },
       { label: "為什麼老師一直強調「先學倫理」?", url: "wave://forum/ethics" },
       { label: "AI 助手到底能不能用,我覺得官方藏了什麼", url: "wave://forum/aimeta" },
       { label: "返回首頁", url: "wave://home" },
@@ -431,6 +432,26 @@ XD 很多人第一次都卡在這,圖片其實會記錄拍攝時間、裝置,有
 
 #6 版主 阿凱
 檢查可以一直按,錯了不扣錢。紅的那幾行下面有寫它實際拿到什麼,先看那個`,
+    links: [
+      { label: "返回論壇", url: "wave://forum" },
+    ],
+  },
+  "wave://forum/dept": {
+    title: "系上哪一科最硬?(理性討論)",
+    body: `樓主:快被當的人
+微積分(二)、電子電路實驗、前端工程設計期末要做網頁,三個撞在同一週,請問先救哪個
+
+#2 延畢預備軍
+微積分。(一)我修了兩次,第二次跟它比較熟了,但它跟我不熟
+
+#3 麵包板受害者
+電子電路實驗吧,結報寫到天亮,結果是電源沒開
+
+#4 切版仔
+前端期末:週日晚上覺得快做完了,打開手機一看,版面全部疊在一起
+
+#5 版主 阿凱
+先睡覺。然後照繳交期限排,不要照恐懼程度排`,
     links: [
       { label: "返回論壇", url: "wave://forum" },
     ],
