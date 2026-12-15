@@ -178,6 +178,21 @@ body {
   position: relative;
   isolation: isolate;
 }
+/* A low-contrast drafting grid keeps the diagrams in the foreground. */
+.site.night[data-study] {
+  --ink:#e8edec;
+  background-color:#131719;
+  background-image:linear-gradient(#b4d4c608 1px,transparent 1px),
+    linear-gradient(90deg,#b4d4c608 1px,transparent 1px);
+  background-size:44px 44px;
+}
+.site[data-study] > canvas { opacity:.42; }
+.site[data-study] .night-title { color:#f5f5ed; text-shadow:none; }
+.site[data-study] main > div:first-child > p { color:#b8c6c8; }
+.site[data-study] :is(.sheet,.hud) {
+  background:#1c2224eb; border-color:#394346; box-shadow:0 8px 28px #0002;
+}
+.site[data-study] .chapter[aria-current] { background:#7ae7db12; color:#84ebdc; border-color:#66cdbf; }
 .night-title {
   color: #fff;
   text-shadow: 0 0 18px rgba(79, 216, 255, 0.75), 0 0 60px rgba(47, 123, 255, 0.55);
@@ -533,6 +548,13 @@ body {
 .terminal-stage > .luna-bar { border-radius:8px 8px 0 0; }
 .terminal-stage > :last-child { border-radius:0 0 8px 8px; }
 .signal-hand { position:absolute; bottom:100%; left:0; width:100%; height:var(--reach); mask-image:linear-gradient(transparent,#000 16%),linear-gradient(to left,transparent,#000 12%); mask-composite:intersect; }
+/* Let the loose glyphs cross the button boundary without enlarging its hit area. */
+.terminal-stage .signal-hand { mask-image:none; }
+.terminal-stage canvas[data-signal="home"] {
+  position:absolute; bottom:0; left:-12%; width:124%; height:112%; pointer-events:none;
+  mask-image:linear-gradient(transparent,#000 14%),linear-gradient(to right,transparent,#000 10% 85%,transparent);
+  mask-composite:intersect;
+}
 .terminal-run {
   position:absolute; left:39%; transform:translateX(-50%); padding:2px 10px;
   border-radius:4px; font:bold 13px/22px system-ui; color:#072b46;
@@ -807,4 +829,26 @@ body {
   .faq-line > div { transition:grid-template-rows .34s ease,opacity .28s; }
   .faq-guide span { animation:faq-float 1.8s ease-in-out infinite alternate; }
   @keyframes faq-float { to { translate:-50% 4px; } }
+}
+
+.print-scan {
+  pointer-events:none; position:absolute; z-index:-1; width:clamp(235px,22vw,350px);
+  left:clamp(-98px,calc(50% - 720px),-24px); top:-48px;
+  mask-image:radial-gradient(ellipse 63% 55% at 38% 42%,#000 20%,transparent 100%);
+}
+.print-pass,.print-beam { opacity:0; }
+@media(max-width:767px) {
+  .print-scan { width:190px; left:-68px; top:-48px; opacity:.58; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .print-pass { animation:print-read 5.4s ease-in-out infinite; }
+  .print-beam { animation:print-line 5.4s ease-in-out infinite; }
+  @keyframes print-read {
+    0% { clip-path:inset(-9% 0 100%); opacity:.45; }
+    62%,100% { clip-path:inset(100% 0 -9%); opacity:.45; }
+  }
+  @keyframes print-line {
+    0% { transform:translateY(0); opacity:.48; }
+    62%,100% { transform:translateY(229px); opacity:.48; }
+  }
 }

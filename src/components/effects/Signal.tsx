@@ -140,6 +140,7 @@ export default function Signal({
     const c = canvas.getContext("2d");
     if (!c) return;
     const home = scene === "home" || scene === "faq";
+    const hit = home ? canvas.parentElement! : canvas;
     const sprites = Array.from(
       sources.current?.querySelectorAll("svg") ?? [],
       (el) => {
@@ -166,6 +167,7 @@ export default function Signal({
       last = 0,
       elapsed = 0,
       visible = false;
+    let hitWidth = 0, hitHeight = 0;
     let mx = 0,
       my = 0,
       tx = 0,
@@ -176,9 +178,9 @@ export default function Signal({
     let interval = target;
     const interact = (e: PointerEvent) => {
       if (!visible || !w || !h || reduced.matches) return;
-      const rect = canvas.getBoundingClientRect();
-      tx = clamp((e.clientX - rect.left) / w) * 2 - 1;
-      ty = clamp((e.clientY - rect.top) / h) * 2 - 1;
+      const rect = hit.getBoundingClientRect();
+      tx = clamp((e.clientX - rect.left) / rect.width) * 2 - 1;
+      ty = clamp((e.clientY - rect.top) / rect.height) * 2 - 1;
       active = elapsed;
     };
     let startX = 0,
@@ -194,7 +196,7 @@ export default function Signal({
     trigger.current = () => {
       if (!reduced.matches) pressed = elapsed;
     };
-    canvas.onclick = (e) => {
+    hit.onclick = (e) => {
       if (dragged) {
         e.stopPropagation();
         dragged = false;
@@ -330,7 +332,11 @@ export default function Signal({
           turn: sin(t * 1.8) * 0.2,
         });
       } else if (home) {
-        drawHand?.(w, h, t, mx, my, pulse, age);
+        // Keep contact coordinates relative to the terminal, not the padded canvas.
+        ctx.save();
+        ctx.translate((w - hitWidth) / 2, h - hitHeight);
+        drawHand?.(hitWidth, hitHeight, t, mx, my, pulse, age);
+        ctx.restore();
       } else if (scene === "gray") {
         const progress = ease((t - 0.5) / 2);
         const s = Math.min(w / 500, h / 205);
@@ -413,6 +419,8 @@ export default function Signal({
       if (visible && !document.hidden) frame = requestAnimationFrame(draw);
     }
     const resize = new ResizeObserver(() => {
+      hitWidth = hit.clientWidth;
+      hitHeight = hit.clientHeight;
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       const dpr = Math.min(devicePixelRatio, mobile ? 1.75 : 2);
@@ -429,8 +437,8 @@ export default function Signal({
     resize.observe(canvas);
     if (home) {
       window.addEventListener("pointermove", interact, { passive: true });
-      canvas.addEventListener("pointerdown", down);
-      canvas.addEventListener("pointermove", drag);
+      hit.addEventListener("pointerdown", down);
+      hit.addEventListener("pointermove", drag);
     }
     document.addEventListener("visibilitychange", resume);
     reduced.addEventListener("change", resume);
@@ -438,13 +446,13 @@ export default function Signal({
       sprites.forEach((sprite) => {
         sprite.onload = null;
       });
-      canvas.onclick = null;
+      hit.onclick = null;
       observer.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", interact);
-      canvas.removeEventListener("pointerdown", down);
-      canvas.removeEventListener("pointermove", drag);
+      hit.removeEventListener("pointerdown", down);
+      hit.removeEventListener("pointermove", drag);
       document.removeEventListener("visibilitychange", resume);
       reduced.removeEventListener("change", resume);
     };

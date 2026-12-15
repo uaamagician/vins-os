@@ -129,6 +129,7 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
     const data = c.getImageData(0, 0, cols, rows).data;
     const burst = 1 - ease(t / 0.85);
     const scan = age < 0.55 ? age * 3.5 : (t * 0.45) % 1.55;
+    const shock = sin(Math.PI * clamp((age-.28)/.65));
     ctx.save();
     for (let i = 0; i < cols * rows; i++) {
       if (data[i * 4 + 3] < 82) continue;
@@ -153,8 +154,23 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
                 ? 0
                 : 2;
       const symbol = (i * 17 + Math.floor(t * 2 + seed * 9)) % symbols.length;
-      const shock = sin(Math.PI * clamp((age-.28)/.65));
+      // Let the wrist unravel into loose symbols. Each cell has its own
+      // phase so the seam never peels off in a single straight line.
+      const wrist = compact ? 0 : ease((col/cols - .72) / .29);
+      const rim = !compact && row > 0 && row < rows-1 && (
+        data[(i-cols)*4+3] < 82 || data[(i+cols)*4+3] < 82
+      );
+      if ((rim && seed > .68) || (wrist > .08 && seed > .84)) {
+        const f = (t * (.18 + .21*seed) + i*.381966) % 1;
+        const angle = i*2.39996 + .35*sin(t+i);
+        const drift = s * (16 + 100*f + 50*shock);
+        ctx.globalAlpha = .63 * (1-f) * (1-burst);
+        ctx.drawImage(atlas, symbol*16, (i%3)*22, 16, 22,
+          dx*col + drift*(cos(angle) + wrist*.3),
+          dy*row + drift*(sin(angle)-.38), dx*1.55, dy*1.27);
+      }
       const phase = burst * (0.3 + seed) + clamp(0.23 - depth) * 0.55
+        + wrist * (.09 + .36*seed) * (.75+.25*sin(t*1.6+i))
         + shock * (seed > .76 ? .6 : .032) * depth;
       // A red/blue echo follows the moving wave, never a solid outline.
       if (lit && seed > .58) {
@@ -164,7 +180,7 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
       }
       const px = dx * col + sin(i * 9) * phase * w * 0.48;
       const py = dy * row + cos(i * 7) * phase * h * 0.52;
-      ctx.globalAlpha = (1 - light * 0.12) * (1 - 0.65 * burst);
+      ctx.globalAlpha = (1 - light * 0.12) * (1 - 0.65 * burst) * (1 - .84*wrist);
       ctx.drawImage(
         atlas,
         symbol * 16,
@@ -181,7 +197,7 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
     if (!compact) {
       ctx.font = "bold 11px monospace";
       for (let lane=0; lane<3; lane++) {
-        const code = ["R-03", "2400", "01011"][lane];
+        const code = ["R-03", "0x7F", "01011"][lane];
         for (let j=0;j<10;j++) {
           const f=(t*.19 + lane*.23 + j/10)%1;
           const px = x*f + sin(f*4 + lane)*w*.05;

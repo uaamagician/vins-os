@@ -1,3 +1,4 @@
+import PrintScan from "@/components/site/PrintScan";
 import Questions from "@/components/site/Questions";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
@@ -30,7 +31,8 @@ export default function Home() {
     <div className="site home flex-1 flex flex-col">
       <NetField tone="light" />
       <SiteNav />
-      <main>
+      <main className="relative">
+        <PrintScan />
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-10">
           <section className="signal-hero mb-6">
             <div className="text-[#071f56] [text-shadow:0_1px_0_#ffffffbb]">
@@ -41,7 +43,7 @@ export default function Home() {
             </div>
             <div className="flex flex-col gap-4">
               <p className="case-intro">
-                「藤椅一張，兩千四，對嗎？」詐騙電話那頭的人，連你買了什麼都知道。北灣小舖寄來三筆搜尋紀錄，只有 <strong>R-03</strong> 多了一行資料。
+                「我連名字都還沒說，他就把我的訂單念了一遍。」北灣小舖的客人接到詐騙電話。店家交給你三筆搜尋紀錄，只有 <strong>R-03</strong> 多了一行。
               </p>
               <PlayButton />
             </div>
