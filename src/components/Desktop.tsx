@@ -73,7 +73,7 @@ function defaultIconPos(index: number) {
 export default function Desktop() {
   useGameSave();
   const phone = usePhone();
-  const [stage, setStage] = useState<Stage>("boot");
+  const [stage, setStage] = useState<Stage>("launch");
   const windows = useDesktopStore((s) => s.windows);
   const switching = useDesktopStore((s) => s.switching);
   const setSwitching = useDesktopStore((s) => s.setSwitching);

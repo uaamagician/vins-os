@@ -3,6 +3,7 @@
 import { useDesktopStore } from "@/lib/store";
 import { storyChapter } from "@/lib/story";
 import { CHAPTER_TITLES } from "@/lib/quest";
+import Signal from "./effects/Signal";
 import NetField from "./site/NetField";
 
 // 每一章開場的過場畫面,只出現一次。learn 對應官網教學的篇目。
@@ -65,6 +66,9 @@ export default function ChapterCard() {
           </div>
         </div>
         <span aria-hidden className="chapter-beam grow-x block h-px bg-[#4fd8ff]" />
+        <div className="chapter-motion">
+          <Signal scene={chapter === 1 ? "keys" : chapter === 2 ? "tunnel" : chapter === 3 ? "contest" : "assemble"} />
+        </div>
         {card.lines.map((line, i) => (
           <p key={line} className="site-rise text-base sm:text-lg leading-8 sm:leading-9" style={{ animationDelay: `${500 + i * 700}ms` }}>{line}</p>
         ))}

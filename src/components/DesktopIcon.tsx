@@ -1,5 +1,6 @@
 "use client";
 
+import { iconBurst } from "./effects/IconBurst";
 import { useRef } from "react";
 import { AppId, APP_META } from "@/lib/types";
 import { useDesktopStore } from "@/lib/store";
@@ -68,7 +69,7 @@ export default function DesktopIcon({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onDoubleClick={() => onOpen(appId)}
+      onDoubleClick={(e) => { iconBurst(e.currentTarget); onOpen(appId); }}
       onContextMenu={(e) => useContextMenu.getState().openMenu(e, iconMenu(appId))}
       aria-pressed={selected}
       className={`vins-fadein absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none outline-none touch-none ${

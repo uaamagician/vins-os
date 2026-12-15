@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Signal from "@/components/effects/Signal";
 import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
@@ -31,14 +32,15 @@ export default function Home() {
       <NetField tone="light" />
       <SiteNav />
       <main>
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-12 pb-10">
-          <section className="grid gap-5 lg:grid-cols-[auto_1fr] lg:gap-10 items-center mb-7">
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-10">
+          <section className="signal-hero mb-6">
             <div className="text-[#071f56] [text-shadow:0_1px_0_#ffffffbb]">
               <p className="font-bold tracking-widest text-sm">資安調查遊戲　／　北灣小舖事件</p>
               <h1 className="font-hand font-bold text-[clamp(1.75rem,9vw,3.65rem)] lg:text-[min(4.65vw,3.65rem)] leading-[1.22] mt-2">
                 駭客入侵？<br />誰洩漏了你的訂單？
               </h1>
             </div>
+            <Signal scene="home" />
             <div className="flex flex-col gap-4">
               <p className="leading-7 text-[#13203f] bg-white/70 backdrop-blur-md rounded-2xl border border-white/70 px-4 py-3">
                 「藤椅一張，兩千四，對嗎？」電話那頭的詐騙集團，連你昨天買了什麼都知道。打開模擬桌面，和同學比對店家的三筆搜尋紀錄，查出網站哪裡出了問題。

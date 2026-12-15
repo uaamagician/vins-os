@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Launch from "./effects/Launch";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
 import { hasProgress } from "@/lib/saves";
@@ -8,7 +9,7 @@ import NetField from "./site/NetField";
 import TerminalWindow from "./TerminalWindow";
 import { VinsMark } from "./VinsChrome";
 
-export type Stage = "boot" | "intro" | "play";
+export type Stage = "launch" | "boot" | "intro" | "play";
 
 const TIPS = [
   "打開備忘錄，可以查看本章的任務進度。",
@@ -29,6 +30,8 @@ export default function StartFlow({ stage, setStage }: { stage: Stage; setStage:
   const game = useDesktopStore((s) => s.game);
   // 全新存檔才播序章;有進度的存檔開機完直接進桌面
   const fresh = !hasProgress(game);
+  const boot = useCallback(() => setStage("boot"), [setStage]);
+  if (stage === "launch") return <Launch finish={boot} />;
   return (
     <AnimatePresence>
       {stage === "boot" && <Boot key="boot" onDone={() => setStage(fresh ? "intro" : "play")} />}

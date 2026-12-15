@@ -1,5 +1,6 @@
 "use client";
 
+import Epilogue from "../effects/Epilogue";
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { Attachment, MailTag, ReplyOption, visibleMails } from "@/lib/story";
@@ -153,6 +154,7 @@ export default function MailApp() {
                 </span>
               </div>
               <div className="font-bold mb-3 text-base">{current.subject}</div>
+              <Epilogue mail={current.id} />
               <p className="leading-relaxed whitespace-pre-wrap text-[#35466d]">{current.body}</p>
 
               {att && (
