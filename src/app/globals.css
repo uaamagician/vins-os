@@ -881,3 +881,16 @@ body {
   width:148%; left:-24%; height:118%;
   mask-image:linear-gradient(transparent 3%,#000 22%),linear-gradient(to right,transparent,#000 17% 82%,transparent);
 }
+
+.lesson-choice {
+  padding: .55rem .85rem; min-height:44px; line-height:1.45;
+  color:#e8f1f1; background:#202a2c; border:1px solid #546467; border-radius:6px;
+}
+.lesson-choice:disabled { opacity:.48; cursor:default; }
+.lesson-choice:enabled:hover { border-color:#84ebdc; }
+.lesson-choice[aria-pressed=true] { color:#affff0; background:#183e3d; border-color:#84ebdc; }
+.lesson-demo .wire { animation-iteration-count:2; }
+.lesson-demo .ring-ping { animation-iteration-count:1; animation-fill-mode:forwards; }
+@media(max-width:480px) {
+  .lesson-choice { font-size:14px; padding-inline:.5rem; }
+}

@@ -15,80 +15,94 @@ const ICONS: Record<ActorKind, React.ReactNode> = {
 export default function Explainer({ sceneId }: { sceneId: string }) {
   const [fixed, setFixed] = useState(false);
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const reduced = useReducedMotion();
   const scene = SCENES.find((s) => s.id === sceneId) ?? SCENES[0];
   const steps = fixed ? scene.fixed : scene.attack;
   const step = steps[index] ?? steps[0];
   const color = step.bad ? "#ff5470" : "#4fd8ff";
 
+  const last = index === steps.length - 1;
+  const running = playing && !last && !reduced;
   useEffect(() => {
-    if (!playing || reduced) return;
-    const id = setTimeout(() => setIndex((i) => (i + 1) % steps.length), index === steps.length - 1 ? 4200 : 3000);
-    return () => clearTimeout(id);
-  }, [playing, reduced, index, steps]);
+    if (!running) return;
+    const timer = setTimeout(() => {
+      setIndex(index + 1);
+      if (index + 2 === steps.length) setPlaying(false);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [running, index, steps]);
 
-  const go = (next: () => void) => { next(); setIndex(0); setPlaying(true); };
+  function jump(i: number) {
+    setPlaying(false);
+    setIndex(i);
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="hud flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="flex rounded-full border border-white/20 p-1">
-            {[false, true].map((v) => (
-              <button key={String(v)} aria-pressed={fixed === v} onClick={() => go(() => setFixed(v))} className="rounded-full px-5 py-1.5 font-bold transition-colors" style={fixed === v ? { background: v ? "#4fd8ff" : "#ff5470", color: "#030a1c" } : undefined}>
-                {v ? "修好之後" : "出事的版本"}
+    <section aria-label={scene.title} className="hud lesson-demo flex flex-col">
+        <div className="flex items-center justify-between gap-2 p-3">
+          <div className="flex gap-1">
+            {[false, true].map(v => (
+              <button key={String(v)} aria-pressed={fixed === v} onClick={() => { if (fixed !== v) { setFixed(v); jump(0); } }} className="lesson-choice">
+                {v ? "修正後" : "修正前"}
               </button>
             ))}
           </div>
-          <button onClick={() => setPlaying(!playing)} className="chip">{playing ? "暫停" : "播放"}</button>
+          {!reduced && <button className="lesson-choice" onClick={() => {
+            if (last) setIndex(0);
+            setPlaying(!running);
+          }}>{running ? "暫停" : last ? "重播" : index ? "繼續" : "播放一次"}</button>}
         </div>
 
-        <div className="relative h-64 sm:h-72 overflow-hidden grid-floor">
+        <div className="relative h-44 sm:h-52 overflow-hidden grid-floor">
           <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-            <path d="M17 38H83" stroke="#1d3a6e" strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" />
+            <path d="M17 34H83" stroke="#1d3a6e" strokeWidth="2" vectorEffect="non-scaling-stroke" fill="none" />
             {step.from !== step.to && (
-              <path key={`${scene.id}${fixed}${index}`} className="wire" d={`M${AT[step.from]} 38H${AT[step.to]}`} stroke={color} strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" />
+              <path key={`${scene.id}${fixed}${index}`} className="wire" d={`M${AT[step.from]} 34H${AT[step.to]}`} stroke={color} strokeWidth="3" vectorEffect="non-scaling-stroke" fill="none" />
             )}
           </svg>
           {scene.actors.map((a, i) => {
             const on = i === step.from || i === step.to;
             return (
-              <div key={`${scene.id}${a.label}`} className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-2 w-28" style={{ left: `${AT[i]}%`, top: "38%" }}>
+              <div key={`${scene.id}${a.label}`} className="absolute -translate-x-1/2 -translate-y-1/2 flex justify-center w-1/3" style={{ left: `${AT[i]}%`, top: "34%" }}>
                 <div className="relative">
                   {on && <span key={index} className="ring-ping" style={{ borderColor: color }} />}
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 bg-[#06122e] flex items-center justify-center transition-all duration-500" style={{ borderColor: on ? color : "#1d3a6e", boxShadow: on ? `0 0 34px -6px ${color}` : "none", color: on ? color : "#7f9bd1", scale: on ? 1.08 : 1 }}>
-                    <svg viewBox="0 0 48 48" className="w-10 h-10 sm:w-12 sm:h-12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[a.kind]}</svg>
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl border-2 bg-[#06122e] flex items-center justify-center transition-all duration-500" style={{ borderColor: on ? color : "#1d3a6e", boxShadow: on ? `0 0 34px -6px ${color}` : "none", color: on ? color : "#7f9bd1", scale: on ? 1.08 : 1 }}>
+                    <svg viewBox="0 0 48 48" className="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{ICONS[a.kind]}</svg>
                   </div>
                 </div>
-                <span className="text-center text-sm font-bold">{a.label}</span>
+                <span className="text-center text-xs sm:text-sm font-bold">{a.label}</span>
               </div>
             );
           })}
           <motion.div
             key={`${scene.id}${fixed}${index}`}
-            className="absolute w-[34%] -ml-[17%] bottom-4 flex justify-center"
-            initial={{ left: `${AT[step.from]}%`, opacity: 0, scale: 0.7 }}
-            animate={{ left: `${AT[step.to]}%`, opacity: 1, scale: 1 }}
+            className="absolute h-2.5 w-2.5 -ml-1 top-[34%] -translate-y-1/2 rounded-full" aria-hidden style={{ background: color }}
+            initial={{ left: `${AT[step.from]}%`, opacity: 1 }}
+            animate={{ left: `${AT[step.to]}%`, opacity: 0 }}
             transition={{ duration: reduced ? 0 : 1.2, ease: "easeInOut" }}
-          >
-            <span className="rounded-xl border px-3 py-1.5 font-mono text-xs sm:text-sm text-center break-words bg-[#030a1c]" style={{ borderColor: color, color, boxShadow: `0 0 24px -8px ${color}` }}>{step.msg}</span>
-          </motion.div>
-        </div>
-
-        <div className="p-4 sm:p-5 flex flex-col gap-3 border-t border-white/10">
-          <p className="text-lg leading-8 min-h-16" aria-live="polite">
-            <strong className="mr-2 tabular-nums" style={{ color }}>{index + 1}/{steps.length}</strong>
-            {step.caption}
-          </p>
-          <pre className="font-mono text-[13px] leading-6 min-h-20 whitespace-pre-wrap break-all rounded-lg bg-[#030a1c] p-3" style={{ color: step.screen ? "#cfe6ff" : "#43598a" }}>{step.screen || "// 這一步沒有要看的程式"}</pre>
-          <div className="flex gap-2">
-            {steps.map((s, i) => (
-              <button key={i} aria-label={`第 ${i + 1} 步`} onClick={() => { setIndex(i); setPlaying(false); }} className="h-2.5 flex-1 rounded-full transition-colors" style={{ background: i <= index ? color : "#16294f" }} />
-            ))}
+          />
+          <div className="absolute bottom-2 inset-x-2 text-center font-mono text-sm break-all" style={{ color }}>
+            {step.msg}
           </div>
         </div>
-      </div>
-    </div>
+        <div className="p-3 sm:p-5 flex flex-col gap-3 border-t border-white/10">
+          <div className="flex items-center justify-between gap-2">
+            <button className="lesson-choice" disabled={!index} onClick={() => jump(index - 1)}>上一步</button>
+            <span className="tabular-nums text-sm">{index + 1} / {steps.length}</span>
+            <button className="lesson-choice" onClick={() => {
+              if (last) setFixed(!fixed);
+              jump(last ? 0 : index + 1);
+            }}>{last ? fixed ? "看修正前" : "看修正後" : "下一步"}</button>
+          </div>
+          <div aria-live="polite">
+            <p className="text-sm mb-1" style={{ color }}>
+              {scene.actors[step.from].label}{step.from !== step.to && " → " + scene.actors[step.to].label}
+            </p>
+            <p className="leading-7">{step.caption}</p>
+            {step.screen && <pre className="mt-3 font-mono text-[13px] leading-6 whitespace-pre-wrap break-all rounded-lg bg-[#101719] p-3">{step.screen}</pre>}
+          </div>
+        </div>
+    </section>
   );
 }

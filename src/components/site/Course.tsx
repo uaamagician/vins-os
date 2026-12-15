@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/site/course";
+import CampusCase from "./CampusCase";
+import OrderLesson from "./OrderLesson";
 import Explainer from "./Explainer";
 import LearnBrowser from "./LearnBrowser";
 
@@ -13,16 +15,20 @@ const subscribe = (f: () => void) => {
 
 function Check({ question }: { question: Chapter["question"] }) {
   const [picked, setPicked] = useState<number | null>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [picked]);
   return (
     <div className="hud p-5 sm:p-7 flex flex-col gap-3">
       <p className="text-xl font-bold leading-9">{question.q}</p>
       {question.options.map((o, i) => (
-        <button key={o} disabled={picked !== null} onClick={() => setPicked(i)} className={`opt ${picked === null ? "" : i === question.answer ? "opt-right" : i === picked ? "opt-wrong" : "opt-dim"}`}>
-          <span className="font-mono text-[#4fd8ff] w-6 shrink-0">{"ABC"[i]}</span>
+        <button key={o} aria-pressed={picked === i} onClick={() => setPicked(i)} className={`opt ${i !== picked ? "" : i === question.answer ? "opt-right" : "opt-wrong"}`}>
+          <span className="font-mono text-[#4fd8ff] w-6 shrink-0">{String.fromCharCode(65+i)}</span>
           {o}
         </button>
       ))}
-      {picked !== null && <p className="leading-8 pt-3 site-rise" aria-live="polite">{picked === question.answer ? "對。" : "不太對。"}{question.explain}</p>}
+      {picked !== null && <p ref={feedback} className="leading-8 pt-3 scroll-mb-6 site-rise" aria-live="polite">{picked === question.answer ? "對。" : "不太對。"}{question.explain}</p>}
     </div>
   );
 }
@@ -68,7 +74,10 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
               <p className="text-xl leading-9 text-[#4fd8ff] max-w-prose">{chapter.lead}</p>
             </header>
 
+            {chapter.id === "http" && <OrderLesson />}
             {chapter.scene && <Explainer key={chapter.scene} sceneId={chapter.scene} />}
+
+            <CampusCase id={chapter.id} />
 
             {chapter.sections.map((s) => (
               <section key={s.h} className="flex flex-col gap-3 max-w-prose">
@@ -121,7 +130,7 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
             )}
 
             <section className="flex flex-col gap-4">
-              <H>猜猜看</H>
+              <H>課後自測</H>
               <Check key={chapter.id} question={chapter.question} />
             </section>
 

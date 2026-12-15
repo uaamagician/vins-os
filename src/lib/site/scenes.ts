@@ -115,22 +115,6 @@ export const SCENES: Scene[] = [
     ],
   },
   {
-    id: "http",
-    title: "一次請求",
-    actors: [{"label": "瀏覽器", "kind": "user"}, {"label": "網站", "kind": "server"}, {"label": "資料庫", "kind": "db"}],
-    attack: [
-      {"from": 0, "to": 1, "msg": "POST /buy quantity=-5", "caption": "使用者繞過畫面,自己送出一個負的數量。", "screen": "", "bad": true},
-      {"from": 1, "to": 2, "msg": "金額 = 價格 × -5", "caption": "伺服器沒有檢查就拿去算。", "screen": "", "bad": true},
-      {"from": 2, "to": 0, "msg": "訂單成立,金額是負的", "caption": "一個沒檢查的欄位就能出錯。", "screen": "", "bad": true},
-    ],
-    fixed: [
-      {"from": 0, "to": 1, "msg": "POST /buy quantity=1", "caption": "瀏覽器組出請求送到伺服器。", "screen": "POST /buy HTTP/1.1\nquantity=1", "bad": false},
-      {"from": 1, "to": 2, "msg": "查價格", "caption": "重要的值由伺服器自己查。", "screen": "", "bad": false},
-      {"from": 2, "to": 1, "msg": "NT$450", "caption": "資料庫回傳資料。", "screen": "", "bad": false},
-      {"from": 1, "to": 0, "msg": "200 OK", "caption": "伺服器包成回應送回瀏覽器。", "screen": "", "bad": false},
-    ],
-  },
-  {
     id: "csrf",
     title: "CSRF",
     actors: [{"label": "惡意網頁", "kind": "attacker"}, {"label": "你的瀏覽器", "kind": "user"}, {"label": "銀行網站", "kind": "server"}],

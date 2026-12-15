@@ -17,7 +17,7 @@ const GLOSSARY: [string, string][] = [
 
 export default function LearnPage() {
   return (
-    <PageShell study title="教學" intro="網站是怎麼被打進來的,又要怎麼擋?挑一個有興趣的看;雜湊、加密、網路和系統安全那幾篇,也整理了資安研究所常考的問題。這裡的系統都是假的,現實中沒有得到對方同意,不要拿別人的網站試。">
+    <PageShell study title="教學" intro="第一次來？先試著訂一件班服，再改變數量，看看網站怎麼處理。每課都有情境題和課後自測。練習請留在本站的模擬環境。">
       <Course glossary={GLOSSARY} />
     </PageShell>
   );
