@@ -136,8 +136,8 @@ async function loadDb(): Promise<Database> {
       year INTEGER
     );
     INSERT INTO students (id, name, email, year) VALUES
-      (1, '陳柏宇', 'boyu@campus.test', 2),
-      (2, '林敏慧', 'minhui@campus.test', 2),
+      (1, '林冠城', 'guancheng@campus.test', 2),
+      (2, '梁琪翔', 'qixiang@campus.test', 2),
       (3, '王小文', 'wen@campus.test', 3),
       (4, '周書瑋', 'shuwei@campus.test', 1),
       (5, '張以安', 'yian@campus.test', 2);

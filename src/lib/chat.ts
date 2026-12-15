@@ -14,9 +14,9 @@ export interface Contact {
 }
 
 export const CONTACTS: Contact[] = [
-  { id: "boyu", name: "陳柏宇", status: "資安小組|期中報告快來不及了", color: "#3f8cff", initial: "柏" },
+  { id: "boyu", name: "林冠城", status: "資安小組|期中報告快來不及了", color: "#3f8cff", initial: "冠" },
   { id: "wen", name: "小文", status: "社團的,週末常去吃宵夜", color: "#ff7eb6", initial: "文" },
-  { id: "minhui", name: "敏慧", status: "資安小組|負責排版和簡報", color: "#2e9e3e", initial: "敏" },
+  { id: "minhui", name: "梁琪翔", status: "資安小組|負責排版和簡報", color: "#2e9e3e", initial: "琪" },
   { id: "lin", name: "林姐", status: "北灣小舖|二手家具、露營用品", color: "#c9772e", initial: "林" },
   { id: "anon", name: "未知帳號", status: "這個帳號沒有公開任何資料", color: "#2b3040", initial: "?" },
 ];
@@ -42,7 +42,7 @@ export interface ChatMsg {
 const f = (name: string) => (g: GameState) => g.flags[name] === true;
 
 export const CHAT: ChatMsg[] = [
-  // ── 第一章:跟柏宇一起把期中題目定下來 ──
+  // ── 第一章:跟冠城一起把期中題目定下來 ──
   {
     id: "b1",
     contact: "boyu",
@@ -102,7 +102,7 @@ export const CHAT: ChatMsg[] = [
     id: "m_hi",
     contact: "minhui",
     when: f("talk_libreport"),
-    text: "我是敏慧~柏宇說題目定了,我負責排版跟簡報。你那段寫「輸入驗證」對吧?寫好丟群組就好 🙌",
+    text: "我是琪翔~冠城說題目定了,我負責排版跟簡報。你那段寫「輸入驗證」對吧?寫好丟群組就好 🙌",
   },
 
   // ── 之後的章節:同學對你在做的事的反應 ──
@@ -174,7 +174,7 @@ export const CHAT: ChatMsg[] = [
     id: "w2",
     contact: "wen",
     when: f("case_invited"),
-    text: "聽柏宇說你們題目選好了?加油加油,寫不完可以來社辦,有冷氣。",
+    text: "聽冠城說你們題目選好了?加油加油,寫不完可以來社辦,有冷氣。",
   },
   {
     id: "w3",

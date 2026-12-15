@@ -27,7 +27,7 @@ const CHAPTER_INTRO: Record<number, { title: string; body: (n: number) => string
   1: {
     title: "這是你這學期的電腦",
     body: (n) =>
-      `先和柏宇討論期中報告的題目。\n\n一共 ${n} 步,下面是會用到的 app。每一步要點的圖示會用黃框標出來,做完會自動往下。`,
+      `先和冠城討論期中報告的題目。\n\n一共 ${n} 步,下面是會用到的 app。每一步要點的圖示會用黃框標出來,做完會自動往下。`,
   },
   2: {
     title: "練習靶場:第一次真正的 SQL Injection",

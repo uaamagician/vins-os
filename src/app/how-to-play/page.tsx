@@ -7,7 +7,7 @@ import { AppId } from "@/lib/types";
 export const metadata = { title: "玩法說明 · VINS_OS" };
 
 const BUILT_IN: { id: AppId; name: string; desc: string }[] = [
-  { id: "chat", name: "Wave 聊天", desc: "組員柏宇、敏慧和朋友小文會在這裡傳訊息給你。第一個任務就從柏宇的訊息開始。" },
+  { id: "chat", name: "Wave 聊天", desc: "組員冠城、琪翔和朋友小文會在這裡傳訊息給你。第一個任務就從冠城的訊息開始。" },
   { id: "mail", name: "郵件", desc: "老師、助教、店家這些正式往來的信。回信的選擇會改變之後的劇情。" },
   { id: "browser", name: "Wave 瀏覽器", desc: "看課程講義、部落格教學、論壇和新聞,卡關時的線索多半在這裡。" },
   { id: "terminal", name: "終端機", desc: "實際操作的地方。輸入指令跟目標互動,打到一半按 Tab 可以自動補完。" },
@@ -59,7 +59,7 @@ export default function HowToPlayPage() {
         <div className="flex flex-col gap-5">
           <h1 className="font-hand fs-1 font-bold text-[#0b3fa8]">玩法說明</h1>
           <p className="leading-8 text-[#4a5878] max-w-prose">
-            先到 Wave 聊天讀柏宇的訊息，接著找助教的信。畫面上的「下一步」會跟著你讀過的內容更新。
+            先到 Wave 聊天讀冠城的訊息，接著找助教的信。畫面上的「下一步」會跟著你讀過的內容更新。
           </p>
           <p className="leading-8 text-[#27365c] max-w-prose">
             <strong>手機操作　</strong>點圖示開啟程式，左右滑動主畫面換頁。點上方的任務名稱看提示，按「前往」切換到下一個程式。底部的「任務清單」可以查看本章進度。

@@ -32,9 +32,9 @@ export const QUESTS: Record<number, QuestStep[]> = {
     {
       id: "chat",
       app: "chat",
-      title: "柏宇傳訊息給你",
-      body: "「Wave 聊天」是你跟同學聯絡的地方。雙擊桌面上的圖示打開,看柏宇說了什麼。",
-      note: "到 Wave 聊天，選擇「陳柏宇」。",
+      title: "冠城傳訊息給你",
+      body: "「Wave 聊天」是你跟同學聯絡的地方。雙擊桌面上的圖示打開,看冠城說了什麼。",
+      note: "到 Wave 聊天，選擇「林冠城」。",
       done: (g) => g.flags[seenFlag("b1")] === true,
     },
     {
@@ -57,8 +57,8 @@ export const QUESTS: Record<number, QuestStep[]> = {
     {
       id: "file",
       app: "folder",
-      title: "打開柏宇的筆記",
-      body: "柏宇把上課筆記傳到你的電腦了。打開「資料夾」,在「文件」裡點〈期中選題筆記.txt〉。",
+      title: "打開冠城的筆記",
+      body: "冠城把上課筆記傳到你的電腦了。打開「資料夾」,在「文件」裡點〈期中選題筆記.txt〉。",
       note: "到資料夾打開〈期中選題筆記.txt〉。",
       done: (g) => g.flags["file:期中選題筆記.txt"] === true,
     },
@@ -73,9 +73,9 @@ export const QUESTS: Record<number, QuestStep[]> = {
     {
       id: "answer",
       app: "chat",
-      title: "回答柏宇的問題",
-      body: "回到「Wave 聊天」。柏宇問你圖書館的查詢為什麼不怕亂輸入,選你覺得對的答案。",
-      note: "回 Wave 聊天,回答柏宇的問題。",
+      title: "回答冠城的問題",
+      body: "回到「Wave 聊天」。冠城問你圖書館的查詢為什麼不怕亂輸入,選你覺得對的答案。",
+      note: "回 Wave 聊天,回答冠城的問題。",
       done: (g) => g.flags.talk_libreport === true,
     },
     {
@@ -94,8 +94,8 @@ export const QUESTS: Record<number, QuestStep[]> = {
       id: "chat2",
       app: "chat",
       title: "同學對你的提醒",
-      body: "回到「Wave 聊天」。接下題目之後,柏宇會提醒你一些事,看看他怎麼說。",
-      note: "打開 Wave 聊天,看柏宇的提醒。",
+      body: "回到「Wave 聊天」。接下題目之後,冠城會提醒你一些事,看看他怎麼說。",
+      note: "打開 Wave 聊天,看冠城的提醒。",
       done: (g) => g.flags[seenFlag("b7")] === true || g.flags[seenFlag("b_range")] === true,
     },
     {
@@ -218,9 +218,9 @@ export const QUESTS: Record<number, QuestStep[]> = {
     {
       id: "chat3",
       app: "chat",
-      title: "柏宇的反應",
-      body: "回到「Wave 聊天」,看柏宇對這件事的反應——他會跟著你的選擇改變語氣。",
-      note: "打開 Wave 聊天,看柏宇的反應。",
+      title: "冠城的反應",
+      body: "回到「Wave 聊天」,看冠城對這件事的反應——他會跟著你的選擇改變語氣。",
+      note: "打開 Wave 聊天,看冠城的反應。",
       done: (g) => g.flags[seenFlag("b8")] === true || g.flags[seenFlag("b9")] === true || g.flags[seenFlag("b10")] === true,
     },
   ],

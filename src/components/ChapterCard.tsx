@@ -9,7 +9,7 @@ import NetField from "./site/NetField";
 // 每一章開場的過場畫面,只出現一次。learn 對應官網教學的篇目。
 const CARDS: Record<number, { lines: string[]; learn: string; lesson: string }> = {
   1: {
-    lines: ["十月。資安概論的期中報告下週五要交，你們這組連題目都還沒定。", "柏宇已經在催了。", "你以為這只是一份作業。"],
+    lines: ["十月。資安概論的期中報告下週五要交，你們這組連題目都還沒定。", "冠城已經在催了。", "你以為這只是一份作業。"],
     learn: "http",
     lesson: "網站怎麼運作",
   },

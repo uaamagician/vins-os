@@ -3,7 +3,7 @@ import type { AppId } from "./types";
 // Shown in an app's 「內容」 dialog (right-click → 內容).
 export const APP_INFO: Record<AppId, { desc: string; version: string; size: string }> = {
   mail: { desc: "老師、助教、店家寄來的正式信件。", version: "3.2", size: "18 MB" },
-  chat: { desc: "跟同學傳訊息。柏宇、敏慧、小文都在這裡。", version: "1.4", size: "26 MB" },
+  chat: { desc: "跟同學傳訊息。冠城、琪翔、小文都在這裡。", version: "1.4", size: "26 MB" },
   browser: { desc: "Wave 瀏覽器。課程講義、部落格、論壇都從這裡看。", version: "7.0", size: "84 MB" },
   notes: { desc: "自己的筆記和任務清單。", version: "2.1", size: "3 MB" },
   terminal: { desc: "下指令的地方。只能連到課堂授權的練習環境和委託給的測試站。", version: "0.1", size: "1 MB" },

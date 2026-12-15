@@ -35,14 +35,14 @@ WHERE abs(julianday(b.at) - julianday(a.at)) <= 10.0 / 1440`;
 type Answer = { match: RegExp; text: string; code?: string[] };
 
 const STORY: Record<string, Answer> = {
-  chat: { match: /柏宇傳訊息/, text: "雙擊桌面的「Wave 聊天」,點開柏宇的對話就完成了。" },
+  chat: { match: /冠城傳訊息/, text: "雙擊桌面的「Wave 聊天」,點開冠城的對話就完成了。" },
   mail: { match: /助教的信/, text: "打開「郵件」,點「期中小組報告:下週五繳交」。" },
   course: { match: /第 ?4 ?週/, text: "打開「Wave 瀏覽器」→ 書籤「課程平台」→「第 4 週:輸入驗證」。" },
   file: { match: /筆記/, text: "打開「資料夾」→「文件」→ 點〈期中選題筆記.txt〉。" },
   terminal: { match: /圖書館|第一次資料庫/, text: "打開「終端機」,貼上下面這行按 Enter。", code: ['curl "http://library.campus.test/search?q=資料庫"'] },
-  answer: { match: /柏宇的問題|回答柏宇/, text: "回「Wave 聊天」,選第一個:「我打的字只會被當成要找的書名,不會變成查詢指令的一部分。」" },
+  answer: { match: /冠城的問題|回答冠城/, text: "回「Wave 聊天」,選第一個:「我打的字只會被當成要找的書名,不會變成查詢指令的一部分。」" },
   intro: { match: /期中題目|課堂選題/, text: "打開「郵件」→「課堂選題｜店家願意提供審查紀錄」→ 回覆「把北灣小舖列為期中題目,向店家確認授權。」" },
-  chat2: { match: /同學.*提醒/, text: "打開「Wave 聊天」看柏宇的新訊息。" },
+  chat2: { match: /同學.*提醒/, text: "打開「Wave 聊天」看冠城的新訊息。" },
   blog1: { match: /部落格第一課/, text: "打開「Wave 瀏覽器」→「資安小學堂」→「第一課:輸入驗證是什麼?」。" },
   range: {
     match: /靶場|range|繞過|登入頁/,
@@ -69,7 +69,7 @@ const STORY: Record<string, Answer> = {
   report: { match: /回報|審查結果/, text: "打開「郵件」→「審查附件｜三筆搜尋紀錄」→ 回「回報 R-03,建議使用參數化查詢並收緊搜尋帳號的權限。」之後「修補複查」那封回「確認三項測試通過…」就是好結局的路。" },
   folder3: { match: /通報信草稿|轉帳明細/, text: "打開「資料夾」→「文件」,點〈通報信草稿.txt〉或〈轉帳明細.txt〉。" },
   k_disclosure: { match: /負責任的通報/, text: "打開「知識庫」→「負責任的通報」。還沒解鎖的話,到瀏覽器讀課程第 13 週。" },
-  chat3: { match: /柏宇的反應/, text: "打開「Wave 聊天」看柏宇的新訊息。" },
+  chat3: { match: /冠城的反應/, text: "打開「Wave 聊天」看冠城的新訊息。" },
   m9mail: { match: /最後提醒/, text: "打開「郵件」→「期中報告:最後提醒」,回「我會自己把『輸入驗證』那一節寫完。」" },
   k_phish: { match: /釣魚信/, text: "打開「知識庫」→「辨識釣魚信」。" },
   gig4: { match: /防禦類/, text: "三選一就好。最快的是「做一份釣魚網域封鎖清單」,詳解在下面的案源那一區。" },
