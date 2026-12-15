@@ -31,11 +31,13 @@ export default function StartFlow({ stage, setStage }: { stage: Stage; setStage:
   // 全新存檔才播序章;有進度的存檔開機完直接進桌面
   const fresh = !hasProgress(game);
   const boot = useCallback(() => setStage("boot"), [setStage]);
-  if (stage === "launch") return <Launch finish={boot} />;
+  const afterBoot = useCallback(() => setStage(fresh ? "intro" : "play"), [fresh, setStage]);
+  const play = useCallback(() => setStage("play"), [setStage]);
   return (
     <AnimatePresence>
-      {stage === "boot" && <Boot key="boot" onDone={() => setStage(fresh ? "intro" : "play")} />}
-      {stage === "intro" && <Intro key="intro" onDone={() => setStage("play")} />}
+      {stage === "launch" && <Launch key="launch" finish={boot} />}
+      {stage === "boot" && <Boot key="boot" onDone={afterBoot} />}
+      {stage === "intro" && <Intro key="intro" onDone={play} />}
     </AnimatePresence>
   );
 }
@@ -71,7 +73,7 @@ function Boot({ onDone }: { onDone: () => void }) {
 
   return (
     <motion.div
-      className="fixed inset-0 isolate z-[21000] flex flex-col items-center justify-center bg-gradient-to-b from-[#1c3f8a] via-[#2f74ea] to-[#74b9f5] text-white"
+      className="fixed inset-0 isolate z-[21000] flex flex-col items-center justify-center boot-field text-white"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
     >
@@ -125,7 +127,7 @@ function Intro({ onDone }: { onDone: () => void }) {
 
   return (
     <motion.div
-      className="fixed inset-0 isolate z-[21000] bg-gradient-to-b from-[#1c3f8a] via-[#2f74ea] to-[#74b9f5] text-white flex flex-col items-center justify-center px-6 cursor-pointer"
+      className="fixed inset-0 isolate z-[21000] boot-field text-white flex flex-col items-center justify-center px-6 cursor-pointer"
       onClick={next}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -133,12 +135,12 @@ function Intro({ onDone }: { onDone: () => void }) {
       transition={{ duration: 0.6 }}
     >
       <NetField />
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="popLayout">
         <motion.div
           key={i}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          initial={{ opacity: 0, x: 45, scale: 0.94 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: -55, scale: 0.96 }}
           transition={{ duration: 0.4 }}
           className="w-full max-w-md"
         >

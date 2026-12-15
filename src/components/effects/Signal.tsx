@@ -94,6 +94,32 @@ function tunnel(c: CanvasRenderingContext2D, w: number, h: number, t: number) {
   c.restore();
 }
 
+// Debris leaves the tunnel just before the boot logo locks into place.
+function shockwave(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, compact: boolean) {
+  const progress = clamp((t - 1.93) / 1.3);
+  if (progress <= 0 || progress >= 1) return;
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.font = "bold 13px monospace";
+  const span = Math.hypot(w, h) * .65;
+  for (let i = 0; i < (compact ? 84 : 168); i++) {
+    const seed = (i * .75487766) % 1;
+    const phase = clamp((progress - seed * .21) / .79);
+    const a = i * 2.4 + .24 * phase;
+    const r = span * (1 - (1-phase)**3) * (.18 + seed);
+    const tail = r * (.68 + .32 * phase);
+    ctx.globalAlpha = sin(Math.PI * phase) ** .65;
+    ctx.strokeStyle = ctx.fillStyle = i % 7 === 0 ? "#ff5174" : i % 2 ? "#84fff0" : "#328aff";
+    ctx.lineWidth = 1 + seed;
+    ctx.beginPath();
+    ctx.moveTo(cos(a)*tail, sin(a)*tail);
+    ctx.lineTo(cos(a)*r, sin(a)*r);
+    ctx.stroke();
+    if (i % 3 === 0) ctx.fillText(i % 2 ? "0" : "1", cos(a)*r, sin(a)*r);
+  }
+  ctx.restore();
+}
+
 export default function Signal({
   scene,
   onRun,
@@ -230,6 +256,7 @@ export default function Signal({
           ctx.restore();
         }
         if (scene === "tunnel" || t > 0.62) tunnel(ctx, w, h, t);
+        if (scene === "launch") shockwave(ctx, w, h, t, mobile);
       } else if (scene === "keys") {
         let contact;
         {

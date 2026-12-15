@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import AppTile from "../AppTile";
 import Signal from "./Signal";
 
@@ -16,6 +17,7 @@ const icons = [
 ] as const;
 
 export default function Launch({ finish }: { finish: () => void }) {
+  const reduced = useReducedMotion();
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
@@ -33,7 +35,7 @@ export default function Launch({ finish }: { finish: () => void }) {
   }, [finish]);
 
   return (
-    <div className="signal-launch fixed inset-0 z-[22000] text-white grid place-items-center overflow-hidden">
+    <motion.div exit={{ opacity: 0, scale: reduced ? 1 : 1.24 }} transition={{ duration: reduced ? 0 : .44 }} className="signal-launch fixed inset-0 z-[22000] text-white grid place-items-center overflow-hidden">
       <div className="absolute inset-0">
         <Signal scene="launch" />
       </div>
@@ -60,6 +62,6 @@ export default function Launch({ finish }: { finish: () => void }) {
       >
         略過動畫
       </button>
-    </div>
+    </motion.div>
   );
 }

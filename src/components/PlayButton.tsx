@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { storyChapter } from "@/lib/story";
@@ -30,39 +31,65 @@ export default function PlayButton() {
   const progress = useProgress();
   const [confirm, setConfirm] = useState(false);
 
-  function startNew() {
-    requestNewGame();
-    router.push("/play");
+  const [leaving, setLeaving] = useState(false);
+  const timer = useRef<number | null>(null);
+  const actions = useRef<HTMLDivElement>(null);
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
+
+  function enter(fresh: boolean) {
+    if (timer.current !== null) return;
+    const navigate = () => {
+      if (fresh) requestNewGame();
+      router.push("/play");
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return navigate();
+    setLeaving(true);
+    timer.current = window.setTimeout(navigate, 480);
   }
 
+  function toggleConfirm() {
+    setConfirm(!confirm);
+  }
+
+  useEffect(() => {
+    // Only animate the labels. The two hit areas never move or wrap.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      actions.current?.querySelectorAll("span,small").forEach(el => {
+        el.animate([{ opacity: .35, translate: "0 4px" }, { opacity: 1, translate: "0 0" }],
+          {duration: 230, easing: "ease-out"});
+      });
+    }
+  }, [confirm]);
+
   return (
-    <div className="save-actions">
-      {progress && confirm ? (
-        <>
-          <button onClick={startNew} className="save-main save-reset">
-            確定重新開始
-          </button>
-          <button onClick={() => setConfirm(false)} className="save-other">
-            取消
-          </button>
-          <small role="status">目前進度會先備份，可從設定讀回。</small>
-        </>
+    <div className="save-actions" ref={actions} aria-busy={leaving}
+      onKeyDown={e => { if (e.key === "Escape" && confirm && !leaving) toggleConfirm(); }}>
+      {confirm ? (
+        <button onClick={() => enter(true)} className="save-main save-reset" disabled={leaving}>
+          <span>確定重新開始</span>
+        </button>
       ) : (
-        <>
-          <Link href="/play" className="save-main">
-            {progress ? "繼續遊戲" : "開始遊戲"}
-            <svg viewBox="0 0 20 16" width="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-              <path d="M1 8h17m-7-7 7 7-7 7" />
-            </svg>
-          </Link>
-          {progress && (
-            <button onClick={() => setConfirm(true)} className="save-other">
-              <span aria-hidden>＋</span>開新遊戲
-            </button>
-          )}
-          <small>{progress ? "上次進度　" + progress : "進度會自動儲存在這個瀏覽器"}</small>
-        </>
+        <Link href="/play" className="save-main" onNavigate={e => {
+          e.preventDefault();
+          enter(false);
+        }}>
+          <span>{progress ? "繼續遊戲" : "開始遊戲"}</span>
+        </Link>
       )}
+      {(progress || confirm) && (
+        <button onClick={toggleConfirm} disabled={leaving} className="save-other">
+          <span>{confirm ? "取消" : "開新遊戲"}</span>
+        </button>
+      )}
+      <small role="status">{confirm ? "目前進度會先備份，可從設定讀回。" :
+        progress ? "上次進度　" + progress : "進度會自動儲存在這個瀏覽器"}</small>
+      {leaving && createPortal(
+        <div className="game-entry" aria-hidden>
+          {Array.from({ length: 14 }, (_, i) =>
+            <i key={i} style={{ animationDelay: (i * 37 % 9) * 13 + "ms" }} />)}
+        </div>, document.body)}
     </div>
   );
 }

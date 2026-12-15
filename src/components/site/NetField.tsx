@@ -80,7 +80,27 @@ export default function NetField({ tone = "dark" }: { tone?: "dark" | "light" })
         stroke(x1, y1, x2, y2, `rgba(${hot},0.95)`, 2.2);
       }
       for (const v of waves) {
-        const age = now - v.at;
+        // requestAnimationFrame can be stamped before the pointer event.
+        const age = Math.max(0, now - v.at);
+        const life = age / 1100;
+        const spread = 1 - Math.pow(1-life, 4);
+        const radius = Math.min(360, w*.55);
+        ctx!.save();
+        ctx!.font = "bold 12px monospace";
+        for (let i=0; i<(w<600 ? 38 : 78); i++) {
+          const a = i*2.39996 + .15*life;
+          const distance = radius * (.28+.72*((i*37)%81)/81);
+          const dx = Math.cos(a)*distance, dy = Math.sin(a)*distance;
+          const x = v.x+dx*spread, y = v.y+dy*spread;
+          ctx!.globalAlpha = (1-life)**2;
+          const shade = i%6===0 ? "#ff4466" : i%3 ? "rgb("+hot+")" : "#00c5cf";
+          if (i%3) stroke(x-dx*.23*(1-spread), y-dy*.23*(1-spread), x,y,shade,1.6);
+          else {
+            ctx!.fillStyle = shade;
+            ctx!.fillText("01/{}#"[Math.floor(i/3)%6],x,y);
+          }
+        }
+        ctx!.restore();
         ctx!.strokeStyle = `rgba(${hot},${0.7 * (1 - age / 1100)})`;
         ctx!.lineWidth = 1.5;
         ctx!.beginPath();
@@ -91,7 +111,7 @@ export default function NetField({ tone = "dark" }: { tone?: "dark" | "light" })
     }
     const move = (e: PointerEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
     const leave = () => { mouse.x = mouse.y = -9999; };
-    const press = (e: PointerEvent) => { if (!still) waves.push({ x: e.clientX, y: e.clientY, at: performance.now() }); };
+    const press = (e: PointerEvent) => { if (waves.length >= 4) waves.shift(); if (!still) waves.push({ x: e.clientX, y: e.clientY, at: performance.now() }); };
     size();
     if (!still) frame = requestAnimationFrame(draw);
     addEventListener("resize", size);

@@ -149,7 +149,15 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean) {
                 ? 0
                 : 2;
       const symbol = (i * 17 + Math.floor(t * 2 + seed * 9)) % symbols.length;
-      const phase = burst * (0.3 + seed) + clamp(0.23 - depth) * 0.55;
+      const shock = sin(Math.PI * clamp((age-.28)/.65));
+      const phase = burst * (0.3 + seed) + clamp(0.23 - depth) * 0.55
+        + shock * (seed > .76 ? .6 : .032) * depth;
+      // A red/blue echo follows the moving wave, never a solid outline.
+      if (lit && seed > .58) {
+        ctx.globalAlpha = .48;
+        ctx.drawImage(atlas, symbol*16, 5*22, 16, 22,
+          dx*col-5-8*shock, dy*row, dx*1.53, dy*1.21);
+      }
       const px = dx * col + sin(i * 9) * phase * w * 0.48;
       const py = dy * row + cos(i * 7) * phase * h * 0.52;
       ctx.globalAlpha = (1 - light * 0.12) * (1 - 0.65 * burst);

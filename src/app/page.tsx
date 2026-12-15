@@ -27,7 +27,6 @@ const questions = [
 export default function Home() {
   return (
     <div className="site home flex-1 flex flex-col">
-      <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
       <NetField tone="light" />
       <SiteNav />
       <main>
@@ -47,6 +46,7 @@ export default function Home() {
             </div>
           </section>
           <div className="practice-desk">
+            <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
             <HomeDesktop />
           </div>
         </div>
