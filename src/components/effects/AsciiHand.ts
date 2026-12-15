@@ -158,7 +158,16 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
       const symbol = (i * 17 + Math.floor(t * 2 + seed * 9)) % symbols.length;
       // Let the wrist unravel into loose symbols. Each cell has its own
       // phase so the seam never peels off in a single straight line.
-      const wrist = ease((across - .72) / .29);
+      const wrist = compact ? ease((across - .65) / .33) : ease((across - .72) / .29);
+      // Give the smaller, mirrored wrist a longer wake beyond the mask.
+      if (compact && wrist > .12 && seed > .56) {
+        const life = (t * (.32 + .17 * seed) + i * .381966) % 1;
+        const fly = life * (.26 + .12 * seed + .08 * shock);
+        const spread = sin(i * 5.93) * .65 + .16 * cos(t * 1.6 + i);
+        ctx.globalAlpha = .78 * (1 - life) * (1 - burst);
+        ctx.drawImage(atlas, symbol * 16, (i % 3) * 22, 16, 22,
+          dx * col - w * fly, dy * row + h * fly * spread, dx * 1.56, dy * 1.28);
+      }
       const rim = row > 0 && row < rows-1 && (
         data[(i-cols)*4+3] < 82 || data[(i+cols)*4+3] < 82
       );
@@ -175,7 +184,7 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
         + wrist * (.09 + .36*seed) * (.75+.25*sin(t*1.6+i))
         + shock * (seed > .76 ? .6 : .032) * depth;
       // A red/blue echo follows the moving wave, never a solid outline.
-      if (lit && seed > .58) {
+      if (lit && seed > .58 && (!compact || wrist < .7)) {
         ctx.globalAlpha = .48;
         ctx.drawImage(atlas, symbol*16, 5*22, 16, 22,
           dx*col-5-8*shock, dy*row, dx*1.53, dy*1.21);

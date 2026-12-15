@@ -7,19 +7,20 @@ const ridges = Array.from({ length: 18 }, (_, i) => {
     Q${121+r} ${163-i*2} ${145+r} ${190-i*2}`;
 });
 
-export default function PrintScan() {
+export default function PrintScan({ desk = false }: { desk?: boolean }) {
+  const id = desk ? "desk-ridges" : "print-ridges";
   return (
-    <svg className="print-scan" aria-hidden viewBox="0 0 220 210" fill="none">
+    <svg className={desk ? "print-scan desk-print" : "print-scan"} aria-hidden viewBox="0 0 220 210" fill="none">
       <defs>
-        <g id="print-ridges" strokeWidth="2.2" strokeLinecap="round" transform="rotate(24 110 98)">
+        <g id={id} strokeWidth="2.2" strokeLinecap="round" transform="rotate(24 110 98)">
           {ridges.map((d, i) => (
             <path key={i} d={d} pathLength="100" strokeDasharray={i % 4 === 0 ? "38 3 55 4" : "98 2"} strokeDashoffset={i * 13} />
           ))}
           <path d="M107 84Q112 140 79 178M102 126Q98 151 66 180M97 124Q86 160 48 177M117 146Q123 179 147 198M113 155Q118 183 135 201M110 164Q113 187 123 203M106 172L111 201M101 176L99 202M94 181L88 201" />
         </g>
       </defs>
-      <use href="#print-ridges" stroke="#2370a9" opacity=".2" />
-      <use className="print-pass" href="#print-ridges" stroke="#04a9bc" />
+      <use href={`#${id}`} stroke="#2370a9" opacity=".2" />
+      <use className="print-pass" href={`#${id}`} stroke="#04a9bc" />
       <path className="print-beam" stroke="#00a5bc" strokeWidth="1" d="M8 0H205" />
     </svg>
   );

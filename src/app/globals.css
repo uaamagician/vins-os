@@ -852,3 +852,17 @@ body {
     62%,100% { transform:translateY(229px); opacity:.48; }
   }
 }
+
+.print-scan.desk-print {
+  width:clamp(184px,17vw,248px); left:auto; right:max(calc(50% - 50vw - 42px),-205px);
+  top:242px; transform:scaleX(-1) rotate(-15deg);
+  mask-image:radial-gradient(ellipse 54% 55% at 50% 45%,#000 36%,transparent 100%);
+}
+.desk-print :is(.print-pass,.print-beam) { animation-delay:-2.7s; }
+@media(max-width:1023px) {
+  .print-scan.desk-print { top:auto; bottom:-72px; right:-32px; width:145px; opacity:.78; }
+}
+.faq-guide canvas[data-signal="faq"] {
+  width:148%; left:-24%; height:118%;
+  mask-image:linear-gradient(transparent 3%,#000 22%),linear-gradient(to right,transparent,#000 17% 82%,transparent);
+}

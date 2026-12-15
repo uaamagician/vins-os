@@ -50,6 +50,7 @@ export default function Home() {
           </section>
           <div className="practice-desk">
             <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
+            <PrintScan desk />
             <HomeDesktop />
           </div>
         </div>
