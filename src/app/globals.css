@@ -550,7 +550,7 @@ body {
 .signal-hand { position:absolute; bottom:100%; left:0; width:100%; height:var(--reach); mask-image:linear-gradient(transparent,#000 16%),linear-gradient(to left,transparent,#000 12%); mask-composite:intersect; }
 /* Let the loose glyphs cross the button boundary without enlarging its hit area. */
 .terminal-stage .signal-hand { mask-image:none; }
-.terminal-stage canvas[data-signal="home"] {
+.terminal-stage canvas[data-signal="home"], .faq-guide canvas[data-signal="faq"] {
   position:absolute; bottom:0; left:-12%; width:124%; height:112%; pointer-events:none;
   mask-image:linear-gradient(transparent,#000 14%),linear-gradient(to right,transparent,#000 10% 85%,transparent);
   mask-composite:intersect;
@@ -799,7 +799,7 @@ body {
 }
 .site.home .signal-hero h1:hover { text-shadow:-2px 0 #ff476d80,2px 0 #06cbfa99; }
 .faq-guide { position:relative; width:min(100%,275px); height:185px; }
-.faq-guide .signal-hand { height:100%; bottom:0; mask-image:linear-gradient(transparent,#000 16%); }
+.faq-guide .signal-hand { height:100%; bottom:0; mask-image:none; }
 .faq-guide span { position:absolute; bottom:0; left:61%; translate:-50% 0; font-size:13px; font-weight:700; color:#104aa0; pointer-events:none; }
 .faq-line { border-bottom:1px solid #a2b7ce; }
 .faq-line button { width:100%; display:flex; justify-content:space-between; gap:20px; align-items:center; text-align:left; font-weight:700; padding:17px 4px; }

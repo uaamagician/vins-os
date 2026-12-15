@@ -137,7 +137,9 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
         row = Math.floor(i / cols);
       const seed = ((i * 2654435761) >>> 0) / 4294967296;
       const light = data[i * 4] / 255;
-      const depth = (row / rows + (1 - col / cols) * 0.48) / 1.29;
+      // The FAQ hand faces the other way. Mirror the sweep and wrist, not the type.
+      const across = compact ? (cols - 1 - col) / cols : col / cols;
+      const depth = (row / rows + (1 - across) * 0.48) / 1.29;
       const lit = Math.abs(depth - scan) < 0.045;
       if (seed < 0.07 + light * 0.14 && !lit) continue;
       const tint = lit
@@ -156,17 +158,17 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
       const symbol = (i * 17 + Math.floor(t * 2 + seed * 9)) % symbols.length;
       // Let the wrist unravel into loose symbols. Each cell has its own
       // phase so the seam never peels off in a single straight line.
-      const wrist = compact ? 0 : ease((col/cols - .72) / .29);
-      const rim = !compact && row > 0 && row < rows-1 && (
+      const wrist = ease((across - .72) / .29);
+      const rim = row > 0 && row < rows-1 && (
         data[(i-cols)*4+3] < 82 || data[(i+cols)*4+3] < 82
       );
       if ((rim && seed > .68) || (wrist > .08 && seed > .84)) {
         const f = (t * (.18 + .21*seed) + i*.381966) % 1;
         const angle = i*2.39996 + .35*sin(t+i);
-        const drift = s * (16 + 100*f + 50*shock);
+        const drift = s * (16 + 100*f + 50*shock) * (compact ? .82 : 1);
         ctx.globalAlpha = .63 * (1-f) * (1-burst);
         ctx.drawImage(atlas, symbol*16, (i%3)*22, 16, 22,
-          dx*col + drift*(cos(angle) + wrist*.3),
+          dx*col + drift*(cos(angle) + wrist*(compact ? -.3 : .3)),
           dy*row + drift*(sin(angle)-.38), dx*1.55, dy*1.27);
       }
       const phase = burst * (0.3 + seed) + clamp(0.23 - depth) * 0.55
