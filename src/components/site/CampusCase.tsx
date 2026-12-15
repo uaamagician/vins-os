@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react";
 type Case = [prompt: string, choices: [string, string], answer: 0 | 1, reason: string];
 
 const cases: Record<string, Case> = {
-  http: ["改成每人限購 3 件。收到 4 件的訂單，伺服器該怎麼做？", ["照常結帳，因為 4 是正整數", "請同學改成 1 到 3 件"], 1, "正整數只符合第一條規則。限購還要檢查上限，分次購買時也要計入先前的數量。"],
+  http: [
+    "要確認瀏覽器是否收到內部備註，應先核對哪項資料？",
+    ["瀏覽器送出的搜尋條件", "伺服器回傳的內容"],
+    1,
+    "搜尋條件只記錄使用者查了什麼。回應內容才顯示伺服器傳出了哪些資料，即使網頁沒有顯示這些欄位。",
+  ],
   sqli: ["圖書館查不到 O'Connor 的書。要保留姓名原貌，你會怎麼設計查詢？", ["把完整姓名當查詢參數", "刪掉姓名裡的標點"], 0, "標點也是姓名的一部分。查詢結構先寫好，姓名另外當資料傳入，就不必改掉讀者的輸入。"],
   password: ["兩位同學碰巧用了相同密碼。系統分別產生不同的鹽，存下來的雜湊通常會怎樣？", ["相同", "不同"], 1, "鹽會和密碼一起參與計算。即使密碼一樣，使用不同的鹽，算出的結果通常也不同。"],
   hash: ["你和組員各有一份同名報告，SHA-256 摘要卻不同。能確定什麼？", ["兩份檔案的內容有差異", "有人故意竄改報告"], 0, "連多一個換行都可能改變摘要。摘要不同能證明位元組不同，卻無法告訴你是誰改的。"],
@@ -30,7 +35,23 @@ export default function CampusCase({ id }: { id: string }) {
   const [prompt, choices, answer, reason] = item;
   return (
     <section className="campus-case flex flex-col gap-3 border-l-2 border-[#84ebdc] pl-4">
-      <h3 className="text-[#84ebdc] font-bold">換你判斷</h3>
+      <h3 className="text-[#84ebdc] font-bold">{id === "http" ? "北灣小舖｜搜尋紀錄分析" : "換你判斷"}</h3>
+      {id === "http" && (
+        <table className="text-sm text-left leading-6">
+          <caption className="text-left pb-2 text-[#b8c6c8]">測試環境 · 公開商品搜尋</caption>
+          <thead>
+            <tr><th scope="col" className="py-2">紀錄</th><th scope="col">搜尋結果</th></tr>
+          </thead>
+          <tbody className="text-[#d7e6ff]">
+            {["回傳 2 筆公開商品", "資料庫錯誤", "回傳 1 筆內部備註"].map((result, index) => (
+              <tr key={result} className="border-t border-white/15">
+                <th scope="row" className="font-mono py-2 font-normal">R-0{index + 1}</th>
+                <td>{result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <p className="text-lg leading-8">{prompt}</p>
       <div className="grid sm:grid-cols-2 gap-2">
         {choices.map((choice, i) => <button key={choice} className="lesson-choice text-left" aria-pressed={pick === i} onClick={() => setPick(i)}>{choice}</button>)}

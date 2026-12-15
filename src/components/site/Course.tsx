@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CHAPTERS, type Chapter } from "@/lib/site/course";
 import CampusCase from "./CampusCase";
-import OrderLesson from "./OrderLesson";
 import Explainer from "./Explainer";
 import LearnBrowser from "./LearnBrowser";
 
@@ -74,7 +73,6 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
               <p className="text-xl leading-9 text-[#4fd8ff] max-w-prose">{chapter.lead}</p>
             </header>
 
-            {chapter.id === "http" && <OrderLesson />}
             {chapter.scene && <Explainer key={chapter.scene} sceneId={chapter.scene} />}
 
             <CampusCase id={chapter.id} />
