@@ -84,20 +84,20 @@ export default function QuizClient() {
     return (
       <div className="sheet site-rise">
         <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-[#9fc3ff]">選擇範圍</h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <h2 className="text-lg font-bold paper-note">選擇範圍</h2>
+          <ul className="quiz-topics grid gap-2">
             {["全部", ...TOPICS].map((t, i) => (
               <li key={t} className="site-rise" style={{ animationDelay: `${i * 35}ms` }}>
                 <button aria-pressed={t === topic} onClick={() => setTopic(t)} className="pick">
-                  <span>{t === "全部" ? "綜合(全部主題)" : t}</span>
-                  <span className="tabular-nums text-sm text-[#9fc3ff]">{SITE_QUIZ.filter((x) => t === "全部" || x.topic === t).length} 題</span>
+                  <span>{t === "全部" ? "綜合（全部主題）" : t}</span>
+                  <span className="tabular-nums text-sm paper-note">{SITE_QUIZ.filter((x) => t === "全部" || x.topic === t).length} 題</span>
                 </button>
               </li>
             ))}
           </ul>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-          <p className="text-[#9fc3ff]">本次作答 {Math.min(LENGTH, pool.length)} 題,每題附解說。</p>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5">
+          <p className="paper-note">本次作答 {Math.min(LENGTH, pool.length)} 題,每題附解說。</p>
           <button onClick={() => start(pool)} className="go">開始測驗</button>
         </div>
       </div>
@@ -115,18 +115,18 @@ export default function QuizClient() {
       <div className="flex flex-col gap-6">
         <div className="sheet site-rise">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <p className="text-7xl font-bold leading-none text-white"><CountUp to={Math.round((right / set.length) * 100)} /><span className="text-2xl text-[#9fc3ff] ml-2">分</span></p>
-            <p className="text-lg text-[#9fc3ff]">答對 {right} 題,共 {set.length} 題</p>
+            <p className="text-7xl font-bold leading-none text-[#202721]"><CountUp to={Math.round((right / set.length) * 100)} /><span className="text-2xl paper-note ml-2">分</span></p>
+            <p className="text-lg paper-note">答對 {right} 題,共 {set.length} 題</p>
           </div>
           <Track results={results} current={-1} />
-          <ul className="flex flex-col gap-3 border-t border-white/10 pt-5">
+          <ul className="flex flex-col gap-3 border-t border-black/10 pt-5">
             {byTopic.map((r, i) => (
               <li key={r.t} className="grid grid-cols-[6rem_1fr_3.5rem] items-center gap-3">
                 <span>{r.t}</span>
-                <span className="h-2 rounded-full bg-white/10 overflow-hidden">
-                  <span className="grow-x block h-full rounded-full bg-[#4fd8ff]" style={{ width: `${(r.ok / r.total) * 100}%`, animationDelay: `${200 + i * 80}ms` }} />
+                <span className="h-2 rounded-full bg-black/10 overflow-hidden">
+                  <span className="grow-x block h-full rounded-full bg-[#16836b]" style={{ width: `${(r.ok / r.total) * 100}%`, animationDelay: `${200 + i * 80}ms` }} />
                 </span>
-                <span className="text-right tabular-nums text-[#9fc3ff]">{r.ok} / {r.total}</span>
+                <span className="text-right tabular-nums paper-note">{r.ok} / {r.total}</span>
               </li>
             ))}
           </ul>
@@ -135,12 +135,12 @@ export default function QuizClient() {
             {wrong.length > 0 && <button className="chip" onClick={() => start(wrong)}>只練答錯的題目</button>}
           </div>
         </div>
-        {wrong.length > 0 && <h2 className="text-xl font-bold text-white">答錯的題目</h2>}
+        {wrong.length > 0 && <h2 className="text-xl font-bold text-[#202721]">答錯的題目</h2>}
         {wrong.map((x) => (
           <div key={x.q} className="border-l-2 border-[#ff5470] pl-4 leading-7">
             <p className="font-bold">{x.q}</p>
-            <p className="text-[#4fd8ff]">正確答案:{x.options[x.answer]}</p>
-            <p className="text-[#9fc3ff]">{x.explain}</p>
+            <p className="text-[#086452]">正確答案:{x.options[x.answer]}</p>
+            <p className="paper-note">{x.explain}</p>
           </div>
         ))}
       </div>
@@ -151,13 +151,13 @@ export default function QuizClient() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-[#9fc3ff] tabular-nums">第 {index + 1} 題,共 {set.length} 題</p>
-        <button onClick={() => setSet(null)} className="text-[#9fc3ff] underline underline-offset-4 hover:text-white">結束測驗</button>
+        <p className="paper-note tabular-nums">第 {index + 1} 題,共 {set.length} 題</p>
+        <button onClick={() => setSet(null)} className="paper-note underline underline-offset-4 hover:text-black">結束測驗</button>
       </div>
       <Track results={results} current={index} />
       <div key={q.q} className="sheet site-rise">
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-[#4fd8ff]">{q.topic}</p>
+          <p className="text-sm text-[#086452]">{q.topic}</p>
           <p className="text-xl sm:text-2xl font-bold leading-9 sm:leading-10">{q.q}</p>
         </div>
         <div className="flex flex-col gap-2.5">
@@ -180,8 +180,8 @@ export default function QuizClient() {
           ))}
         </div>
         {answered && (
-          <div className="site-rise flex flex-col gap-4 border-t border-white/10 pt-5" aria-live="polite">
-            <p className="leading-8"><strong className="mr-2" style={{ color: correct ? "#4fd8ff" : "#ff5470" }}>{correct ? "正確" : "錯誤"}</strong>{q.explain}</p>
+          <div className="site-rise flex flex-col gap-4 border-t border-black/10 pt-5" aria-live="polite">
+            <p className="leading-8"><strong className="mr-2" style={{ color: correct ? "#086452" : "#ab3325" }}>{correct ? "正確" : "錯誤"}</strong>{q.explain}</p>
             <button autoFocus className="go self-end" onClick={() => setIndex(index + 1)}>{index + 1 < set.length ? "下一題" : "查看成績"}</button>
           </div>
         )}

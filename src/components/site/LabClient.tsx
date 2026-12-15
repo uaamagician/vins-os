@@ -6,9 +6,9 @@ import { dispatch } from "@/lib/term/curl";
 import type { HttpRequest } from "@/lib/term/types";
 import { DEFAULT_GAME_STATE } from "@/lib/types";
 
-const input = "w-full rounded-md border border-[#9db8ea] bg-white px-3 py-2 text-[#13203f]";
+const input = "w-full min-w-0 rounded-md border border-[#949f97] bg-white px-3 py-2 text-[#13203f]";
 const button = "go";
-const screen = "font-mono text-[13px] leading-6 rounded-md bg-[#121a2e] text-[#d8dbe6] p-4 whitespace-pre-wrap break-all min-h-24";
+const screen = "font-mono text-[13px] leading-6 rounded-md bg-[#19231f] text-[#d8dbe6] p-4 whitespace-pre-wrap break-all min-h-24";
 
 interface Exchange {
   request: string;
@@ -62,7 +62,7 @@ function LibraryTool() {
         <button className={`${button} shrink-0`}>查詢</button>
       </form>
       <ExchangeView value={result} />
-      <p className="leading-8 text-[#4a5878]">試試在關鍵字後面加一個單引號。這個查詢是參數化的,所以符號只會被當成文字。</p>
+      <p className="leading-8 paper-note">試試在關鍵字後面加一個單引號。這個查詢是參數化的,所以符號只會被當成文字。</p>
     </>
   );
 }
@@ -85,7 +85,7 @@ function LoginTool() {
         <button className={button}>登入</button>
       </form>
       <ExchangeView value={result} />
-      <p className="leading-8 text-[#4a5878]">
+      <p className="leading-8 paper-note">
         這個登入頁是刻意寫壞的。回應標頭裡的 x-debug-query 是後端實際執行的 SQL,看看你打的字跑到哪裡去了。
       </p>
     </>
@@ -111,7 +111,7 @@ function CompareTool() {
           </pre>
         </div>
       </div>
-      <p className="leading-8 text-[#4a5878]">
+      <p className="leading-8 paper-note">
         輸入 <code className="font-mono">&#39; OR 1=1 --</code> 比較兩邊:左邊的句子結構變了,右邊只是多了一個奇怪的名字。
       </p>
     </>
@@ -124,7 +124,7 @@ function EncodeTool() {
     <>
       <input aria-label="要編碼的文字" value={text} onChange={(e) => setText(e.target.value)} className={input} />
       <pre className={screen}>{encodeURIComponent(text)}</pre>
-      <p className="leading-8 text-[#4a5878]">網址裡的空白、中文和 &amp; 這類符號要先編碼,伺服器才不會把它們當成分隔符號。</p>
+      <p className="leading-8 paper-note">網址裡的空白、中文和 &amp; 這類符號要先編碼,伺服器才不會把它們當成分隔符號。</p>
     </>
   );
 }
@@ -142,7 +142,7 @@ function PasswordTool() {
         <div className="h-full transition-all" style={{ width: `${Math.min(100, bits)}%`, background: bits < 40 ? "#e5532d" : bits < 70 ? "#e0a12b" : "#2e9e3e" }} />
       </div>
       <p className="font-bold" aria-live="polite">{label}{bits > 0 && `(約 ${bits} 位元)`}</p>
-      <p className="leading-8 text-[#4a5878]">只在你的瀏覽器裡估算,不會送出或儲存。仍然請不要打你真正在用的密碼。估算沒有考慮你的個資,生日和名字實際上更好猜。</p>
+      <p className="leading-8 paper-note">只在你的瀏覽器裡估算,不會送出或儲存。仍然請不要打你真正在用的密碼。估算沒有考慮你的個資,生日和名字實際上更好猜。</p>
     </>
   );
 }
@@ -164,7 +164,7 @@ function HashTool() {
         <button className={`${button} shrink-0`}>加鹽雜湊</button>
       </form>
       <pre className={screen}>{rows.length ? rows.map((r) => `salt=${r.salt}\nsha256=${r.hash}`).join("\n\n") : "按幾次按鈕,比較同一段文字的結果。"}</pre>
-      <p className="leading-8 text-[#4a5878]">鹽不同,同一個密碼的雜湊就完全不同。這裡用 SHA-256 示範原理;實際保存密碼要用 bcrypt 或 Argon2 這類刻意算得慢的演算法。</p>
+      <p className="leading-8 paper-note">鹽不同,同一個密碼的雜湊就完全不同。這裡用 SHA-256 示範原理;實際保存密碼要用 bcrypt 或 Argon2 這類刻意算得慢的演算法。</p>
     </>
   );
 }
@@ -190,14 +190,13 @@ export default function LabClient() {
             role="tab"
             aria-selected={t.id === active}
             onClick={() => setActive(t.id)}
-            className={`glow-btn rounded-full px-5 py-2 font-bold ${t.id === active ? "bg-[#4fd8ff] text-[#030a1c]" : "glass"}`}
-            style={{ "--hue": "#4fd8ff" } as React.CSSProperties}
+            className="lab-tab"
           >
             {t.name}
           </button>
         ))}
       </div>
-      <SiteWindow title={current.name}>
+      <SiteWindow title={current.name} className="lab-window">
         <div className="p-4 sm:p-6 flex flex-col gap-4">
           <current.Tool />
         </div>
