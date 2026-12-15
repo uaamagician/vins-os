@@ -43,7 +43,7 @@ export default function Home() {
             <Signal scene="home" />
             <div className="flex flex-col gap-4">
               <p className="leading-7 text-[#13203f] bg-white/70 backdrop-blur-md rounded-2xl border border-white/70 px-4 py-3">
-                「藤椅一張，兩千四，對嗎？」電話那頭的詐騙集團，連你昨天買了什麼都知道。打開模擬桌面，和同學比對店家的三筆搜尋紀錄，查出網站哪裡出了問題。
+                「藤椅一張，兩千四，對嗎？」詐騙電話打來，對方連訂單金額都知道。店家寄來三筆搜尋紀錄，編號 R-03 的那筆多了一行資料。你能查出原因嗎？
               </p>
               <PlayButton />
             </div>

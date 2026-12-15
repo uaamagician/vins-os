@@ -152,7 +152,7 @@ export default function Signal({ scene }: { scene: Scene }) {
       my += (ty * follow - my) * 0.15;
       const age = t - pressed;
       const pulse = sin(Math.PI * clamp(age / 1.12)) ** 2;
-      const unit = Math.min(w, h) / 228;
+      const unit = Math.min(w, h) / (home ? 209 : 228);
       const cx = w / 2,
         cy = h / 2;
       const ctx = c!;
@@ -198,27 +198,50 @@ export default function Signal({ scene }: { scene: Scene }) {
         }
         if (scene === "tunnel" || t > 0.62) tunnel(ctx, w, h, t);
       } else if (home || scene === "keys") {
-        const x = cx + unit * 10,
-          y = cy - unit * 2;
-        const roll = -0.11 + mx * 0.18;
+        const x = cx + unit * 12,
+          y = cy + unit * 5;
+        const roll = 0.28 + mx * 0.22;
         const yaw = -0.23 + sin(t * 0.84) * 0.31 + mx * 0.72;
         const curl =
           0.03 +
           0.055 * (1 + sin(t * 1.4)) +
           0.84 * pulse +
           0.35 * Math.max(my, 0);
+        let contact;
         if (!home) {
+          // Keyboard and finger share the same projected target and downstroke.
+          const phase = (Math.max(0, t - 1.25) * .55) % 1;
+          const down = ease((phase - .24) / .18) * (1 - ease((phase - .62) / .18));
+          const press = ease((down - .94) / .06) * ease((t - 1.1) / .3);
+          const key = 24;
+          const shear = -.34, tilt = .55;
+          const targetX = (key % 10 - 5) * 25 + 11;
+          const targetY = (Math.floor(key / 10) - 2) * 25 + 11;
+          const travel = press * 3;
+          contact = {
+            x: cx + (targetX + shear * targetY) * unit,
+            y: cy + (45 + targetY * tilt + travel - (1 - down) * 22) * unit,
+          };
           ctx.save();
           ctx.translate(cx, cy + unit * 45);
-          ctx.transform(1, 0, -0.34, 0.55, 0, 0);
+          ctx.transform(1, 0, shear, tilt, 0, 0);
           for (let i = 0; i < 50; i++) {
+            ctx.save();
+            if (i === key) ctx.translate(-shear * travel * unit / tilt, travel * unit / tilt);
             ctx.strokeStyle = "#5bf3ff99";
-            ctx.fillStyle =
-              i === 24 && sin(t * 3) > 0.45 ? "#53efff" : "#06397b";
+            ctx.fillStyle = "#06397b";
             const a = ((i % 10) - 5) * unit * 25,
               b = (Math.floor(i / 10) - 2) * unit * 25;
             ctx.fillRect(a, b, 22 * unit, 22 * unit);
             ctx.strokeRect(a, b, 22 * unit, 22 * unit);
+            if (i === key && press > 0) {
+              ctx.globalAlpha = press;
+              ctx.fillStyle = "#85ffff";
+              ctx.shadowColor = "#00eaff";
+              ctx.shadowBlur = 12;
+              ctx.fillRect(a, b, 22 * unit, 22 * unit);
+            }
+            ctx.restore();
           }
           ctx.restore();
         }
@@ -226,11 +249,12 @@ export default function Signal({ scene }: { scene: Scene }) {
           {
             ...base,
             x,
-            y: home ? y : cy - 19 * unit + sin(t * 3) * unit * 10,
-            yaw,
+            y,
+            contact,
+            yaw: home ? yaw : -.18 + .06 * sin(t),
             pitch: home ? 0.08 + my * 0.44 : 0.6,
             roll: home ? roll : 2.4,
-            scale: unit * (home ? 1 : 0.82),
+            scale: unit * (home ? 1 : 0.9),
             attract: home
               ? [(tx * cx - x + cx) / unit, (ty * cy - y + cy) / unit, follow]
               : undefined,
@@ -245,7 +269,21 @@ export default function Signal({ scene }: { scene: Scene }) {
           ctx.save();
           ctx.font = `bold ${Math.max(8, unit * 6)}px monospace`;
           const letters = "01:/+*";
-          for (let i = 0; i < 68; i++) {
+          // Carry fragments of the order between the copy and the palm.
+          // The outer end of each stream fades into the existing sky.
+          for (let lane = 0; lane < 3; lane++) {
+            const code = ["R-03", "NT$2400", "010110"][lane];
+            for (let i = 0; i < 27; i++) {
+              const p = (t * .16 + i / 27 + lane * .35) % 1;
+              const off = 1 - p;
+              const px = x - off * (x + 12);
+              const py = y + unit * (15 - off * 52 + off * lane * 27 + sin(p * 5 + lane + t * .7) * 13);
+              ctx.globalAlpha = .64 * sin(p * Math.PI) * (1 - pulse);
+              ctx.fillStyle = lane === 1 ? "#06368b" : "#f2ffff";
+              ctx.fillText(code[i % code.length], px, py);
+            }
+          }
+          for (let i = 0; i < 48; i++) {
             const seed = (i * 0.618034) % 1;
             const radius =
               age < 1.2 ? 18 + age * (90 + 55 * seed) : 43 + seed * 89;
@@ -394,9 +432,6 @@ export default function Signal({ scene }: { scene: Scene }) {
       className="signal-hand relative touch-pan-y select-none cursor-pointer"
     >
       {canvas}
-      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs text-[#092d68] px-2 py-1 [text-shadow:0_0_5px_white,0_0_5px_white]">
-        左右滑動旋轉 · 點一下讓手掌散開
-      </span>
     </button>
   ) : (
     canvas

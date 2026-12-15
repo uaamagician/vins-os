@@ -71,6 +71,7 @@ export default function DesktopIcon({
       onPointerUp={onPointerUp}
       onDoubleClick={(e) => { iconBurst(e.currentTarget); onOpen(appId); }}
       onContextMenu={(e) => useContextMenu.getState().openMenu(e, iconMenu(appId))}
+      aria-label={meta.label}
       aria-pressed={selected}
       className={`vins-fadein absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none outline-none touch-none ${
         selected ? "bg-[#2f7bff]/45 ring-1 ring-[#bfe4ff]" : "hover:bg-white/20 focus:bg-[#2f6fd8]/40"

@@ -525,13 +525,14 @@ body {
 }
 
 .signal-hero { display:grid; gap:12px; align-content:center; }
-.signal-hand { height:clamp(219px,62vw,305px); padding-bottom:15px; }
+.signal-hand { height:clamp(270px,82vw,405px); margin-block:-15px -22px; mask-image:linear-gradient(transparent,#000 6% 83%,transparent); }
+.signal-hero > :not(.signal-hand) { position:relative; z-index:1; }
 @media(min-width:850px){
   .signal-hero { grid-template-columns:54% 46%; gap:16px 0; grid-template-rows:1fr auto; }
   .signal-hero > :first-child { align-self:end; }
   .signal-hero h1 { font-size:min(5vw,3.65rem); }
   .signal-hero > :last-child { align-self:start; padding-bottom:18px; }
-  .signal-hand { grid-column:2; grid-row:1 / 3; height:clamp(368px,35vw,425px); align-self:center; }
+  .signal-hand { grid-column:2; grid-row:1 / 3; height:clamp(455px,44vw,555px); align-self:center; width:123%; margin:-22px -7% -50px -16%; }
 }
 
 .signal-launch { background:radial-gradient(ellipse at center,#07324d,#030b21 70%); }
@@ -558,5 +559,68 @@ body {
 }
 @media(prefers-reduced-motion:reduce) {
   .launch-icon,.launch-word { animation:none; }
-  .signal-hand span { display:none; }
+
+}
+
+/* A brief takeover, then a quieter warning while the desktop is usable. */
+.corruption {
+  background: repeating-linear-gradient(transparent 0 3px, #48000d14 3px 4px),
+    radial-gradient(ellipse, transparent 48%, #ca002936 80%, #660019aa);
+}
+.corruption::before {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(110deg,#8d001e,#1f0008 48%,#970023);
+  animation: takeover 3.8s both;
+}
+.corruption-alert {
+  position:absolute; top:50%; left:0; width:100%; text-align:center; color:white;
+  padding:1.1rem; background:linear-gradient(90deg,transparent,#21000ae6 24% 76%,transparent);
+  animation: lost-signal 3.8s both;
+}
+.corruption-alert strong {
+  position:relative; display:inline-block; font-size:clamp(2rem,7vw,5rem); letter-spacing:.1em;
+  text-shadow:-3px 0 #f30b39, 2px 0 #459bb0;
+}
+.corruption-alert strong::after {
+  position:absolute; inset:0; content:attr(data-message); color:#ff94a1;
+  clip-path:polygon(0 18%,100% 18%,100% 29%,0 29%,0 58%,100% 58%,100% 73%,0 73%);
+  animation: signal-tear .68s steps(3) 5;
+}
+:has(> .corruption) :is(.t-title,.phone-status,.phone-dock) {
+  background:linear-gradient(#a31130,#5c0920); color:#fff;
+}
+@keyframes takeover {
+  0% {opacity:0} 20%,65% {opacity:.82} 100% {opacity:.065}
+}
+@keyframes lost-signal {
+  0% {opacity:0; transform:translateY(-50%) scaleY(.04)}
+  14%,76% {opacity:1; transform:translateY(-50%)}
+  100% {opacity:0; transform:translateY(-50%) scaleY(.05); visibility:hidden}
+}
+@keyframes signal-tear {
+  0%,100% {transform:translateX(-4px)} 46% {transform:translateX(9px)} 70% {transform:translateX(1px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .corruption::before {animation:none; opacity:.06}
+  .corruption-alert strong::after {display:none}
+  .corruption-alert {transform:translateY(-50%); animation:warning-fade 3.8s both}
+}
+@keyframes warning-fade { 0%,75% {opacity:1} 100% {opacity:0;visibility:hidden} }
+@media (prefers-reduced-motion:no-preference) {
+  :has(> .corruption) [data-tour^="icon-"]:not(:hover,:focus-visible) > span:last-child {
+    position:relative;
+  }
+  :has(> .corruption) [data-tour^="icon-"]:not(:hover,:focus-visible) > span:last-child::after {
+    content:""; position:absolute; inset:0; pointer-events:none; white-space:nowrap;
+    color:#ffbdc8; font-family:monospace;
+    animation:corrupt-label 7s steps(1) infinite;
+  }
+  :has(> .corruption) [data-tour^="icon-"]:nth-child(odd) > span:last-child::after { animation-delay:-2.3s; }
+  :has(> .corruption) [data-tour^="icon-"]:nth-child(3n) > span:last-child::after { animation-delay:-4.6s; }
+}
+@keyframes corrupt-label {
+  0%,90% { content:""; background:transparent; }
+  91% { content:"0x▒?"; background:#410313; translate:-3px; }
+  94% { content:"▚#01"; background:#660319; translate:2px; }
+  97%,100% { content:""; background:transparent; translate:0; }
 }

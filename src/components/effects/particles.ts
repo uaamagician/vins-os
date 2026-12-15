@@ -5,6 +5,7 @@ export type Segment = (
   b: Point,
   width: number,
   depth?: number,
+  fingertip?: boolean,
 ) => void;
 const { sin, cos, sqrt, PI } = Math;
 export const tau = PI * 2;
@@ -44,7 +45,7 @@ export function hand(segment: Segment, curl: number, time: number, reach = 0) {
         p[1] + cos(side) * d * cos(angle),
         p[2] + sin(angle) * d,
       ];
-      segment(p, q, r * (1 - 0.085 * j));
+      segment(p, q, r * (1 - 0.085 * j), undefined, i === 0 && j === 2);
       p = q;
     }
   });
@@ -131,6 +132,7 @@ export interface Pose {
   scatter: number;
   palette: number;
   attract?: Point;
+  contact?: { x: number; y: number };
 }
 
 export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
@@ -159,7 +161,8 @@ export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
     zbuf.fill(-999);
     columnTop.fill(rows);
     let bone = 0;
-    model(([ax, ay, az], [bx, by, bz], radius, depth = radius) => {
+    let tipRow = -1, tipCol = 0, tipCount = 0;
+    model(([ax, ay, az], [bx, by, bz], radius, depth = radius, fingertip) => {
       bone++;
       const u = bx - ax,
         v = by - ay,
@@ -192,6 +195,15 @@ export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
         const col = Math.floor(cols / 2 + px / dx),
           row = Math.floor(rows / 2 - py / dy);
         if (col < 0 || col >= cols || row < 0 || row >= rows) continue;
+        // Track the projected contact patch, including the rounded cap.
+        if (fingertip && row >= tipRow) {
+          if (row > tipRow) {
+            tipRow = row;
+            tipCol = tipCount = 0;
+          }
+          tipCol += col;
+          tipCount++;
+        }
         const k = col + row * cols;
         if (z <= zbuf[k]) continue;
         zbuf[k] = z;
@@ -207,19 +219,25 @@ export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
     const size = scale * dy;
     const scan = ((time * 0.39) % 1) * 1.45 - 0.2;
     ctx.save();
-    ctx.translate(x, y);
+    if (pose.contact && tipCount) {
+      ctx.translate(
+        pose.contact.x - (tipCol / tipCount + .5 - cols / 2) * dx * scale,
+        pose.contact.y - (tipRow + 1 - rows / 2) * size,
+      );
+    } else ctx.translate(x, y);
     for (let k = 0; k < zbuf.length; k++) {
       const z = zbuf[k];
       if (z === -999) continue;
       const row = Math.floor(k / cols);
       const seed = random[k],
         col = k % cols;
-      const fade = clamp((row / rows - 0.77) * 4.7);
+      const fade = pose.contact ? 0 : clamp((row / rows - 0.77) * 4.7);
       // Keep sky between characters; an intermittent diagonal wave changes
       // the glyphs themselves, without drawing a background or an outline.
       const light = shade[k];
       const sweep = Math.abs(row / rows + 0.23 * (col / cols - 0.5) - scan);
       if (
+        (!pose.contact || row < tipRow - 1) &&
         seed < fade * 0.7 + (!palette ? 0.18 + 0.025 * light : 0.08) &&
         sweep > 0.035
       )

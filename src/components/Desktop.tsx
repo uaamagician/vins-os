@@ -13,6 +13,8 @@ import MusicEngine from "./MusicEngine";
 import KnowledgeNote from "./KnowledgeNote";
 import StoryGuideNote from "./StoryGuideNote";
 import OnboardingTour from "./OnboardingTour";
+import Corruption from "./effects/Corruption";
+import { storyChapter } from "@/lib/story";
 import ChapterCard from "./ChapterCard";
 import StartFlow, { type Stage } from "./StartFlow";
 import { useRef, useState } from "react";
@@ -89,6 +91,7 @@ export default function Desktop() {
   const prefs = useDesktopStore((s) => s.prefs);
   const risk = useDesktopStore((s) => s.game.risk);
   const infected = useDesktopStore((s) => s.game.flags.infected === true);
+  const chapterSeen = useDesktopStore((s) => !!s.game.flags[`chapter_card_${storyChapter(s.game)}`]);
   const [refreshKey, setRefreshKey] = useState(0);
   const refresh = () => setRefreshKey((k) => k + 1);
 
@@ -240,6 +243,7 @@ export default function Desktop() {
               <StoryGuideNote />
             </>
           )}
+          {infected && stage === "play" && chapterSeen && <Corruption />}
           <OnboardingTour />
           {stage === "play" && <ChapterCard />}
           <MusicEngine />
