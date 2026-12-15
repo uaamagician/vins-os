@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // 背景的網路拓樸:節點彼此連線、封包沿線傳送,游標會接上附近節點,點一下送出一圈掃描波。
-export default function NetField({ tone = "dark" }: { tone?: "dark" | "light" }) {
+export default function NetField({ tone = "dark", intro = false }: { tone?: "dark" | "light"; intro?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -38,11 +38,37 @@ export default function NetField({ tone = "dark" }: { tone?: "dark" | "light" })
       ctx!.lineTo(x2, y2);
       ctx!.stroke();
     };
+    // Use the real fingerprint position so the wave also lines up on narrow phones.
+    const print = intro && !still ? canvas.parentElement?.querySelector(".print-scan")?.getBoundingClientRect() : null;
+    const origin = print && print.bottom > 0 ? {
+      x: print.left + print.width * .49, y: print.top + print.height * .46, at: performance.now(),
+    } : null;
     function draw(now: number) {
       const step = Math.min(3, (now - last) / 16.7 || 1);
       last = now;
       ctx!.clearRect(0, 0, w, h);
       waves = waves.filter((v) => now - v.at < 1100);
+      let sweep = -1000;
+      if (origin && now - origin.at < 1380) {
+        const t = Math.max(0, (now - origin.at) / 1380);
+        sweep = (1 - (1 - t) ** 1.5) * Math.min(1440, Math.hypot(w, h * .8));
+        const { x, y } = origin;
+        ctx!.save();
+        ctx!.globalAlpha = Math.sin(Math.PI * t) * .8;
+        const glow = ctx!.createRadialGradient(x, y, Math.max(0, sweep - 105), x, y, sweep + 12);
+        glow.addColorStop(0, "#247aff00");
+        glow.addColorStop(.89, "#16e7dd47");
+        glow.addColorStop(1, "#06c9ff00");
+        ctx!.fillStyle = glow;
+        ctx!.fillRect(0, 0, w, h);
+        ctx!.translate(x, y);
+        ctx!.strokeStyle = "#007cae";
+        ctx!.setLineDash([1, 8, 1, 8, 12, 10]);
+        ctx!.beginPath();
+        ctx!.arc(0, 0, sweep, 0, Math.PI * 2);
+        ctx!.stroke();
+        ctx!.restore();
+      }
       const pairs: [number, number][] = [];
       for (const n of nodes) {
         if (!still) { n.x += n.vx * step; n.y += n.vy * step; }
@@ -58,7 +84,16 @@ export default function NetField({ tone = "dark" }: { tone?: "dark" | "light" })
         }
         const near = Math.hypot(a.x - mouse.x, a.y - mouse.y);
         let boost = 0;
-        if (near < REACH) { boost = 1 - near / REACH; stroke(a.x, a.y, mouse.x, mouse.y, `rgba(${hot},${boost * 0.85})`, 1.4); }
+        if (origin && sweep > 0) {
+          const gap = sweep - Math.hypot(a.x - origin.x, a.y - origin.y);
+          boost = Math.max(0, 1 - Math.abs(gap) / 145);
+          if (boost > .25) {
+            ctx!.font = "bold 11px monospace";
+            ctx!.fillStyle = `rgba(0,111,185,${boost * .8})`;
+            ctx!.fillText(i % 4 ? "01" : "R-03", a.x + 6, a.y + 14);
+          }
+        }
+        if (near < REACH) { boost = Math.max(boost, 1 - near / REACH); stroke(a.x, a.y, mouse.x, mouse.y, `rgba(${hot},${boost * 0.85})`, 1.4); }
         for (const v of waves) {
           const gap = Math.abs(Math.hypot(a.x - v.x, a.y - v.y) - (now - v.at) * 0.6);
           if (gap < 40) boost = Math.max(boost, 1 - gap / 40);
@@ -125,6 +160,6 @@ export default function NetField({ tone = "dark" }: { tone?: "dark" | "light" })
       removeEventListener("pointerdown", press);
       document.removeEventListener("pointerleave", leave);
     };
-  }, [tone]);
+  }, [tone, intro]);
   return <canvas ref={ref} aria-hidden className="fixed inset-0 w-full h-full z-[-1] pointer-events-none" />;
 }

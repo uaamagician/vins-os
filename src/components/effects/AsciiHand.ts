@@ -81,6 +81,51 @@ const colors = [
   "#73ffe0",
   "#ff395f",
 ];
+// Narrow light trails gather at the fingertip on entry, then reverse on contact.
+// Coordinates stay local to the moving terminal, including when dragged.
+function tracePulse(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number,
+  progress: number, incoming: boolean, mobile: boolean) {
+  const count = mobile ? 44 : 82;
+  const travel = incoming ? 1 - ease(progress) : 1 - (1 - progress) ** 3;
+  const intensity = sin(progress * Math.PI);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.font = "bold 12px monospace";
+  for (let i = 0; i < count; i++) {
+    const seed = (i * .618034) % 1;
+    const angle = -.03 - (Math.PI - .06) * (i + .5) / count;
+    const reach = (125 + seed * 330) * (incoming ? 1.22 : 1);
+    const r = 6 + travel * reach;
+    const a = angle + (incoming ? .27 * sin(angle * 3) * travel : 0);
+    const tail = r + (incoming ? 1 : -1) * Math.min(r, reach * .29 * intensity);
+    const color = i % 11 === 0 ? "#ff365d" : i % 3 === 0 ? "#00babc" : "#1455b9";
+    ctx.globalAlpha = Math.sqrt(intensity) * (.42 + .56 * seed);
+    const px = r * cos(a), py = r * sin(a);
+    if (i % 4 === 0) {
+      ctx.fillStyle = color;
+      ctx.fillText("R-0301<>"[(i / 4) % 8], px, py);
+    } else {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = seed > .88 ? 2.6 : 1.35;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(tail * cos(a), tail * sin(a));
+      ctx.stroke();
+    }
+  }
+  ctx.scale(1, .24);
+  for (let j = 0; j < 3; j++) {
+    ctx.strokeStyle = j === 0 ? "#0075e0" : "#00b8be";
+    ctx.globalAlpha = intensity * (1 - j * .28);
+    ctx.lineWidth = j === 0 ? 4 : 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 9 + (175 - 27 * j) * travel, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, compact = false) {
   const mask = document.createElement("canvas");
   const cols = (mask.width = compact ? 52 : mobile ? 72 : 94);
@@ -128,6 +173,10 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, co
     c.restore();
     const data = c.getImageData(0, 0, cols, rows).data;
     const burst = 1 - ease(t / 0.85);
+    if (!compact) {
+      if (t < 1.1 && age > 1.4) tracePulse(ctx, x, y, s, t / 1.1, true, mobile);
+      if (age >= .24 && age < 1.4) tracePulse(ctx, w * .39, h - 1, s, (age - .24) / 1.16, false, mobile);
+    }
     const scan = age < 0.55 ? age * 3.5 : (t * 0.45) % 1.55;
     const shock = sin(Math.PI * clamp((age-.28)/.65));
     ctx.save();

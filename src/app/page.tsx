@@ -29,7 +29,7 @@ const questions = [
 export default function Home() {
   return (
     <div className="site home flex-1 flex flex-col">
-      <NetField tone="light" />
+      <NetField tone="light" intro />
       <SiteNav />
       <main className="relative">
         <PrintScan />

@@ -115,7 +115,7 @@ function Terminal({ run }: { run: number }) {
   const [cursor, setCursor] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [lines]);
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [lines, typing]);
 
   async function exec(raw: string, demo = false) {
     const line = raw.trim();
@@ -168,8 +168,9 @@ function Terminal({ run }: { run: number }) {
         {lines.map((l, i) => (
           <TermLine key={i} line={l} />
         ))}
+        {typing && <div aria-hidden className="break-all text-[#7dffc3]">$ {typing}▌</div>}
       </div>
-      {typing && <div className="break-all text-[#7dffc3]">$ {typing}▌</div>}
+      {run > 0 && <span key={run} aria-hidden className="query-scan" />}
       <form className="flex gap-2 border-t border-[#2a3350] pt-1.5" onSubmit={(e) => { e.preventDefault(); exec(value); }}>
         <span className="text-[#5ee6a8]">$</span>
         <input

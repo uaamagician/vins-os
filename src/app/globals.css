@@ -701,6 +701,21 @@ body {
 .site.home header summary::before { content:"☰"; margin-right:8px; }
 
 @media(prefers-reduced-motion:no-preference) {
+  .query-scan {
+    position:absolute; inset:0; border-radius:8px; pointer-events:none; overflow:hidden;
+    animation:query-light 1.15s .24s ease-out both;
+  }
+  .query-scan::before {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(transparent 75%,#00dfff0d 88%,#74ffcf38 99%,#b2ffeb);
+    animation:query-read .88s .26s cubic-bezier(.24,.72,.4,1) both;
+  }
+  @keyframes query-light {
+    0%,100% { opacity:0; }
+    15% { opacity:1; box-shadow:inset 0 0 0 2px #99ffdc,0 0 25px #00deffc9; }
+    65% { opacity:.85; box-shadow:inset 0 0 0 1px #54fbd9,0 0 12px #3ad4ff63; }
+  }
+  @keyframes query-read { from { translate:0 -100%; } to { translate:0 25%; } }
   .terminal-wave {
     pointer-events:none; position:absolute; inset:0; border-radius:inherit;
     animation:query-wave .65s .26s ease-out both;
