@@ -14,12 +14,12 @@ const CARDS: Record<number, { lines: string[]; learn: string; lesson: string }> 
     lesson: "網站怎麼運作",
   },
   2: {
-    lines: ["題目有了方向：一行使用者打的字，怎麼能讓資料庫說出不該說的話。", "在碰任何真實資料之前，你得先在靶場弄懂它。", "有人也注意到你開始練習了。"],
+    lines: ["冠城丟來一段靶場的錄影。", "密碼明明是錯的，畫面卻跳出「登入成功」。", "「我倒回去看了三次。你看得出哪裡有問題嗎？」"],
     learn: "sqli",
     lesson: "SQL 注入",
   },
   3: {
-    lines: ["北灣小舖的客人接到詐騙電話，對方知道他買過什麼。", "林姐在等一個答案，一個沒有名字的帳號在等一份「證明」。", "同一個發現，可以寫成通報，也可以拿去賣。"],
+    lines: ["「我連名字都沒說，他就念出了訂單金額。」", "林姐接到客人的電話。工程師阿哲寄來三筆搜尋紀錄。", "其中一筆多了一行。這跟那通電話有關嗎？"],
     learn: "access",
     lesson: "存取控制",
   },
@@ -40,14 +40,12 @@ export default function ChapterCard() {
   if (!loaded || !card || game.flags[flag]) return null;
 
   return (
-    <div
-      role="dialog"
-      tabIndex={-1}
-      ref={(node) => { if (node && !node.contains(document.activeElement)) node.focus({ preventScroll: true }); }}
-      aria-modal="true"
+    <dialog
+      ref={(node) => { if (node && !node.open) node.showModal(); }}
+      onCancel={(e) => e.preventDefault()}
       aria-label={`第 ${chapter} 章 ${CHAPTER_TITLES[chapter]}`}
       onKeyDown={(e) => e.stopPropagation()}
-      className="chapter-scene fixed inset-0 z-[20000] isolate overflow-y-auto text-[#d7e6ff] flex"
+      className="chapter-scene m-0 w-full h-dvh max-w-none max-h-none border-0 fixed inset-0 z-[20000] isolate overflow-y-auto text-[#d7e6ff] flex"
     >
       <NetField />
       <div aria-hidden className="vins-scanlines fixed inset-0 pointer-events-none" />
@@ -67,12 +65,12 @@ export default function ChapterCard() {
         </div>
         <span aria-hidden className="chapter-beam grow-x block h-px bg-[#4fd8ff]" />
         <div className="chapter-motion">
-          <Signal scene={chapter === 1 ? "keys" : chapter === 2 ? "tunnel" : chapter === 3 ? "contest" : "assemble"} />
+          <Signal scene={chapter === 1 ? "keys" : chapter === 2 ? "login" : chapter === 3 ? "call" : "assemble"} />
         </div>
         {card.lines.map((line, i) => (
-          <p key={line} className="site-rise text-base sm:text-lg leading-8 sm:leading-9" style={{ animationDelay: `${500 + i * 700}ms` }}>{line}</p>
+          <p key={line} className="site-rise text-pretty text-base sm:text-lg leading-8 sm:leading-9" style={{ animationDelay: `${350 + i * 520}ms` }}>{line}</p>
         ))}
-        <div className="site-rise flex flex-wrap items-center gap-4 pt-4" style={{ animationDelay: `${500 + card.lines.length * 700}ms` }}>
+        <div className="site-rise flex flex-wrap items-center gap-4 pt-4" style={{ animationDelay: `${350 + card.lines.length * 520}ms` }}>
           <button className="go" onClick={() => patchGame({ flags: { ...useDesktopStore.getState().game.flags, [flag]: true } })}>
             開始這一章
           </button>
@@ -81,6 +79,6 @@ export default function ChapterCard() {
           </a>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

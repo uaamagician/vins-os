@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { WindowState, APP_META } from "@/lib/types";
-import { useDesktopStore } from "@/lib/store";
+import { TASKBAR_H, useDesktopStore } from "@/lib/store";
 import AppIcon from "./AppIcon";
 import { WinControls } from "./VinsChrome";
 import { useContextMenu } from "@/lib/contextMenu";
@@ -44,61 +44,33 @@ export default function Window({
   const isTop = useDesktopStore(
     (s) => Math.max(...s.windows.filter((w) => !w.minimized).map((w) => w.zIndex)) === win.zIndex
   );
-  const dragRef = useRef<{ startX: number; startY: number; ox: number; oy: number } | null>(null);
+  const drag = useRef<{ id: number; dir?: Dir; mx: number; my: number; rect: WindowState } | null>(null);
 
   if (win.minimized && !slot) return null;
 
   const meta = APP_META[win.appId];
   const maximized = !!win.restore;
 
-  function onDragStart(e: React.MouseEvent) {
-    focusWindow(win.id);
-    if (maximized) return;
-    dragRef.current = { startX: e.clientX, startY: e.clientY, ox: win.x, oy: win.y };
-    window.addEventListener("mousemove", onDragMove);
-    window.addEventListener("mouseup", onDragEnd);
-  }
-  function onDragMove(e: MouseEvent) {
-    const d = dragRef.current;
-    if (!d) return;
-    moveWindow(win.id, d.ox + (e.clientX - d.startX), Math.max(0, d.oy + (e.clientY - d.startY)));
-  }
-  function onDragEnd() {
-    dragRef.current = null;
-    window.removeEventListener("mousemove", onDragMove);
-    window.removeEventListener("mouseup", onDragEnd);
+  function begin(e: React.PointerEvent<HTMLDivElement>, dir?: Dir) {
+    if (slot || maximized || !e.isPrimary || e.button !== 0 || (e.target as Element).closest("button")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, dir, mx: e.clientX, my: e.clientY, rect: win };
   }
 
-  function startResize(dir: Dir, e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (maximized) return;
-    focusWindow(win.id);
-    const start = { mx: e.clientX, my: e.clientY, x: win.x, y: win.y, w: win.width, h: win.height };
+  function update(e: React.PointerEvent) {
+    const start = drag.current;
+    if (!start || start.id !== e.pointerId) return;
+    const { dir, rect: { x, y, width, height } } = start;
+    const dx = e.clientX - start.mx;
+    const dy = e.clientY - start.my;
+    if (!dir) return moveWindow(win.id, x + dx, y + dy);
 
-    function onMove(ev: MouseEvent) {
-      const dx = ev.clientX - start.mx;
-      const dy = ev.clientY - start.my;
-      let { x, y, w, h } = start;
-      if (dir.includes("e")) w = Math.max(MIN_W, start.w + dx);
-      if (dir.includes("s")) h = Math.max(MIN_H, start.h + dy);
-      if (dir.includes("w")) {
-        w = Math.max(MIN_W, start.w - dx);
-        x = start.x + (start.w - w);
-      }
-      if (dir.includes("n")) {
-        h = Math.max(MIN_H, start.h - dy);
-        y = Math.max(0, start.y + (start.h - h));
-        h = start.h + (start.y - y);
-      }
-      resizeWindow(win.id, x, y, w, h);
-    }
-    function onUp() {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    }
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    // Keep the opposite edge anchored, even when the pointer leaves the desktop.
+    const left = dir.includes("w") ? Math.max(0, Math.min(x + dx, x + width - MIN_W)) : x;
+    const top = dir.includes("n") ? Math.max(0, Math.min(y + dy, y + height - MIN_H)) : y;
+    const right = dir.includes("e") ? Math.min(window.innerWidth, x + Math.max(MIN_W, width + dx)) : x + width;
+    const bottom = dir.includes("s") ? Math.min(window.innerHeight - TASKBAR_H, y + Math.max(MIN_H, height + dy)) : y + height;
+    resizeWindow(win.id, left, top, right - left, bottom - top);
   }
 
   return (
@@ -107,7 +79,9 @@ export default function Window({
       animate={slot ? { opacity: 1, ...slot } : { opacity: 1, x: 0, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
-      onMouseDown={() => !slot && focusWindow(win.id)}
+      onPointerMove={update}
+      onLostPointerCapture={(e) => { if (drag.current?.id === e.pointerId) drag.current = null; }}
+      onPointerDown={() => !slot && !isTop && focusWindow(win.id)}
       onContextMenu={(e) => {
         // Inside a window only text fields get the browser's own menu.
         const t = e.target as HTMLElement;
@@ -131,10 +105,10 @@ export default function Window({
       }}
     >
       <div
-        onMouseDown={onDragStart}
+        onPointerDown={(e) => begin(e)}
         onDoubleClick={() => toggleMaximize(win.id)}
         onContextMenu={(e) => useContextMenu.getState().openMenu(e, windowMenu(win))}
-        className={`flex items-center justify-between pl-2.5 pr-1.5 h-8 shrink-0 select-none ${
+        className={`flex items-center justify-between pl-2.5 pr-1.5 h-8 shrink-0 touch-none select-none ${
           maximized ? "cursor-default" : "cursor-move"
         } ${
           isTop ? "t-title" : "t-title-off"
@@ -170,8 +144,8 @@ export default function Window({
         HANDLES.map((h) => (
           <div
             key={h.dir}
-            onMouseDown={(e) => startResize(h.dir, e)}
-            className={`absolute z-10 ${h.cls}`}
+            onPointerDown={(e) => begin(e, h.dir)}
+            className={`absolute touch-none z-10 ${h.cls}`}
             style={{ cursor: h.cursor }}
           />
         ))}

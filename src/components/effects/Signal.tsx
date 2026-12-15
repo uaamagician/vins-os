@@ -1,8 +1,7 @@
 "use client";
 
 import { makeAsciiHand } from "./AsciiHand";
-import AppIcon from "../AppIcon";
-import { drawGrip } from "./grip";
+import { caseSignal } from "./caseSignal";
 import { useEffect, useRef } from "react";
 import { clamp, ease, figure, hand, makeCloud, tau } from "./particles";
 
@@ -11,8 +10,8 @@ type Scene =
   | "faq"
   | "launch"
   | "keys"
-  | "tunnel"
-  | "contest"
+  | "login"
+  | "call"
   | "assemble"
   | "good"
   | "gray"
@@ -132,7 +131,6 @@ export default function Signal({
   label?: string;
   run?: number;
 }) {
-  const sources = useRef<HTMLSpanElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
   const trigger = useRef<() => void>(() => {});
   useEffect(() => {
@@ -141,22 +139,6 @@ export default function Signal({
     if (!c) return;
     const home = scene === "home" || scene === "faq";
     const hit = home ? canvas.parentElement! : canvas;
-    const sprites = Array.from(
-      sources.current?.querySelectorAll("svg") ?? [],
-      (el) => {
-        const svg = el.cloneNode(true) as SVGSVGElement;
-        svg.setAttribute("width", "256");
-        svg.setAttribute("height", "256");
-        const image = new Image();
-        image.onload = () => {
-          if (reduced.matches) resume();
-        };
-        image.src =
-          "data:image/svg+xml;charset=utf-8," +
-          encodeURIComponent(new XMLSerializer().serializeToString(svg));
-        return image;
-      },
-    );
     const mobile = matchMedia("(pointer:coarse), (max-width:767px)").matches;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const cloud = makeCloud(c, mobile);
@@ -233,8 +215,10 @@ export default function Signal({
       };
       const red = "#ff325f",
         aqua = "#67fff1";
-      if (scene === "launch" || scene === "tunnel") {
-        if (scene === "launch" && t < 1.25) {
+      if (scene === "login" || scene === "call") {
+        caseSignal(ctx, w, h, t, scene === "call");
+      } else if (scene === "launch") {
+        if (t < 1.25) {
           cloud(
             {
               ...base,
@@ -246,7 +230,7 @@ export default function Signal({
             (s) => hand(s, 0.4 * t, t, 1),
           );
         }
-        if (scene === "launch" && t > 0.43 && t < 1.65) {
+        if (t > 0.43 && t < 1.65) {
           const p = clamp((t - 0.43) / 1.22);
           ctx.save();
           ctx.font = "bold 12px monospace";
@@ -260,8 +244,8 @@ export default function Signal({
           }
           ctx.restore();
         }
-        if (scene === "tunnel" || t > 0.62) tunnel(ctx, w, h, t);
-        if (scene === "launch") shockwave(ctx, w, h, t, mobile);
+        if (t > 0.62) tunnel(ctx, w, h, t);
+        shockwave(ctx, w, h, t, mobile);
       } else if (scene === "keys") {
         let contact;
         {
@@ -320,17 +304,6 @@ export default function Signal({
           t,
           (s) => hand(s, 0.75, t, 1),
         );
-      } else if (scene === "contest") {
-        const tug = sin(t * 2.7) * 0.7 + sin(t * 5.4) * 0.3;
-        const scale = Math.min(w / 350, h / 148);
-        drawGrip(ctx, cloud, sprites[0], {
-          x: cx + scale * tug * 14,
-          y: cy + scale * sin(t * 2) * 4,
-          scale,
-          time: t,
-          angle: -0.12 * tug,
-          turn: sin(t * 1.8) * 0.2,
-        });
       } else if (home) {
         // Keep contact coordinates relative to the terminal, not the padded canvas.
         ctx.save();
@@ -443,9 +416,6 @@ export default function Signal({
     document.addEventListener("visibilitychange", resume);
     reduced.addEventListener("change", resume);
     return () => {
-      sprites.forEach((sprite) => {
-        sprite.onload = null;
-      });
       hit.onclick = null;
       observer.disconnect();
       resize.disconnect();
@@ -461,19 +431,12 @@ export default function Signal({
     if (run) trigger.current();
   }, [run]);
   const canvas = (
-    <>
-      {scene === "contest" && (
-        <span hidden ref={sources} aria-hidden>
-          <AppIcon id="mail" />
-        </span>
-      )}
       <canvas
         ref={ref}
         aria-hidden
         data-signal={scene}
         className="block w-full h-full"
       />
-    </>
   );
   return scene === "home" || scene === "faq" ? (
     <button

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { useDesktopStore } from "@/lib/store";
+import { TASKBAR_H, useDesktopStore } from "@/lib/store";
 import { useGameSave } from "@/lib/useGameSave";
 import DesktopIcon from "./DesktopIcon";
 import Window from "./Window";
@@ -62,7 +62,7 @@ const ICON_GRID_X = 24;
 const ICON_GRID_Y = 24;
 const ICON_GRID_STEP_Y = 112;
 const ICON_GRID_STEP_X = 116;
-const TASKBAR_H = 44;
+
 
 function defaultIconPos(index: number) {
   const viewH = typeof window === "undefined" ? 700 : window.innerHeight;
@@ -94,6 +94,14 @@ export default function Desktop() {
   const chapterSeen = useDesktopStore((s) => !!s.game.flags[`chapter_card_${storyChapter(s.game)}`]);
   const [refreshKey, setRefreshKey] = useState(0);
   const refresh = () => setRefreshKey((k) => k + 1);
+
+  useEffect(() => {
+    if (phone) return;
+    const { fitWindows } = useDesktopStore.getState();
+    fitWindows();
+    window.addEventListener("resize", fitWindows);
+    return () => window.removeEventListener("resize", fitWindows);
+  }, [phone]);
 
   // F5 refreshes the desktop instead of reloading the whole page.
   useEffect(() => {

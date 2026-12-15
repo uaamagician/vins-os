@@ -5,6 +5,23 @@ import { Prefs, loadPrefs, savePrefs } from "./prefs";
 
 let zCounter = 1;
 
+export const TASKBAR_H = 44;
+
+function workspace() {
+  return { x: 0, y: 0, width: window.innerWidth, height: Math.max(1, window.innerHeight - TASKBAR_H) };
+}
+
+function fitWindow(rect: NonNullable<WindowState["restore"]>) {
+  const area = workspace();
+  const width = Math.min(rect.width, area.width);
+  const height = Math.min(rect.height, area.height);
+  return {
+    width, height,
+    x: Math.max(0, Math.min(rect.x, area.width - width)),
+    y: Math.max(0, Math.min(rect.y, area.height - height)),
+  };
+}
+
 // apps that need more room than the standard 600×430 window
 const DEFAULT_SIZE: Partial<Record<AppId, { width: number; height: number }>> = {
   music: { width: 880, height: 540 },
@@ -59,6 +76,7 @@ interface DesktopStore {
   switching: boolean;
   setSwitching: (v: boolean) => void;
   focusWindow: (id: string) => void;
+  fitWindows: () => void;
   moveWindow: (id: string, x: number, y: number) => void;
   minimizeWindow: (id: string) => void;
   resizeWindow: (id: string, x: number, y: number, width: number, height: number) => void;
@@ -138,7 +156,7 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       zIndex: ++zCounter,
       minimized: false,
     };
-    set((s) => ({ windows: [...s.windows, newWin] }));
+    set((s) => ({ windows: [...s.windows, { ...newWin, ...fitWindow(newWin) }] }));
   },
 
   switching: false,
@@ -159,9 +177,14 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       ),
     })),
 
+  fitWindows: () =>
+    set((s) => ({
+      windows: s.windows.map((w) => ({ ...w, ...(w.restore ? workspace() : fitWindow(w)) })),
+    })),
+
   moveWindow: (id, x, y) =>
     set((s) => ({
-      windows: s.windows.map((w) => (w.id === id ? { ...w, x, y } : w)),
+      windows: s.windows.map((w) => (w.id === id ? { ...w, ...fitWindow({ ...w, x, y }) } : w)),
     })),
 
   tucked: [],
@@ -198,7 +221,7 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   resizeWindow: (id, x, y, width, height) =>
     set((s) => ({
       windows: s.windows.map((w) =>
-        w.id === id ? { ...w, x, y, width, height, restore: undefined } : w
+        w.id === id ? { ...w, ...fitWindow({ x, y, width, height }), restore: undefined } : w
       ),
     })),
 
@@ -207,15 +230,12 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       windows: s.windows.map((w) => {
         if (w.id !== id) return w;
         if (w.restore) {
-          return { ...w, ...w.restore, restore: undefined };
+          return { ...w, ...fitWindow(w.restore), restore: undefined };
         }
         return {
           ...w,
           restore: { x: w.x, y: w.y, width: w.width, height: w.height },
-          x: 0,
-          y: 0,
-          width: window.innerWidth,
-          height: window.innerHeight - 44,
+          ...workspace(),
         };
       }),
     })),
