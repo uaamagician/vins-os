@@ -256,7 +256,7 @@ export default function HomeDesktop() {
               onPointerUp={() => (drag.current = null)}
             >
               <span className="truncate text-sm">{WINDOWS[id].title}</span>
-              {id === "term" && <button className="terminal-run" onClick={query}>▶ 查詢圖書館</button>}
+              {id === "term" && <button className="terminal-run" onClick={query}>▶ 查詢圖書館<span key={run} aria-hidden className={run ? "terminal-wave" : ""} /></button>}
               <button aria-label={`關閉${WINDOWS[id].label}`} onClick={() => toggle(id)} className="hidden lg:block w-6 h-6 rounded bg-[#d9532c] hover:brightness-110 leading-none">×</button>
             </div>
             {id === "term" ? <Terminal run={run} /> : id === "mail" ? <Mail /> : <LiveChat />}

@@ -40,8 +40,8 @@ export default function Home() {
               </h1>
             </div>
             <div className="flex flex-col gap-4">
-              <p className="leading-7 text-[#13203f] bg-white/70 backdrop-blur-md rounded-2xl border border-white/70 px-4 py-3">
-                「藤椅一張，兩千四，對嗎？」詐騙電話打來，對方連訂單金額都知道。店家寄來三筆搜尋紀錄，編號 R-03 的那筆多了一行資料。你能查出原因嗎？
+              <p className="case-intro">
+                「藤椅一張，兩千四，對嗎？」詐騙電話那頭的人，連你買了什麼都知道。北灣小舖寄來三筆搜尋紀錄，只有 <strong>R-03</strong> 多了一行資料。
               </p>
               <PlayButton />
             </div>

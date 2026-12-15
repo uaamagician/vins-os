@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import AppIcon from "./AppIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { storyChapter } from "@/lib/story";
@@ -51,13 +50,9 @@ export default function PlayButton() {
       ) : (
         <>
           <Link href="/play" className="save-main">
-            <AppIcon id="folder" className="save-icon" />
-            <span>
-              {progress ? "繼續遊戲" : "開始遊戲"}
-              <small>{progress ?? "進度會自動存在此瀏覽器"}</small>
-            </span>
-            <svg viewBox="0 0 16 16" width="16" fill="currentColor" aria-hidden>
-              <path d="M4 2v12l10-6z" />
+            {progress ? "繼續遊戲" : "開始遊戲"}
+            <svg viewBox="0 0 20 16" width="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path d="M1 8h17m-7-7 7 7-7 7" />
             </svg>
           </Link>
           {progress && (
@@ -65,6 +60,7 @@ export default function PlayButton() {
               <span aria-hidden>＋</span>開新遊戲
             </button>
           )}
+          <small>{progress ? "上次進度　" + progress : "進度會自動儲存在這個瀏覽器"}</small>
         </>
       )}
     </div>

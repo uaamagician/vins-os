@@ -1,5 +1,6 @@
 "use client";
 
+import { makeAsciiHand } from "./AsciiHand";
 import AppIcon from "../AppIcon";
 import { drawGrip } from "./grip";
 import { useEffect, useRef } from "react";
@@ -129,6 +130,7 @@ export default function Signal({
     const mobile = matchMedia("(pointer:coarse), (max-width:767px)").matches;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const cloud = makeCloud(c, mobile);
+    const drawHand = home ? makeAsciiHand(c, mobile) : null;
     let w = 0,
       h = 0,
       frame = 0,
@@ -298,38 +300,7 @@ export default function Signal({
           turn: sin(t * 1.8) * 0.2,
         });
       } else if (home) {
-        const scale = Math.min(w / 225, h / 203);
-        const x = cx + (1 - pulse) * scale * (mx * 26 + 6 * sin(t * 1.4));
-        const y = h - 2 - (1 - pulse) * scale * (23 + 6 * sin(t * 2) - my * 9);
-        cloud(
-          {
-            ...base,
-            contact: { x, y },
-            palette: w < 480 ? 1 : 0,
-            scale,
-            roll: 3.27 + mx * 0.14 + sin(t * 0.86) * 0.07,
-            yaw: -0.4 + mx * 0.34,
-            pitch: 0.19 + my * 0.21,
-            scatter: 1 - ease(t / 0.9),
-          },
-          t,
-          (s) => hand(s, 0.68 + 0.08 * sin(t * 1.9) + pulse * 0.13, t, 1),
-        );
-        ctx.save();
-        ctx.font = "bold 12px monospace";
-        ctx.textAlign = "center";
-        for (let i = 0; i < 32; i++) {
-          const f = (t * 0.65 + i * 0.618) % 1;
-          const k = i % 2 ? 1 : -1;
-          ctx.globalAlpha = sin(f * Math.PI) * 0.72;
-          ctx.fillStyle = i % 3 ? "#002f7a" : "white";
-          ctx.fillText(
-            "01>_$/"[i % 6],
-            x + k * scale * f * (30 + i * 2),
-            y + (h - y) * (1 - f) - scale * f * (i % 7) * 5,
-          );
-        }
-        ctx.restore();
+        drawHand?.(w, h, t, mx, my, pulse, age);
       } else if (scene === "gray") {
         const progress = ease((t - 0.5) / 2);
         const s = Math.min(w / 500, h / 205);
@@ -469,7 +440,7 @@ export default function Signal({
   return scene === "home" ? (
     <button
       type="button"
-      aria-label="點一下字元手，在終端機示範查詢圖書館"
+      aria-label="點一下手指，在終端機示範查詢圖書館"
       onClick={onRun}
       className="signal-hand touch-pan-y select-none cursor-pointer"
     >
