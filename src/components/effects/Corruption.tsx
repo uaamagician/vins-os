@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import { useDesktopStore } from "@/lib/store";
 
 const noise = "0101░▒▓╳≠#$<>_?%&@*/{}";
-const errors = ["VINS_OS // SIGNAL LOST", "WAVE :: ERR_0x4F", "SESSION OVERRIDDEN", "I/O ░▒▓ CORRUPT"];
-
 // Decorative only. Never edit the game windows, intercept input or read their contents.
 export default function Corruption() {
   const layer = useRef<HTMLCanvasElement>(null);
@@ -50,10 +48,6 @@ export default function Corruption() {
         c.fillStyle = "#ff1a47";
         c.globalAlpha = .04 + attack * .18;
         c.fillRect(x - w * .32, y, w * .5, 1 + Math.random() * 9);
-        if (attack && i % 2) {
-          c.globalAlpha = attack * .8;
-          c.fillText(errors[i % errors.length], x - 80, y);
-        }
       }
     }
     function restart() {
@@ -77,9 +71,11 @@ export default function Corruption() {
     <div className="corruption pointer-events-none absolute inset-0 z-[18500] overflow-hidden">
       <canvas aria-hidden ref={layer} className="absolute inset-0 w-full h-full" />
       <div role="status" className="corruption-alert">
-        <div className="font-mono text-xs tracking-widest text-[#ff8896]">VINS_OS　//　模擬資安事件</div>
-        <strong data-message="系統遭入侵">系統遭入侵</strong>
-        <div className="text-sm">{installed ? "開啟小盾防護，掃描並清除背景外傳程序。" : "到 Wave 商店安裝小盾防護，再進行全機掃描。"}</div>
+        <svg aria-hidden viewBox="0 0 96 108" fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round">
+          <path d="M42 7 10 20v26q0 31 32 50L32 64l18-19-17-9Z" fill="#37051f"/>
+          <path d="M55 10 88 23v26q0 31-35 50L44 67l20-23-17-10Z" fill="#37051f"/>
+        </svg>
+        <span className="sr-only">系統遭入侵。{installed ? "開啟小盾防護，掃描並清除背景外傳程序。" : "到 Wave 商店安裝小盾防護，再進行全機掃描。"}</span>
       </div>
     </div>
   );

@@ -300,19 +300,21 @@ body {
 
 /* White reading surface above the live desktop. */
 .site.home { position:relative; isolation:isolate; background:#fff; }
-.site.home > canvas { opacity:.56; }
+.site.home > canvas { opacity:.75; }
 .practice-desk { position:relative; }
 .home-sky {
   position:absolute; top:-58px; bottom:-80px; width:100vw; left:50%; translate:-50% 0;
   z-index:-1; pointer-events:none; background: center 63% / cover no-repeat;
-  mask-image:linear-gradient(transparent,#000 155px);
+  mask-image:linear-gradient(transparent,#000 155px,#000 66%,transparent 99%),
+    linear-gradient(to right,transparent,#000 min(12vw,180px),#000 calc(100% - min(12vw,180px)),transparent);
+  mask-composite:intersect;
 }
 @media(max-width:1023px) {
-  .home-sky { top:clamp(162px,54vw,280px); mask-image:linear-gradient(transparent,#000 150px); }
+  .home-sky { top:clamp(162px,54vw,280px); }
 }
 /* 下半頁是一整片玻璃,從桌布裡漸漸浮出來,不再一塊一塊切開 */
-.flow { position: relative; background: linear-gradient(180deg, rgba(236, 245, 255, 0) 0, rgba(236, 245, 255, 0.62) 12rem, rgba(236, 245, 255, 0.7) 100%); }
-.flow::before { content: ""; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(5px) saturate(1.4); mask-image: linear-gradient(180deg, transparent, #000 12rem); }
+.flow { position: relative; background:linear-gradient(transparent,#ecf5ff55 35%,transparent); }
+
 .flow-sec { padding: 3.5rem 0; position: relative; }
 .flow-sec + .flow-sec::before { content: ""; position: absolute; top: 0; inset-inline: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(31, 95, 214, 0.35), transparent); }
 .frost { position: relative; border-radius: 1rem; transition: translate 0.25s; isolation: isolate; }
@@ -321,7 +323,7 @@ body {
 /* 捲到才浮現;不支援的瀏覽器直接顯示 */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .flow-sec > * { animation: surface linear both; animation-timeline: view(); animation-range: entry 0% entry 220px; }
+    .flow-sec > * { animation: surface linear both; animation-timeline: view(); animation-range: entry 0% entry 90px; }
   }
 }
 @keyframes surface { from { opacity: 0; translate: 0 36px; } }
@@ -590,19 +592,11 @@ body {
   animation: takeover 3.8s both;
 }
 .corruption-alert {
-  position:absolute; top:50%; left:0; width:100%; text-align:center; color:white;
-  padding:1.1rem; background:linear-gradient(90deg,transparent,#21000ae6 24% 76%,transparent);
-  animation: lost-signal 3.8s both;
+  position:absolute; top:50%; left:50%; translate:-50% 0; width:clamp(80px,12vmin,136px);
+  color:#ffebe6; filter:drop-shadow(-4px 0 #fa174d) drop-shadow(4px 0 #0b6375);
+  animation:lost-signal 3.8s both;
 }
-.corruption-alert strong {
-  position:relative; display:inline-block; font-size:clamp(2rem,7vw,5rem); letter-spacing:.1em;
-  text-shadow:-3px 0 #f30b39, 2px 0 #459bb0;
-}
-.corruption-alert strong::after {
-  position:absolute; inset:0; content:attr(data-message); color:#ff94a1;
-  clip-path:polygon(0 18%,100% 18%,100% 29%,0 29%,0 58%,100% 58%,100% 73%,0 73%);
-  animation: signal-tear .68s steps(3) 5;
-}
+.corruption-alert svg { animation:signal-tear .68s steps(3) 5; }
 :has(> .corruption) :is(.t-title,.phone-status,.phone-dock) {
   background:linear-gradient(#a31130,#5c0920); color:#fff;
 }
@@ -619,7 +613,7 @@ body {
 }
 @media(prefers-reduced-motion:reduce) {
   .corruption::before {animation:none; opacity:.06}
-  .corruption-alert strong::after {display:none}
+  .corruption-alert svg {animation:none}
   .corruption-alert {transform:translateY(-50%); animation:warning-fade 3.8s both}
 }
 @keyframes warning-fade { 0%,75% {opacity:1} 100% {opacity:0;visibility:hidden} }
@@ -741,4 +735,76 @@ body {
     from { opacity:.1; translate:0 26px; scale:.94; }
     to { opacity:1; translate:0; scale:1; }
   }
+}
+
+.tour-card { width:min(340px,100% - 16px); max-height:calc(100% - 62px); }
+@media(max-height:560px) {
+  .tour-card { overflow-y:auto; overscroll-behavior:contain; }
+  .tour-card > .t-title { position:sticky; top:0; z-index:1; }
+}
+.site header nav > div > a { position:relative; }
+.site header nav > div > a:not(:last-child):is(:hover,:focus-visible) { text-decoration:none; }
+.site header nav > div > a:not(:last-child)::after {
+  content:""; position:absolute; inset:auto 0 -6px; height:2px;
+  background:#9bffdf; transform:scaleX(0); transform-origin:left;
+}
+.site header nav > div > a:is(:hover,:focus-visible)::after { transform:scaleX(1); }
+.site header::after {
+  content:""; position:absolute; bottom:0; left:0; width:100%; height:2px;
+  background:linear-gradient(90deg,transparent,#49e8ff,#b0ffce,transparent) no-repeat;
+  background-size:18% 100%; pointer-events:none;
+}
+.site header .scroll-bar { z-index:1; }
+.case-label { display:flex; align-items:center; gap:12px; }
+.case-label::before,.site.home .ticker span::before {
+  content:""; display:inline-block; width:54px; height:12px; transform:skew(-27deg);
+  background:repeating-linear-gradient(90deg,#0b2241 0 7px,#ffce40 7px 14px);
+}
+.site.home .ticker {
+  color:#ffd558; background:#101d30; border:0; padding-block:4px;
+  box-shadow:0 7px 20px #0d1b3524; font-weight:700;
+}
+.site.home .ticker span::before { width:26px; height:10px; margin-right:36px; }
+.site.home .ticker span:nth-child(3n) { color:#fff; }
+.site.home .ticker > div { animation-duration:39s; padding-inline:0; gap:0; }
+.site.home .ticker span { padding-right:36px; }
+.site.home .ticker:is(:hover,:focus-within) > div { animation-play-state:paused; }
+.site.home .signal-hero h1 { position:relative; width:fit-content; }
+.site.home .signal-hero h1::after {
+  content:""; position:absolute; left:0; right:0; bottom:-4px; height:3px;
+  pointer-events:none; background:linear-gradient(90deg,transparent,#0384fa 15%,#39eac4 66%,transparent) no-repeat;
+  background-size:46% 100%;
+}
+.site.home .signal-hero h1:hover { text-shadow:-2px 0 #ff476d80,2px 0 #06cbfa99; }
+.faq-guide { position:relative; width:min(100%,275px); height:185px; }
+.faq-guide .signal-hand { height:100%; bottom:0; mask-image:linear-gradient(transparent,#000 16%); }
+.faq-guide span { position:absolute; bottom:0; left:61%; translate:-50% 0; font-size:13px; font-weight:700; color:#104aa0; pointer-events:none; }
+.faq-line { border-bottom:1px solid #a2b7ce; }
+.faq-line button { width:100%; display:flex; justify-content:space-between; gap:20px; align-items:center; text-align:left; font-weight:700; padding:17px 4px; }
+.faq-line button:is(:hover,[aria-expanded=true]) { color:#094fae; }
+.faq-line i { width:14px; height:2px; background:currentColor; flex:none; }
+.faq-line i::before { content:""; display:block; height:2px; background:currentColor; transform:rotate(90deg); }
+.faq-line [aria-expanded=true] i::before { transform:rotate(0deg); }
+.faq-line > div { display:grid; grid-template-rows:0fr; opacity:0; }
+.faq-line p { min-height:0; overflow:hidden; }
+.faq-line p span { display:block; padding:0 5px 16px; line-height:1.9; }
+.faq-line [aria-expanded=true] + div { grid-template-rows:1fr; opacity:1; }
+@media(max-width:767px){
+  .faq > div:first-child { display:flex; align-items:center; justify-content:space-between; }
+  .faq-guide { width:50%; height:128px; }
+  .faq-guide span { font-size:12px; white-space:nowrap; }
+  .site.home .ticker { font-size:12px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .site header::after, .site.home .signal-hero h1::after { animation:nav-packet 4.2s linear infinite; }
+  @keyframes nav-packet { 0% { background-position:-90% 0; } 85%,100% { background-position:190% 0; } }
+  .site header nav > div > a::after,.faq-line i::before { transition:transform .24s; }
+  .site header nav > div > a:hover,.site header summary:hover { animation:nav-glitch .38s steps(2); }
+  @keyframes nav-glitch { 25% { text-shadow:-3px 0 #ff4e67,2px 0 #29ffe9; } 65% { text-shadow:2px 0 #29ffe9,-1px 0 #ff4e67; } }
+  .site header details[open] > div { animation:site-pop .22s ease-out; transform-origin:top right; }
+  .case-label::before { animation:hazard-stripe 1.7s linear infinite; }
+  @keyframes hazard-stripe { to { background-position:28px 0; } }
+  .faq-line > div { transition:grid-template-rows .34s ease,opacity .28s; }
+  .faq-guide span { animation:faq-float 1.8s ease-in-out infinite alternate; }
+  @keyframes faq-float { to { translate:-50% 4px; } }
 }

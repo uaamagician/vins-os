@@ -81,10 +81,10 @@ const colors = [
   "#73ffe0",
   "#ff395f",
 ];
-export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean) {
+export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean, compact = false) {
   const mask = document.createElement("canvas");
-  const cols = (mask.width = mobile ? 72 : 94);
-  const rows = (mask.height = mobile ? 48 : 60);
+  const cols = (mask.width = compact ? 52 : mobile ? 72 : 94);
+  const rows = (mask.height = compact ? 33 : mobile ? 48 : 60);
   const c = mask.getContext("2d", { willReadFrequently: true })!;
   const atlas = document.createElement("canvas");
   atlas.width = symbols.length * 16;
@@ -115,6 +115,10 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean) {
     c.clearRect(0, 0, cols, rows);
     c.save();
     c.scale(1 / dx, 1 / dy);
+    if (compact) {
+      c.translate(w,0);
+      c.scale(-1,1);
+    }
     c.translate(x, y);
     c.scale(s, s);
     c.rotate(0.12 + 0.11 * turn - 0.28 * press);
@@ -173,6 +177,21 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean) {
         dy * 1.21,
       );
     }
+    // Fragments of the order drift into the fingertip along three paths.
+    if (!compact) {
+      ctx.font = "bold 11px monospace";
+      for (let lane=0; lane<3; lane++) {
+        const code = ["R-03", "2400", "01011"][lane];
+        for (let j=0;j<10;j++) {
+          const f=(t*.19 + lane*.23 + j/10)%1;
+          const px = x*f + sin(f*4 + lane)*w*.05;
+          const py = y*f+h*(1-f)*(.16+lane*.19)+sin(t+f*7+lane)*h*.034;
+          ctx.fillStyle = lane===1 ? "#0961cc" : "#156291";
+          ctx.globalAlpha = sin(f*Math.PI)*.51;
+          ctx.fillText(code[j%code.length],px,py);
+        }
+      }
+    }
     // Bits fly off the fingertip, then scatter on contact.
     for (let i = 0; i < 36; i++) {
       const f = (i * 0.618 + t * 0.55) % 1;
@@ -185,7 +204,7 @@ export function makeAsciiHand(ctx: CanvasRenderingContext2D, mobile: boolean) {
         (r ? (i % 2 ? 4 : 5) : 1) * 22,
         16,
         22,
-        x + cos(angle) * (f * 78 + r * 130) * s,
+        (compact ? w - x : x) + cos(angle) * (f * 78 + r * 130) * s,
         y + (h - y) * 0.45 + sin(angle) * (f * 20 + r * 106) * s,
         dx * 1.65,
         dy * 1.45,

@@ -18,7 +18,7 @@ function Check({ question }: { question: Chapter["question"] }) {
       <p className="text-xl font-bold leading-9">{question.q}</p>
       {question.options.map((o, i) => (
         <button key={o} disabled={picked !== null} onClick={() => setPicked(i)} className={`opt ${picked === null ? "" : i === question.answer ? "opt-right" : i === picked ? "opt-wrong" : "opt-dim"}`}>
-          <span className="font-mono text-[#086452] w-6 shrink-0">{"ABC"[i]}</span>
+          <span className="font-mono text-[#4fd8ff] w-6 shrink-0">{"ABC"[i]}</span>
           {o}
         </button>
       ))}
@@ -28,7 +28,7 @@ function Check({ question }: { question: Chapter["question"] }) {
 }
 
 function H({ children }: { children: React.ReactNode }) {
-  return <h3 className="font-hand text-2xl font-bold text-[#202721]">{children}</h3>;
+  return <h3 className="font-hand text-2xl font-bold text-white">{children}</h3>;
 }
 
 export default function Course({ glossary }: { glossary: [string, string][] }) {
@@ -65,7 +65,7 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
           <article key={chapter.id} className="flex flex-col gap-12 site-rise">
             <header className="flex flex-col gap-4">
               <h2 className="font-hand text-3xl sm:text-4xl font-bold night-title w-fit">{chapter.title}</h2>
-              <p className="text-xl leading-9 text-[#086452] max-w-prose">{chapter.lead}</p>
+              <p className="text-xl leading-9 text-[#4fd8ff] max-w-prose">{chapter.lead}</p>
             </header>
 
             {chapter.scene && <Explainer key={chapter.scene} sceneId={chapter.scene} />}
@@ -73,7 +73,7 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
             {chapter.sections.map((s) => (
               <section key={s.h} className="flex flex-col gap-3 max-w-prose">
                 <H>{s.h}</H>
-                {s.p.map((t) => <p key={t} className="leading-9 text-[#303934]">{t}</p>)}
+                {s.p.map((t) => <p key={t} className="leading-9 text-[#d7e6ff]">{t}</p>)}
               </section>
             ))}
 
@@ -81,8 +81,8 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
               <section className="flex flex-col gap-4">
                 <H>寫成程式大概長這樣</H>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="flex flex-col gap-2 min-w-0"><span className="text-[#ab3325]">會出事的寫法</span><pre className="code flex-1">{chapter.bad}</pre></div>
-                  <div className="flex flex-col gap-2 min-w-0"><span className="text-[#086452]">改好之後</span><pre className="code flex-1">{chapter.good}</pre></div>
+                  <div className="flex flex-col gap-2 min-w-0"><span className="text-[#ff5470]">會出事的寫法</span><pre className="code flex-1">{chapter.bad}</pre></div>
+                  <div className="flex flex-col gap-2 min-w-0"><span className="text-[#4fd8ff]">改好之後</span><pre className="code flex-1">{chapter.good}</pre></div>
                 </div>
               </section>
             )}
@@ -97,9 +97,9 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
             <section className="flex flex-col gap-4">
               <H>很多人以為</H>
               {chapter.myths.map(([myth, truth]) => (
-                <div key={myth} className="border-l-2 border-[#16836b] pl-4 leading-8">
+                <div key={myth} className="border-l-2 border-[#4fd8ff] pl-4 leading-8">
                   <p className="font-bold">「{myth}」</p>
-                  <p className="paper-note">{truth}</p>
+                  <p className="text-[#9fc3ff]">{truth}</p>
                 </div>
               ))}
             </section>
@@ -107,14 +107,14 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
             {chapter.exam && (
               <section className="flex flex-col">
                 <H>研究所常考</H>
-                <p className="paper-note leading-8 mb-2">先自己想一次,再點開看答案。</p>
+                <p className="text-[#9fc3ff] leading-8 mb-2">先自己想一次,再點開看答案。</p>
                 {chapter.exam.map(([q, a]) => (
-                  <details key={q} className="group border-b border-black/15 py-3">
+                  <details key={q} className="group border-b border-white/15 py-3">
                     <summary className="cursor-pointer list-none flex justify-between gap-4 font-bold leading-8 [&::-webkit-details-marker]:hidden">
                       {q}
-                      <span aria-hidden className="text-[#086452] transition-transform group-open:rotate-45">+</span>
+                      <span aria-hidden className="text-[#4fd8ff] transition-transform group-open:rotate-45">+</span>
                     </summary>
-                    <p className="mt-2 leading-9 text-[#303934] max-w-prose">{a}</p>
+                    <p className="mt-2 leading-9 text-[#d7e6ff] max-w-prose">{a}</p>
                   </details>
                 ))}
               </section>
@@ -127,7 +127,7 @@ export default function Course({ glossary }: { glossary: [string, string][] }) {
 
             <a href={process.env.NEXT_PUBLIC_BASE_PATH + "/play"} className="go self-start">進遊戲動手做</a>
 
-            <div className="flex flex-wrap justify-between gap-3 border-t border-black/15 pt-6">
+            <div className="flex flex-wrap justify-between gap-3 border-t border-white/15 pt-6">
               {at > 0 ? <a href={`#${CHAPTERS[at - 1].id}`} className="chip">上一篇:{CHAPTERS[at - 1].title}</a> : <span />}
               {at + 1 < CHAPTERS.length ? (
                 <a href={`#${CHAPTERS[at + 1].id}`} className="go">下一篇:{CHAPTERS[at + 1].title}</a>

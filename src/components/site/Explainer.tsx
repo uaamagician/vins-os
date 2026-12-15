@@ -34,7 +34,7 @@ export default function Explainer({ sceneId }: { sceneId: string }) {
     <div className="flex flex-col gap-4">
       <div className="hud flex flex-col">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div className="flex rounded-full border border-black/20 p-1">
+          <div className="flex rounded-full border border-white/20 p-1">
             {[false, true].map((v) => (
               <button key={String(v)} aria-pressed={fixed === v} onClick={() => go(() => setFixed(v))} className="rounded-full px-5 py-1.5 font-bold transition-colors" style={fixed === v ? { background: v ? "#4fd8ff" : "#ff5470", color: "#030a1c" } : undefined}>
                 {v ? "修好之後" : "出事的版本"}
@@ -76,15 +76,15 @@ export default function Explainer({ sceneId }: { sceneId: string }) {
           </motion.div>
         </div>
 
-        <div className="p-4 sm:p-5 flex flex-col gap-3 border-t border-black/10">
+        <div className="p-4 sm:p-5 flex flex-col gap-3 border-t border-white/10">
           <p className="text-lg leading-8 min-h-16" aria-live="polite">
-            <strong className="mr-2 tabular-nums" style={{ color: step.bad ? "#ab3325" : "#086452" }}>{index + 1}/{steps.length}</strong>
+            <strong className="mr-2 tabular-nums" style={{ color }}>{index + 1}/{steps.length}</strong>
             {step.caption}
           </p>
-          <pre className="font-mono text-[13px] leading-6 min-h-20 whitespace-pre-wrap break-all rounded-lg bg-[#030a1c] p-3" style={{ color: step.screen ? "#cfe6ff" : "#a8b8bb" }}>{step.screen || "// 這一步沒有要看的程式"}</pre>
+          <pre className="font-mono text-[13px] leading-6 min-h-20 whitespace-pre-wrap break-all rounded-lg bg-[#030a1c] p-3" style={{ color: step.screen ? "#cfe6ff" : "#43598a" }}>{step.screen || "// 這一步沒有要看的程式"}</pre>
           <div className="flex gap-2">
             {steps.map((s, i) => (
-              <button key={i} aria-label={`第 ${i + 1} 步`} onClick={() => { setIndex(i); setPlaying(false); }} className="h-2.5 flex-1 rounded-full transition-colors" style={{ background: i <= index ? (step.bad ? "#ab3325" : "#086452") : "#d2d7d4" }} />
+              <button key={i} aria-label={`第 ${i + 1} 步`} onClick={() => { setIndex(i); setPlaying(false); }} className="h-2.5 flex-1 rounded-full transition-colors" style={{ background: i <= index ? color : "#16294f" }} />
             ))}
           </div>
         </div>

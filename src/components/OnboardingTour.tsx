@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore } from "@/lib/store";
 import { APP_META, type AppId, type GameState } from "@/lib/types";
@@ -101,25 +101,47 @@ export default function OnboardingTour() {
   // The step the player stepped back onto. Going back never auto-skips forward again.
   const [cameBack, setCameBack] = useState<number | null>(null);
   const autoTriggeredChapters = useRef<Set<number>>(new Set());
-  // Where the player has dragged the card to; it stays there for later steps.
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const grab = useRef<{ x: number; y: number; box: DOMRect; from: { x: number; y: number } } | null>(null);
+  // Keep the actual screen position, not a translation relative to a
+  // changing app/icon anchor. CSS clamps it again whenever the card grows.
+  const [placed, setPlaced] = useState<{ x: number; y: number } | null>(null);
+  const grab = useRef<{ x: number; y: number } | null>(null);
+  const measureCard = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const measure = () => node.style.setProperty("--card-height", node.offsetHeight + "px");
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const drag = {
     onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
       if ((e.target as HTMLElement).closest("button")) return;
-      grab.current = { x: e.clientX, y: e.clientY, box: e.currentTarget.parentElement!.getBoundingClientRect(), from: offset };
+      const box = e.currentTarget.parentElement!.getBoundingClientRect();
+      grab.current = { x: e.clientX - box.left, y: e.clientY - box.top };
       e.currentTarget.setPointerCapture(e.pointerId);
     },
     onPointerMove(e: React.PointerEvent) {
       const d = grab.current;
       if (!d) return;
-      // the title bar always stays reachable
-      const dx = Math.max(80 - d.box.right, Math.min(window.innerWidth - 80 - d.box.left, e.clientX - d.x));
-      const dy = Math.max(-d.box.top, Math.min(window.innerHeight - 90 - d.box.top, e.clientY - d.y));
-      setOffset({ x: d.from.x + dx, y: d.from.y + dy });
+      setPlaced({ x: e.clientX - d.x, y: e.clientY - d.y });
     },
-    onPointerUp: () => (grab.current = null),
+    onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+      const d = grab.current;
+      grab.current = null;
+      if (!d) return;
+      const win = windows.filter(w => !w.minimized).sort((a,b) => b.zIndex - a.zIndex)[0];
+      if (!win) return;
+      const card = e.currentTarget.parentElement!;
+      const x = Math.max(8, Math.min(innerWidth - card.offsetWidth - 8, e.clientX - d.x));
+      const y = Math.max(8, Math.min(innerHeight - card.offsetHeight - 54, e.clientY - d.y));
+      const right = win.x + win.width;
+      if (x < right && x + card.offsetWidth > right - 96 && y < win.y + 40 && y + card.offsetHeight > win.y) {
+        // Leave the foreground window's minimize/maximize/close controls usable.
+        const before = right - 104 - card.offsetWidth;
+        setPlaced({ x: before >= 8 ? before : right + 8, y });
+      }
+    },
     onPointerCancel: () => (grab.current = null),
   };
 
@@ -149,6 +171,7 @@ export default function OnboardingTour() {
     setPrevTourOpen(tourOpen);
     setPrevChapter(chapter);
     if (tourOpen) {
+      setPlaced(null);
       setI(1);
       setCameBack(null);
     }
@@ -222,23 +245,16 @@ export default function OnboardingTour() {
         w.y < rect.bottom &&
         w.y + w.height > rect.top
     );
-  const vw = typeof window === "undefined" ? 1280 : window.innerWidth;
-  const vh = typeof window === "undefined" ? 800 : window.innerHeight;
-  const cardW = Math.min(340, vw - 16);
-  // Next to the icon while the player still has to open it; tucked in the
-  // bottom-right corner once the app is open so it never covers the work.
-  let pos: React.CSSProperties;
-  let tail = false;
-  if (!step.target) {
-    pos = { left: vw / 2 - cardW / 2, top: Math.max(24, vh / 2 - 150) };
-  } else if (rect && !appOpen && !busy) {
-    tail = true;
-    pos = { left: Math.min(rect.right + 16, vw - cardW - 12), top: Math.min(Math.max(12, rect.top - 4), vh - 300) };
-  } else {
-    pos = { right: 20, bottom: 64 };
-  }
-  if (offset.x || offset.y) tail = false;
-  const tailTop = rect && tail ? Math.max(14, Math.min(rect.top + rect.height / 2 - 6 - (pos.top as number), 120)) : 20;
+  const tail = !placed && !!step.target && !!rect && !appOpen && !busy;
+  const left = placed ? placed.x + "px" : !step.target ? "calc(50% - 170px)" :
+    tail ? rect.right + 16 + "px" : "calc(100% - 360px)";
+  const top = placed ? placed.y + "px" : !step.target ? "calc(50% - 150px)" :
+    tail ? rect.top - 4 + "px" : "calc(100% - var(--card-height, 300px) - 64px)";
+  const pos = {
+    left: `clamp(8px, ${left}, calc(100% - 348px))`,
+    top: `clamp(8px, ${top}, calc(100% - var(--card-height, 300px) - 54px))`,
+  };
+  const tailTop = tail ? Math.max(14, Math.min(rect.height / 2 - 2, 120)) : 20;
 
   return (
     <div className="fixed inset-0 z-[19000] pointer-events-none">
@@ -255,13 +271,14 @@ export default function OnboardingTour() {
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={`${step.key}-${tail}`}
+          key={step.key}
+          ref={measureCard}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          style={{ ...pos, width: cardW, translate: `${offset.x}px ${offset.y}px` }}
-          className="absolute pointer-events-auto rounded-[10px] t-border border-2 bg-[#f4f7fd] text-[#16233d] shadow-[0_18px_40px_-12px_rgba(10,30,80,0.55)]"
+          style={pos}
+          className="tour-card absolute pointer-events-auto rounded-[10px] t-border border-2 bg-[#f4f7fd] text-[#16233d] shadow-[0_18px_40px_-12px_rgba(10,30,80,0.55)]"
         >
           {tail && (
             <span

@@ -8,6 +8,7 @@ import { clamp, ease, figure, hand, makeCloud, tau } from "./particles";
 
 type Scene =
   | "home"
+  | "faq"
   | "launch"
   | "keys"
   | "tunnel"
@@ -123,10 +124,12 @@ function shockwave(ctx: CanvasRenderingContext2D, w: number, h: number, t: numbe
 export default function Signal({
   scene,
   onRun,
+  label,
   run = 0,
 }: {
   scene: Scene;
   onRun?: () => void;
+  label?: string;
   run?: number;
 }) {
   const sources = useRef<HTMLSpanElement>(null);
@@ -136,7 +139,7 @@ export default function Signal({
     const canvas = ref.current!;
     const c = canvas.getContext("2d");
     if (!c) return;
-    const home = scene === "home";
+    const home = scene === "home" || scene === "faq";
     const sprites = Array.from(
       sources.current?.querySelectorAll("svg") ?? [],
       (el) => {
@@ -156,7 +159,7 @@ export default function Signal({
     const mobile = matchMedia("(pointer:coarse), (max-width:767px)").matches;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const cloud = makeCloud(c, mobile);
-    const drawHand = home ? makeAsciiHand(c, mobile) : null;
+    const drawHand = home ? makeAsciiHand(c, mobile, scene === "faq") : null;
     let w = 0,
       h = 0,
       frame = 0,
@@ -464,10 +467,10 @@ export default function Signal({
       />
     </>
   );
-  return scene === "home" ? (
+  return scene === "home" || scene === "faq" ? (
     <button
       type="button"
-      aria-label="點一下手指，在終端機示範查詢圖書館"
+      aria-label={label ?? "點一下手指，在終端機示範查詢圖書館"}
       onClick={onRun}
       className="signal-hand touch-pan-y select-none cursor-pointer"
     >

@@ -1,3 +1,4 @@
+import Questions from "@/components/site/Questions";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
@@ -8,7 +9,7 @@ import { CHAPTERS } from "@/lib/site/course";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-const TICKER = ["VINS_OS  //  NORTHBAY", "TLS 1.3", "GET /search   200 OK", "R-01  公開商品", "R-02  資料庫錯誤", "R-03  內部備註", "403 Forbidden", "SHA-256", "CASE STATUS  //  調查中"];
+const TICKER = ["現場封鎖　DO NOT CROSS", "VINS_OS  //  NORTHBAY", "TLS 1.3", "GET /search   200 OK", "R-01  公開商品", "R-02  資料庫錯誤", "R-03  內部備註", "403 Forbidden", "SHA-256", "CASE STATUS  //  調查中"];
 
 const lessons = [
   ["http", "查一本書", "在圖書館輸入書名後，瀏覽器送了什麼給伺服器？"],
@@ -33,7 +34,7 @@ export default function Home() {
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-10">
           <section className="signal-hero mb-6">
             <div className="text-[#071f56] [text-shadow:0_1px_0_#ffffffbb]">
-              <p className="font-bold tracking-widest text-sm">資安調查遊戲　／　北灣小舖事件</p>
+              <p className="case-label font-bold tracking-widest text-sm">資安調查遊戲　／　北灣小舖事件</p>
               <h1 className="font-hand font-bold text-[clamp(1.75rem,9vw,3.65rem)] lg:text-[min(4.65vw,3.65rem)] leading-[1.22] mt-2">
                 駭客入侵？<br />誰洩漏了你的訂單？
               </h1>
@@ -88,10 +89,7 @@ export default function Home() {
                 ))}
               </ol>
             </section>
-            <section className="flow-sec grid md:grid-cols-[1fr_2fr] gap-5">
-              <h2 className="font-hand text-3xl font-bold">常見問題</h2>
-              <div>{questions.map(([q,a]) => <details key={q} className="border-b border-[#abbfd9]"><summary className="cursor-pointer py-4 font-bold">{q}</summary><p className="pb-5 leading-8">{a}</p></details>)}</div>
-            </section>
+            <Questions items={questions} />
           </div>
         </div>
       </main>
