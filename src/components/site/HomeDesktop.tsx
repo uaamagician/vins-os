@@ -1,7 +1,8 @@
 "use client";
 
+import Signal from "../effects/Signal";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import AppTile from "@/components/AppTile";
 import LiveChat from "@/components/site/LiveChat";
 import TermLine, { PROMPT } from "@/components/TermLine";
@@ -106,8 +107,9 @@ function Mail() {
   );
 }
 
-function Terminal() {
-  const [lines, setLines] = useState<string[]>(["VINS_OS  /  校園圖書館", "$ cat scope.txt", "練習範圍　公開館藏", "查詢關鍵字　SQL", "", "按下方的「查詢圖書館」查看結果。"]);
+function Terminal({ run }: { run: number }) {
+  const [typing, setTyping] = useState("");
+  const [lines, setLines] = useState<string[]>(["VINS_OS  /  校園圖書館", "$ cat scope.txt", "練習範圍　公開館藏", "查詢關鍵字　SQL", "", "點一下手，看看圖書館回傳了什麼。"]);
   const [value, setValue] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
@@ -115,12 +117,12 @@ function Terminal() {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [lines]);
 
-  async function exec(raw: string) {
+  async function exec(raw: string, demo = false) {
     const line = raw.trim();
     if (!line) return;
     setHistory((h) => [...h, line]);
     setCursor(history.length + 1);
-    setValue("");
+    if (!demo) setValue("");
     const [cmd, ...rest] = line.split(" ");
     const arg = rest.join(" ");
     if (cmd === "clear") return setLines([]);
@@ -142,6 +144,24 @@ function Terminal() {
     setLines((l) => [...l, `${PROMPT} ${line}`, ...out]);
   }
 
+  const demoSearch = useEffectEvent(() => { void exec(SEARCH, true); });
+  useEffect(() => {
+    if (!run) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.current?.closest("section")?.scrollIntoView({
+      behavior: reduced ? "instant" : "smooth", block: "nearest"
+    });
+    let n = 0;
+    const timer = window.setInterval(() => {
+      n += reduced ? SEARCH.length : 2;
+      if (n >= SEARCH.length) {
+        clearInterval(timer);
+        setTyping("");
+        demoSearch();
+      } else setTyping(SEARCH.slice(0, n));
+    }, reduced ? 1 : 42);
+    return () => clearInterval(timer);
+  }, [run]);
   return (
     <div className="bg-[#0c0f16]/90 text-[#c9d1e0] font-mono text-[12.5px] leading-6 px-3 py-2" onClick={(e) => { if (!(e.target as HTMLElement).closest("button") && matchMedia("(pointer:fine)").matches) input.current?.focus(); }}>
       <div ref={box} className="h-44 overflow-y-auto whitespace-pre-wrap break-all" aria-live="polite">
@@ -149,6 +169,7 @@ function Terminal() {
           <TermLine key={i} line={l} />
         ))}
       </div>
+      {typing && <div className="break-all text-[#7dffc3]">$ {typing}▌</div>}
       <form className="flex gap-2 border-t border-[#2a3350] pt-1.5" onSubmit={(e) => { e.preventDefault(); exec(value); }}>
         <span className="text-[#5ee6a8]">$</span>
         <input
@@ -174,17 +195,16 @@ function Terminal() {
         />
       </form>
       <div className="flex flex-wrap gap-2 pt-2">
-        {["help", "cat scope.txt", SEARCH, "uname -a"].map((c) => (
-          <button key={c} onClick={() => exec(c)} className="rounded border border-[#394469] px-2 text-[12px] hover:border-[#7dffc3] hover:text-[#7dffc3]">{c === SEARCH ? "查詢圖書館" : c}</button>
+        {["help", "cat scope.txt", "uname -a"].map((c) => (
+          <button key={c} onClick={() => exec(c)} className="rounded border border-[#394469] px-2 text-[12px] hover:border-[#7dffc3] hover:text-[#7dffc3]">{c}</button>
         ))}
       </div>
     </div>
   );
 }
 
-const BODY: Record<WinId, () => React.ReactNode> = { mail: Mail, term: Terminal, chat: LiveChat };
-
 export default function HomeDesktop() {
+  const [run, setRun] = useState(0);
   const [preview, setPreview] = useState<WinId>("term");
   const [order, setOrder] = useState<WinId[]>(["mail", "chat", "term"]);
   const [hidden, setHidden] = useState<WinId[]>([]);
@@ -193,6 +213,7 @@ export default function HomeDesktop() {
 
   const front = (id: WinId) => setOrder((o) => (o[o.length - 1] === id ? o : [...o.filter((w) => w !== id), id]));
   const show = (id: WinId) => { setPreview(id); setHidden((h) => h.filter((w) => w !== id)); front(id); };
+  const query = () => { show("term"); setRun(r => r + 1); };
   const toggle = (id: WinId) => (hidden.includes(id) ? show(id) : setHidden((h) => [...h, id]));
 
   return (
@@ -211,15 +232,16 @@ export default function HomeDesktop() {
       </div>
 
       {(Object.keys(WINDOWS) as WinId[]).map((id) => {
-        const Body = BODY[id];
+
         return (
           <section
             key={id}
             aria-label={WINDOWS[id].title}
             onPointerDown={() => front(id)}
             style={{ zIndex: order.indexOf(id) + 1, translate: `${offset[id].x}px ${offset[id].y}px` }}
-            className={`relative ${preview !== id ? "max-lg:hidden" : ""} lg:absolute w-full ${WINDOWS[id].pos} rounded-[10px] overflow-hidden border-2 border-[#1f5fd6]/70 bg-white/75 backdrop-blur-xl text-[#13203f] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] site-pop ${hidden.includes(id) ? "lg:hidden" : ""}`}
+            className={`relative ${preview !== id ? "max-lg:hidden" : ""} lg:absolute w-full ${WINDOWS[id].pos} rounded-[10px] ${id === "term" ? "terminal-stage" : "overflow-hidden"} border-2 border-[#1f5fd6]/70 bg-white/75 backdrop-blur-xl text-[#13203f] shadow-[0_22px_50px_-14px_rgba(8,24,70,0.6)] site-pop ${hidden.includes(id) ? "lg:hidden" : ""}`}
           >
+            {id === "term" && <Signal scene="home" onRun={query} run={run} />}
             <div
               className="luna-bar opacity-95 flex items-center justify-between pl-3 pr-1.5 h-8 text-white font-bold lg:cursor-move select-none lg:touch-none"
               onPointerDown={(e) => {
@@ -234,9 +256,10 @@ export default function HomeDesktop() {
               onPointerUp={() => (drag.current = null)}
             >
               <span className="truncate text-sm">{WINDOWS[id].title}</span>
+              {id === "term" && <button className="terminal-run" onClick={query}>▶ 查詢圖書館</button>}
               <button aria-label={`關閉${WINDOWS[id].label}`} onClick={() => toggle(id)} className="hidden lg:block w-6 h-6 rounded bg-[#d9532c] hover:brightness-110 leading-none">×</button>
             </div>
-            <Body />
+            {id === "term" ? <Terminal run={run} /> : id === "mail" ? <Mail /> : <LiveChat />}
           </section>
         );
       })}

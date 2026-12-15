@@ -61,8 +61,8 @@ export default function ChapterCard() {
               ))}
             </h2>
           </div>
-          <div className="chapter-radar" aria-hidden>
-            <span className="font-mono font-bold text-2xl sm:text-4xl">0{chapter}</span>
+          <div className="chapter-file" aria-hidden>
+            <span>0{chapter}</span>
           </div>
         </div>
         <span aria-hidden className="chapter-beam grow-x block h-px bg-[#4fd8ff]" />

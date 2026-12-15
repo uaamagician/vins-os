@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Signal from "@/components/effects/Signal";
 import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
@@ -40,7 +39,6 @@ export default function Home() {
                 駭客入侵？<br />誰洩漏了你的訂單？
               </h1>
             </div>
-            <Signal scene="home" />
             <div className="flex flex-col gap-4">
               <p className="leading-7 text-[#13203f] bg-white/70 backdrop-blur-md rounded-2xl border border-white/70 px-4 py-3">
                 「藤椅一張，兩千四，對嗎？」詐騙電話打來，對方連訂單金額都知道。店家寄來三筆搜尋紀錄，編號 R-03 的那筆多了一行資料。你能查出原因嗎？

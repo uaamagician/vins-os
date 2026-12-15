@@ -131,7 +131,7 @@ export interface Pose {
   roll: number;
   scatter: number;
   palette: number;
-  attract?: Point;
+  lateral?: boolean;
   contact?: { x: number; y: number };
 }
 
@@ -149,7 +149,7 @@ export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
   const columnTop = new Int16Array(cols);
 
   return (pose: Pose, time: number, model: (s: Segment) => void) => {
-    const { x, y, scale, yaw, pitch, roll, scatter, palette, attract } = pose;
+    const { x, y, scale, yaw, pitch, roll, scatter, palette, lateral } = pose;
     const cy = cos(yaw),
       sy = sin(yaw),
       cp = cos(pitch),
@@ -231,7 +231,7 @@ export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
       const row = Math.floor(k / cols);
       const seed = random[k],
         col = k % cols;
-      const fade = pose.contact ? 0 : clamp((row / rows - 0.77) * 4.7);
+      const fade = lateral ? clamp((col / cols - .8) * 5) : pose.contact ? 0 : clamp((row / rows - 0.77) * 4.7);
       // Keep sky between characters; an intermittent diagonal wave changes
       // the glyphs themselves, without drawing a background or an outline.
       const light = shade[k];
@@ -245,20 +245,10 @@ export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
       const burst = scatter * (0.25 + seed);
       const px = (col - cols / 2) * dx;
       const py = (row - rows / 2) * dy;
-      let X = px + burst * (px + sin(k) * 86) + fade * sin(time * 1.7 + k) * 9;
-      let Y = py + burst * (py + cos(k) * 86) + fade * seed * 20;
-      let flare = false;
-      if (attract) {
-        const vx = attract[0] - X,
-          vy = attract[1] - Y;
-        const near = clamp(1 - (vx * vx + vy * vy) / 2304) * attract[2];
-        const pull = near * near * (0.25 + seed * 0.46);
-        X += vx * pull + vy * pull * 0.46;
-        Y += vy * pull - vx * pull * 0.46;
-        flare = near > 0.45 && seed > 0.52;
-      }
+      const X = px + burst * (px + sin(k) * 86) + fade * sin(time * 1.7 + k) * 9;
+      const Y = py + burst * (py + cos(k) * 86) + fade * seed * 20;
       const lit =
-        flare || sweep < 0.018 || (seed > 0.88 && sin(time * 4 + k) > 0.85);
+        sweep < 0.018 || (seed > 0.88 && sin(time * 4 + k) > 0.85);
       const tint = lit ? 6 : light;
       ctx.globalAlpha = (1 - 0.82 * fade) * (1 - 0.6 * scatter);
       const letter = palette
@@ -277,7 +267,7 @@ export function makeCloud(ctx: CanvasRenderingContext2D, compact: boolean) {
         size * 1.1,
       );
     }
-    if (!palette) {
+    if (!palette && !lateral) {
       // Loose streams flow out of the fingertips, following the projected pose.
       for (let col = 0; col < cols; col++) {
         const top = columnTop[col];

@@ -1,5 +1,7 @@
 "use client";
 
+import AppIcon from "../AppIcon";
+import { drawGrip } from "./grip";
 import { useEffect, useRef } from "react";
 import { clamp, ease, figure, hand, makeCloud, tau } from "./particles";
 
@@ -91,7 +93,16 @@ function tunnel(c: CanvasRenderingContext2D, w: number, h: number, t: number) {
   c.restore();
 }
 
-export default function Signal({ scene }: { scene: Scene }) {
+export default function Signal({
+  scene,
+  onRun,
+  run = 0,
+}: {
+  scene: Scene;
+  onRun?: () => void;
+  run?: number;
+}) {
+  const sources = useRef<HTMLSpanElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
   const trigger = useRef<() => void>(() => {});
   useEffect(() => {
@@ -99,6 +110,22 @@ export default function Signal({ scene }: { scene: Scene }) {
     const c = canvas.getContext("2d");
     if (!c) return;
     const home = scene === "home";
+    const sprites = Array.from(
+      sources.current?.querySelectorAll("svg") ?? [],
+      (el) => {
+        const svg = el.cloneNode(true) as SVGSVGElement;
+        svg.setAttribute("width", "256");
+        svg.setAttribute("height", "256");
+        const image = new Image();
+        image.onload = () => {
+          if (reduced.matches) resume();
+        };
+        image.src =
+          "data:image/svg+xml;charset=utf-8," +
+          encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        return image;
+      },
+    );
     const mobile = matchMedia("(pointer:coarse), (max-width:767px)").matches;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const cloud = makeCloud(c, mobile);
@@ -133,11 +160,15 @@ export default function Signal({ scene }: { scene: Scene }) {
     const drag = (e: PointerEvent) => {
       if (e.buttons && Math.abs(e.clientX - startX) > 8) dragged = true;
     };
-    const fire = () => {
-      if (!dragged) pressed = elapsed;
-      dragged = false;
+    trigger.current = () => {
+      if (!reduced.matches) pressed = elapsed;
     };
-    trigger.current = fire;
+    canvas.onclick = (e) => {
+      if (dragged) {
+        e.stopPropagation();
+        dragged = false;
+      }
+    };
     function draw(now: number) {
       frame = 0;
       if (!visible || document.hidden) return;
@@ -151,7 +182,7 @@ export default function Signal({ scene }: { scene: Scene }) {
       mx += (tx * follow - mx) * 0.15;
       my += (ty * follow - my) * 0.15;
       const age = t - pressed;
-      const pulse = sin(Math.PI * clamp(age / 1.12)) ** 2;
+      const pulse = ease(age / 0.28) * (1 - ease((age - 0.4) / 0.45));
       const unit = Math.min(w, h) / (home ? 209 : 228);
       const cx = w / 2,
         cy = h / 2;
@@ -197,25 +228,18 @@ export default function Signal({ scene }: { scene: Scene }) {
           ctx.restore();
         }
         if (scene === "tunnel" || t > 0.62) tunnel(ctx, w, h, t);
-      } else if (home || scene === "keys") {
-        const x = cx + unit * 12,
-          y = cy + unit * 5;
-        const roll = 0.28 + mx * 0.22;
-        const yaw = -0.23 + sin(t * 0.84) * 0.31 + mx * 0.72;
-        const curl =
-          0.03 +
-          0.055 * (1 + sin(t * 1.4)) +
-          0.84 * pulse +
-          0.35 * Math.max(my, 0);
+      } else if (scene === "keys") {
         let contact;
-        if (!home) {
+        {
           // Keyboard and finger share the same projected target and downstroke.
-          const phase = (Math.max(0, t - 1.25) * .55) % 1;
-          const down = ease((phase - .24) / .18) * (1 - ease((phase - .62) / .18));
-          const press = ease((down - .94) / .06) * ease((t - 1.1) / .3);
+          const phase = (Math.max(0, t - 1.25) * 0.55) % 1;
+          const down =
+            ease((phase - 0.24) / 0.18) * (1 - ease((phase - 0.62) / 0.18));
+          const press = ease((down - 0.94) / 0.06) * ease((t - 1.1) / 0.3);
           const key = 24;
-          const shear = -.34, tilt = .55;
-          const targetX = (key % 10 - 5) * 25 + 11;
+          const shear = -0.34,
+            tilt = 0.55;
+          const targetX = ((key % 10) - 5) * 25 + 11;
           const targetY = (Math.floor(key / 10) - 2) * 25 + 11;
           const travel = press * 3;
           contact = {
@@ -227,7 +251,11 @@ export default function Signal({ scene }: { scene: Scene }) {
           ctx.transform(1, 0, shear, tilt, 0, 0);
           for (let i = 0; i < 50; i++) {
             ctx.save();
-            if (i === key) ctx.translate(-shear * travel * unit / tilt, travel * unit / tilt);
+            if (i === key)
+              ctx.translate(
+                (-shear * travel * unit) / tilt,
+                (travel * unit) / tilt,
+              );
             ctx.strokeStyle = "#5bf3ff99";
             ctx.fillStyle = "#06397b";
             const a = ((i % 10) - 5) * unit * 25,
@@ -248,62 +276,62 @@ export default function Signal({ scene }: { scene: Scene }) {
         cloud(
           {
             ...base,
-            x,
-            y,
             contact,
-            yaw: home ? yaw : -.18 + .06 * sin(t),
-            pitch: home ? 0.08 + my * 0.44 : 0.6,
-            roll: home ? roll : 2.4,
-            scale: unit * (home ? 1 : 0.9),
-            attract: home
-              ? [(tx * cx - x + cx) / unit, (ty * cy - y + cy) / unit, follow]
-              : undefined,
-            palette: home ? 0 : 1,
-            scatter: home ? 0.87 * pulse : 1 - ease(t / 1.4),
+            yaw: -0.18 + 0.06 * sin(t),
+            pitch: 0.6,
+            roll: 2.4,
+            scale: unit * 0.9,
+            scatter: 1 - ease(t / 1.4),
           },
           t,
-          (s) => hand(s, home ? curl : 0.75, t, home ? 0.7 * follow : 1),
+          (s) => hand(s, 0.75, t, 1),
         );
-        if (home) {
-          // The click ripple is made entirely of drifting symbols.
-          ctx.save();
-          ctx.font = `bold ${Math.max(8, unit * 6)}px monospace`;
-          const letters = "01:/+*";
-          // Carry fragments of the order between the copy and the palm.
-          // The outer end of each stream fades into the existing sky.
-          for (let lane = 0; lane < 3; lane++) {
-            const code = ["R-03", "NT$2400", "010110"][lane];
-            for (let i = 0; i < 27; i++) {
-              const p = (t * .16 + i / 27 + lane * .35) % 1;
-              const off = 1 - p;
-              const px = x - off * (x + 12);
-              const py = y + unit * (15 - off * 52 + off * lane * 27 + sin(p * 5 + lane + t * .7) * 13);
-              ctx.globalAlpha = .64 * sin(p * Math.PI) * (1 - pulse);
-              ctx.fillStyle = lane === 1 ? "#06368b" : "#f2ffff";
-              ctx.fillText(code[i % code.length], px, py);
-            }
-          }
-          for (let i = 0; i < 48; i++) {
-            const seed = (i * 0.618034) % 1;
-            const radius =
-              age < 1.2 ? 18 + age * (90 + 55 * seed) : 43 + seed * 89;
-            const angle = i * 2.4 + t * 0.16;
-            ctx.globalAlpha =
-              age < 1.2
-                ? 0.92 * (1 - age / 1.2)
-                : 0.15 + 0.28 * (0.5 + 0.5 * sin(t * 2 + i));
-            ctx.fillStyle = i % 4 ? "#052d75" : "#ffffff";
-            ctx.fillText(
-              letters[(i + Math.floor(t * 2)) % 6],
-              cx + cos(angle) * radius * unit,
-              cy + sin(angle) * radius * unit,
-            );
-          }
-          ctx.restore();
+      } else if (scene === "contest") {
+        const tug = sin(t * 2.7) * 0.7 + sin(t * 5.4) * 0.3;
+        const scale = Math.min(w / 350, h / 148);
+        drawGrip(ctx, cloud, sprites[0], {
+          x: cx + scale * tug * 14,
+          y: cy + scale * sin(t * 2) * 4,
+          scale,
+          time: t,
+          angle: -0.12 * tug,
+          turn: sin(t * 1.8) * 0.2,
+        });
+      } else if (home) {
+        const scale = Math.min(w / 225, h / 203);
+        const x = cx + (1 - pulse) * scale * (mx * 26 + 6 * sin(t * 1.4));
+        const y = h - 2 - (1 - pulse) * scale * (23 + 6 * sin(t * 2) - my * 9);
+        cloud(
+          {
+            ...base,
+            contact: { x, y },
+            palette: w < 480 ? 1 : 0,
+            scale,
+            roll: 3.27 + mx * 0.14 + sin(t * 0.86) * 0.07,
+            yaw: -0.4 + mx * 0.34,
+            pitch: 0.19 + my * 0.21,
+            scatter: 1 - ease(t / 0.9),
+          },
+          t,
+          (s) => hand(s, 0.68 + 0.08 * sin(t * 1.9) + pulse * 0.13, t, 1),
+        );
+        ctx.save();
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        for (let i = 0; i < 32; i++) {
+          const f = (t * 0.65 + i * 0.618) % 1;
+          const k = i % 2 ? 1 : -1;
+          ctx.globalAlpha = sin(f * Math.PI) * 0.72;
+          ctx.fillStyle = i % 3 ? "#002f7a" : "white";
+          ctx.fillText(
+            "01>_$/"[i % 6],
+            x + k * scale * f * (30 + i * 2),
+            y + (h - y) * (1 - f) - scale * f * (i % 7) * 5,
+          );
         }
-      } else if (scene === "contest" || scene === "gray") {
-        const pass = scene === "gray",
-          progress = pass ? ease((t - 0.5) / 2) : 0.5 + 0.22 * sin(t * 2);
+        ctx.restore();
+      } else if (scene === "gray") {
+        const progress = ease((t - 0.5) / 2);
         const s = Math.min(w / 500, h / 205);
         for (const sign of [-1, 1]) {
           cloud(
@@ -313,8 +341,8 @@ export default function Signal({ scene }: { scene: Scene }) {
               y: cy + sign * s * 16,
               scale: s * 1.18,
               roll: sign * 1.25,
-              palette: sign === 1 && !pass ? 2 : 1,
-              scatter: pass ? ease((t - 2.4) / 1.3) * 0.98 : 0,
+              palette: 1,
+              scatter: ease((t - 2.4) / 1.3) * 0.98,
             },
             t,
             (b) => hand(b, 0.4 + 0.29 * sign * (progress * 2 - 1), t, 1),
@@ -326,7 +354,7 @@ export default function Signal({ scene }: { scene: Scene }) {
           cy - sin(t * 3) * 4,
           s * 18,
           t,
-          pass ? aqua : red,
+          aqua,
         );
       } else {
         const bad = scene === "dark",
@@ -406,6 +434,10 @@ export default function Signal({ scene }: { scene: Scene }) {
     document.addEventListener("visibilitychange", resume);
     reduced.addEventListener("change", resume);
     return () => {
+      sprites.forEach((sprite) => {
+        sprite.onload = null;
+      });
+      canvas.onclick = null;
       observer.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
@@ -416,20 +448,30 @@ export default function Signal({ scene }: { scene: Scene }) {
       reduced.removeEventListener("change", resume);
     };
   }, [scene]);
+  useEffect(() => {
+    if (run) trigger.current();
+  }, [run]);
   const canvas = (
-    <canvas
-      ref={ref}
-      aria-hidden
-      data-signal={scene}
-      className="block w-full h-full"
-    />
+    <>
+      {scene === "contest" && (
+        <span hidden ref={sources} aria-hidden>
+          <AppIcon id="mail" />
+        </span>
+      )}
+      <canvas
+        ref={ref}
+        aria-hidden
+        data-signal={scene}
+        className="block w-full h-full"
+      />
+    </>
   );
   return scene === "home" ? (
     <button
       type="button"
-      aria-label="互動數位手掌，左右滑動旋轉，點擊讓字元散開"
-      onClick={() => trigger.current()}
-      className="signal-hand relative touch-pan-y select-none cursor-pointer"
+      aria-label="點一下字元手，在終端機示範查詢圖書館"
+      onClick={onRun}
+      className="signal-hand touch-pan-y select-none cursor-pointer"
     >
       {canvas}
     </button>
