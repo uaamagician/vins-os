@@ -1,15 +1,16 @@
 "use client";
 
+import AppIcon from "./AppIcon";
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useDesktopStore, type Toast } from "@/lib/store";
 import { usePhone } from "@/lib/usePhone";
 
-const STYLE: Record<Toast["kind"], { bar: string; icon: string }> = {
-  info: { bar: "bg-[#6fb1ff]", icon: "💬" },
-  good: { bar: "bg-[#47c97a]", icon: "✅" },
-  warn: { bar: "bg-[#f5a623]", icon: "🛡️" },
-  bad: { bar: "bg-[#e0452a]", icon: "🚨" },
+const STYLE: Record<Toast["kind"], { bar: string }> = {
+  info: { bar: "bg-[#6fb1ff]" },
+  good: { bar: "bg-[#47c97a]" },
+  warn: { bar: "bg-[#f5a623]" },
+  bad: { bar: "bg-[#e0452a]" },
 };
 
 function ToastItem({ t, phone }: { t: Toast; phone: boolean }) {
@@ -33,8 +34,8 @@ function ToastItem({ t, phone }: { t: Toast; phone: boolean }) {
       className="pointer-events-auto cursor-pointer w-72 flex overflow-hidden rounded-xl bg-white/95 shadow-[0_8px_24px_rgba(20,40,100,0.3)] border border-[#dbe6fb] text-xs text-[#1d2b4d]"
     >
       <span className={`w-1.5 shrink-0 ${st.bar}`} />
-      <span className="px-2.5 py-2.5 text-base leading-none">{st.icon}</span>
-      <span className="py-2.5 pr-3 leading-relaxed">{t.text}</span>
+      {t.app && <AppIcon id={t.app} className="w-7 h-7 shrink-0 self-center ml-2.5" />}
+      <span className="py-2.5 pl-2.5 pr-3 leading-relaxed">{t.text}</span>
     </motion.div>
   );
 }

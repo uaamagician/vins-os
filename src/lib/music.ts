@@ -169,7 +169,7 @@ export const useMusic = create<MusicState>((set, get) => ({
     const key = `music_${tr.id}`;
     if (!g.flags[key]) {
       store.patchGame({ flags: { ...g.flags, [key]: true }, risk: Math.max(0, g.risk - 1) });
-      store.pushToast(`聽完《${tr.title}》,心情放鬆了一點。(風險 -1)`, "good");
+      store.pushToast(`聽完《${tr.title}》,心情放鬆了一點。(風險 -1)`, "good", "music");
     }
     get().next(true);
   },

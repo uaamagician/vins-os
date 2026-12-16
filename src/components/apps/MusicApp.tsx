@@ -65,8 +65,7 @@ export default function MusicApp() {
                   }`}
                 >
                   <div className="font-medium">
-                    {locked ? "🔒 " : ""}
-                    {l.name}
+                    {l.name}{locked ? "（未解鎖）" : ""}
                   </div>
                   <div className="text-[#b3b3b3] text-[10px]">{l.sub}</div>
                 </button>

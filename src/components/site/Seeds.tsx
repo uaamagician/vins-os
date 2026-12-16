@@ -2,20 +2,19 @@
 
 import { useEffect, useRef } from "react";
 
-// Dandelion seeds drifting over the grass. The pointer (or a finger) pushes
-// them aside, and a tap on bare wallpaper shakes a few more loose. When things
-// have gone badly they turn to dark ash.
+// Dandelion seeds drifting across the home page. The pointer (or a finger)
+// pushes them aside, and a tap on empty page shakes a few more loose.
 type Seed = { x: number; y: number; vx: number; vy: number; size: number; phase: number; life: number };
 
-function sprite(ash: boolean) {
+function sprite() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d")!;
   g.translate(32, 26);
   g.lineCap = "round";
-  g.strokeStyle = ash ? "rgba(60,20,30,0.85)" : "rgba(255,255,255,0.95)";
-  g.fillStyle = ash ? "#3a1620" : "#fff";
-  g.shadowColor = ash ? "rgba(255,60,60,0.6)" : "rgba(20,60,110,0.55)";
+  g.strokeStyle = "#6d9fe8";
+  g.fillStyle = "#4a83da";
+  g.shadowColor = "rgba(255,255,255,0.95)";
   g.shadowBlur = 4;
   g.lineWidth = 1.5;
   for (let i = 0; i < 11; i++) {
@@ -40,14 +39,14 @@ function sprite(ash: boolean) {
   return c;
 }
 
-export default function Seeds({ count, ash = false }: { count: number; ash?: boolean }) {
+export default function Seeds({ count = 18 }: { count?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d");
     if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const art = sprite(ash);
+    const art = sprite();
     let w = 0, h = 0, frame = 0, last = 0;
     const pointer = { x: -999, y: -999 };
     const make = (x: number, y: number, life = Infinity): Seed => ({
@@ -110,7 +109,7 @@ export default function Seeds({ count, ash = false }: { count: number; ash?: boo
     };
     const down = (e: PointerEvent) => {
       move(e);
-      if ((e.target as Element).closest("button, a, input, textarea, section, nav, dialog, .pointer-events-auto")) return;
+      if ((e.target as Element).closest("button, a, input, textarea, section, nav, header, dialog")) return;
       for (let i = 0; i < 7; i++) {
         const s = make(pointer.x, pointer.y, 2.5 + Math.random() * 2);
         const a = (i / 7) * Math.PI * 2;
@@ -135,7 +134,7 @@ export default function Seeds({ count, ash = false }: { count: number; ash?: boo
       removeEventListener("pointerdown", down, true);
       removeEventListener("pointerup", leave);
     };
-  }, [count, ash]);
+  }, [count]);
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
+  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-20 h-full w-full" />;
 }

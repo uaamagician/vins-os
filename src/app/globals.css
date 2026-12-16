@@ -462,18 +462,6 @@ body {
 .phone-app:is([data-app=gigs],[data-app=store],[data-app=trash]) button { min-height:36px; }
 .phone-app[data-app=browser] button[title="新分頁"] { width:36px; height:36px; }
 .phone-app[data-app=browser] button[title="關閉分頁"] { width:30px; height:30px; font-size:18px; }
-/* an app grows out of the icon that was tapped */
-.phone-open { transform-origin:var(--open-x,50%) var(--open-y,50%); animation:phone-open .3s cubic-bezier(.2,.8,.2,1) backwards; }
-@keyframes phone-open { from { transform:scale(.18); opacity:0; border-radius:44px; } }
-@media (prefers-reduced-motion:reduce) { .phone-open { animation:none; } }
-/* finishing a step */
-.cheer { animation:cheer-in .45s cubic-bezier(.2,1.4,.4,1) both, cheer-out .35s ease-in 2.5s forwards; }
-@keyframes cheer-in { from { opacity:0; transform:translateY(-24px) scale(.8); } }
-@keyframes cheer-out { to { opacity:0; transform:translateY(-14px) scale(.96); } }
-.cheer-tick { stroke-dasharray:1; stroke-dashoffset:1; animation:draw .4s ease-out .2s forwards; }
-.cheer-pip { animation:cheer-pip .5s cubic-bezier(.2,1.8,.4,1) .45s both; }
-@keyframes cheer-pip { from { transform:scale(0); } }
-@media (prefers-reduced-motion:reduce) { .cheer, .cheer-pip { animation:none; } .cheer-tick { animation:none; stroke-dashoffset:0; } }
 @media (max-height:670px) {
   .phone-clock { display:none; }
   .phone-grid .grid { grid-template-rows:repeat(3,4.5rem); row-gap:4px; }

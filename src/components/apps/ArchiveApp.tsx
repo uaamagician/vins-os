@@ -1,5 +1,6 @@
 "use client";
 
+import AppIcon from "../AppIcon";
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { ZIP_CONTENTS, ZIP_PASSWORD } from "@/lib/files";
@@ -33,9 +34,9 @@ export default function ArchiveApp() {
         flags: { ...g.flags, zip_extracted: true, ...(quarantine ? { q_helper: true } : {}) },
       });
       setBusy(false);
-      pushToast("解壓縮完成,檔案放在「資料夾 → 下載」。", "good");
+      pushToast("解壓縮完成,檔案放在「資料夾 → 下載」。", "good", "folder");
       if (quarantine) {
-        pushToast("小盾防護攔截了 setup_helper.exe(木馬程式),已移入隔離區。", "warn");
+        pushToast("小盾防護攔截了 setup_helper.exe(木馬程式),已移入隔離區。", "warn", "antivirus");
       }
     }, 1200);
   }
@@ -43,7 +44,7 @@ export default function ArchiveApp() {
   if (!hasZip) {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-2 bg-[#f3f7ff] text-[#6b7ba0] text-xs">
-        <div className="text-4xl">🗜️</div>
+        <AppIcon id="archive" className="w-14 h-14" />
         <div>還沒有可以開啟的壓縮檔</div>
         <div>下載到的 .zip 會出現在「資料夾 → 下載」</div>
       </div>
@@ -54,7 +55,7 @@ export default function ArchiveApp() {
     <div className="h-full flex flex-col bg-[#f3f7ff] text-[#1d2b4d] text-xs">
       <div className="flex items-center gap-3 px-4 py-3 bg-white border-b border-[#dbe6fb]">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#ffe6a0] to-[#e8a526] flex items-center justify-center text-lg shadow-sm">
-          🗜️
+          <AppIcon id="archive" className="w-7 h-7" />
         </div>
         <div>
           <div className="font-bold text-sm">{ZIP_NAME}</div>
@@ -70,7 +71,7 @@ export default function ArchiveApp() {
             return (
               <div key={name} className="flex items-center justify-between px-3 py-2 border-t border-[#eef2fb]">
                 <span className="flex items-center gap-2">
-                  <span>{exe ? "⚙️" : "📄"}</span>
+                  <AppIcon id={exe ? "settings" : "notes"} className="w-5 h-5 shrink-0" />
                   {name}
                 </span>
                 {exe ? (

@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SITE_QUIZ, type SiteQuestion } from "@/lib/site/quiz";
+import Confetti from "./Confetti";
 
 const TOPICS = [...new Set(SITE_QUIZ.map((q) => q.topic))];
 const LENGTH = 15;
@@ -141,6 +142,7 @@ export default function QuizClient() {
     return (
       <div ref={panel} className="quiz-panel flex flex-col gap-6">
         <div className="sheet">
+          {right / set.length >= 0.6 && <Confetti />}
           <h2 tabIndex={-1} className="text-xl font-bold">測驗成績</h2>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <p className="text-7xl font-bold leading-none text-white"><CountUp to={Math.round((right / set.length) * 100)} /><span className="text-2xl text-[#9fc3ff] ml-2">分</span></p>

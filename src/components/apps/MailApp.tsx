@@ -1,5 +1,6 @@
 "use client";
 
+import AppIcon from "../AppIcon";
 import Epilogue from "../effects/Epilogue";
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
@@ -68,11 +69,11 @@ export default function MailApp() {
   function download(att: Attachment) {
     if (att.risky && avActive(game)) {
       patchGame({ flags: { ...flags, phish_blocked: true } });
-      pushToast(`小盾防護攔截了附件「${att.name}」:偽裝成帳號驗證的釣魚程式。`, "warn");
+      pushToast(`小盾防護攔截了附件「${att.name}」:偽裝成帳號驗證的釣魚程式。`, "warn", "antivirus");
       return;
     }
     patchGame({ flags: { ...flags, [att.flag]: true } });
-    pushToast(`「${att.name}」已下載到「資料夾 → 下載」。`, att.risky ? "warn" : "good");
+    pushToast(`「${att.name}」已下載到「資料夾 → 下載」。`, att.risky ? "warn" : "good", "folder");
   }
 
   const current = mails.find((m) => m.id === openId);
@@ -126,7 +127,7 @@ export default function MailApp() {
                 <span className={`truncate text-xs ${readMail.includes(m.id) ? "text-[#6b7ba0]" : "font-bold"}`}>
                   {m.subject}
                 </span>
-                {m.attachment && <span className="text-[10px]">📎</span>}
+                {m.attachment && <span className="shrink-0 rounded border border-[#c9d8f5] px-1 text-[10px] text-[#6b7ba0]">附件</span>}
               </div>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className={`px-1.5 rounded-full text-[9px] ${TAG_STYLE[m.tag]}`}>{m.tag}</span>
@@ -159,7 +160,7 @@ export default function MailApp() {
 
               {att && (
                 <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#dbe6fb] bg-[#f3f7ff] px-3 py-2">
-                  <span className="text-xl">📎</span>
+                  <AppIcon id="folder" className="w-8 h-8 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium truncate">{att.name}</div>
                     <div className="text-[10px] text-[#8a97b8]">{att.size}</div>
@@ -211,7 +212,7 @@ export default function MailApp() {
           </div>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-[#8a97b8] gap-1">
-            <div className="text-3xl">✉️</div>
+            <AppIcon id="mail" className="w-14 h-14" />
             <div className="text-xs">選一封信來看</div>
           </div>
         )}

@@ -5,6 +5,7 @@ import SiteNav from "@/components/SiteNav";
 import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
 import NetField from "@/components/site/NetField";
+import Seeds from "@/components/site/Seeds";
 import HomeDesktop from "@/components/site/HomeDesktop";
 import { CHAPTERS } from "@/lib/site/course";
 
@@ -30,6 +31,7 @@ export default function Home() {
   return (
     <div className="site home flex-1 flex flex-col">
       <NetField tone="light" intro />
+      <Seeds />
       <SiteNav />
       <main className="relative">
         <PrintScan />

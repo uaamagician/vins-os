@@ -114,7 +114,7 @@ export default function Taskbar() {
               }}
               className="mt-1 w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-medium text-[#1d2b4d] border border-[#9db8ea] bg-gradient-to-b from-white to-[#e3ecfb] hover:brightness-95"
             >
-              🧭 重新看一次導覽
+              重新看一次導覽
             </button>
             <button
               onClick={shutdown}
@@ -178,7 +178,7 @@ export default function Taskbar() {
             title={`下一步(${hint.title}):${hint.hint}`}
             className="vins-fadein h-8 max-w-[300px] min-w-0 flex items-center gap-1.5 pl-2 pr-3 rounded-md bg-[#d9f3ff] border border-[#9fd6ef] text-[11.5px] text-[#174a63] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] hover:brightness-105"
           >
-            <span className="font-bold shrink-0">🧭 下一步</span>
+            <span className="font-bold shrink-0">下一步</span>
             <span className="truncate">{hint.hint}</span>
           </button>
         )}
@@ -190,7 +190,7 @@ export default function Taskbar() {
               title={`正在播放:${TRACKS.find((t) => t.id === musicCur)?.title ?? ""}`}
               className="text-sm leading-none animate-pulse"
             >
-              🎵
+              <AppIcon id="music" className="w-5 h-5" />
             </button>
           )}
           {shield && (
@@ -199,7 +199,7 @@ export default function Taskbar() {
               title={shield === "ok" ? "小盾防護:運作中" : shield === "off" ? "小盾防護:已關閉" : "小盾防護:偵測到異常!"}
               className={`text-sm leading-none ${shield === "bad" ? "animate-pulse" : ""}`}
             >
-              {shield === "ok" ? "🛡️" : shield === "off" ? "⚠️" : "🚨"}
+              <AppIcon id="antivirus" className={`w-5 h-5 ${shield === "off" ? "grayscale" : ""} ${shield === "bad" ? "hue-rotate-[140deg]" : ""}`} />
             </button>
           )}
           <span className="flex flex-col leading-[1.05] text-center">

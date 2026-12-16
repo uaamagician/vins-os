@@ -1,5 +1,6 @@
 "use client";
 
+import AppIcon from "../AppIcon";
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { activeThreats, avActive } from "@/lib/security";
@@ -49,7 +50,7 @@ export default function AntivirusApp() {
 
   function toggleRealtime() {
     setFlag({ av_realtime_off: on });
-    pushToast(on ? "即時防護已關閉。附件和檔案不會再被自動攔截。" : "即時防護已開啟。", on ? "warn" : "good");
+    pushToast(on ? "即時防護已關閉。附件和檔案不會再被自動攔截。" : "即時防護已開啟。", on ? "warn" : "good", "antivirus");
   }
 
   function startScan() {
@@ -73,12 +74,12 @@ export default function AntivirusApp() {
 
   function quarantine(id: "q_phish" | "q_helper") {
     setFlag({ [id]: true });
-    pushToast("已隔離,檔案不會再被執行。", "good");
+    pushToast("已隔離,檔案不會再被執行。", "good", "antivirus");
   }
 
   function clean() {
     setFlag({ infected: false });
-    pushToast("已清除背景外傳程序,並建議你修改所有密碼。", "good");
+    pushToast("已清除背景外傳程序,並建議你修改所有密碼。", "good", "antivirus");
   }
 
   const tabBtn = (id: Tab, label: string) => (
@@ -112,7 +113,7 @@ export default function AntivirusApp() {
         {tab === "home" && (
           <>
             <div className={`rounded-2xl p-5 text-white shadow-md bg-gradient-to-br ${hero.bg} flex items-center gap-4`}>
-              <div className="text-5xl">{infected ? "🚨" : on && issues === 0 ? "🛡️" : "⚠️"}</div>
+              <AppIcon id="antivirus" className={`w-16 h-16 shrink-0 ${infected ? "animate-pulse" : on && issues === 0 ? "" : "grayscale"}`} />
               <div>
                 <div className="text-lg font-bold">{hero.title}</div>
                 <div className="opacity-95">{hero.sub}</div>
@@ -185,7 +186,7 @@ export default function AntivirusApp() {
             {scanned &&
               threats.map((t) => (
                 <div key={t.id} className="rounded-2xl bg-white border border-[#f3c9c2] p-3 shadow-sm flex items-start gap-3">
-                  <div className="text-2xl">☣️</div>
+                  <AppIcon id="antivirus" className="w-8 h-8 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="font-bold">{t.file}</div>
                     <div className="text-[#c0392b]">{t.kind}</div>
@@ -202,7 +203,7 @@ export default function AntivirusApp() {
 
             {scanned && infected && (
               <div className="rounded-2xl bg-white border border-[#f3c9c2] p-3 shadow-sm flex items-start gap-3">
-                <div className="text-2xl">🕷️</div>
+                <AppIcon id="monitor" className="w-8 h-8 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="font-bold">背景外傳程序</div>
                   <div className="text-[#c0392b]">正在執行中</div>
@@ -228,7 +229,7 @@ export default function AntivirusApp() {
               vault.map((v) => (
                 <div key={v.file} className="flex items-center justify-between px-3 py-2.5 border-t border-[#eef7f1]">
                   <span>
-                    🔒 {v.file} <span className="text-[#c0392b]">· {v.kind}</span>
+                    {v.file} <span className="text-[#c0392b]">· {v.kind}</span>
                   </span>
                   <span className="text-[#8aa89a]">已無法執行</span>
                 </div>

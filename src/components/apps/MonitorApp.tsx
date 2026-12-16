@@ -73,14 +73,14 @@ export default function MonitorApp() {
 
   function endTask(p: Proc) {
     if (p.kind === "system") {
-      pushToast("這是系統程式,結束它電腦會當掉。", "warn");
+      pushToast("這是系統程式,結束它電腦會當掉。", "warn", "monitor");
       return;
     }
     if (p.kind === "app" && p.windowId) {
       closeWindow(p.windowId);
       return;
     }
-    pushToast(`${p.name} 結束後又自己啟動了。它可能設了開機自動執行,用防毒軟體隔離才有用。`, "bad");
+    pushToast(`${p.name} 結束後又自己啟動了。它可能設了開機自動執行,用防毒軟體隔離才有用。`, "bad", "monitor");
     if (hasApp(game, "antivirus")) openApp("antivirus");
   }
 

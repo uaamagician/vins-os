@@ -1,5 +1,6 @@
 "use client";
 
+import AppIcon from "../AppIcon";
 import { useDesktopStore } from "@/lib/store";
 
 export default function TrashApp() {
@@ -25,7 +26,7 @@ export default function TrashApp() {
       <div className="flex-1 overflow-y-auto p-3">
         {trashItems.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center gap-1 text-[#8a97b8]">
-            <div className="text-3xl">🗑️</div>
+            <AppIcon id="trash" className="w-14 h-14" />
             垃圾桶是空的
           </div>
         ) : (

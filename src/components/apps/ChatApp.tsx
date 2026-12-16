@@ -97,7 +97,7 @@ export default function ChatApp() {
     for (const fl of c.effect?.flags ?? []) flags[fl] = true;
     const risk = c.effect?.risk ? Math.max(0, Math.min(100, g.risk + c.effect.risk)) : g.risk;
     patchGame({ flags, risk });
-    if (c.effect?.risk && c.effect.risk < 0) pushToast(`跟${contact.name}聊完,心情好一點。(風險 ${c.effect.risk})`, "good");
+    if (c.effect?.risk && c.effect.risk < 0) pushToast(`跟${contact.name}聊完,心情好一點。(風險 ${c.effect.risk})`, "good", "chat");
   }
 
   return (

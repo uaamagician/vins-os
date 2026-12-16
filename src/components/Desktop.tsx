@@ -10,7 +10,8 @@ import ToastHost from "./ToastHost";
 import PhoneShell from "./PhoneShell";
 import { usePhone } from "@/lib/usePhone";
 import MusicEngine from "./MusicEngine";
-import KnowledgeNote from "./KnowledgeNote";
+import KnowledgeWatcher from "./KnowledgeWatcher";
+import QuestDone from "./QuestDone";
 import StoryGuideNote from "./StoryGuideNote";
 import OnboardingTour from "./OnboardingTour";
 import Corruption from "./effects/Corruption";
@@ -19,8 +20,6 @@ import ChapterCard from "./ChapterCard";
 import StartFlow, { type Stage } from "./StartFlow";
 import { useRef, useState } from "react";
 import Wallpaper from "./Wallpaper";
-import Seeds from "./effects/Seeds";
-import QuestCheer from "./effects/QuestCheer";
 import { THEMES, DEFAULT_PREFS } from "@/lib/prefs";
 import AppRenderer from "./AppRenderer";
 import ChatWatcher from "./ChatWatcher";
@@ -208,13 +207,9 @@ export default function Desktop() {
       {loaded && (
         <>
           <Wallpaper kind={prefs.wallpaper} custom={prefs.customWallpaper} risk={risk} infected={infected} />
-          <Seeds ash={infected || risk >= 70} count={phone ? 14 : 30} />
 
           {phone ? (
-            <>
-              <PhoneShell icons={icons} />
-              <KnowledgeNote watchOnly />
-            </>
+            <PhoneShell icons={icons} />
           ) : (
             <>
               {icons.map((id, i) => {
@@ -253,14 +248,14 @@ export default function Desktop() {
 
               <StickyNotes />
               <Taskbar />
-              <KnowledgeNote />
               <StoryGuideNote />
             </>
           )}
           {infected && stage === "play" && chapterSeen && <Corruption />}
           <OnboardingTour />
           {stage === "play" && <ChapterCard />}
-          {stage === "play" && <QuestCheer />}
+          {stage === "play" && <QuestDone />}
+          <KnowledgeWatcher />
           <MusicEngine />
           <ChatWatcher />
           <ToastHost />

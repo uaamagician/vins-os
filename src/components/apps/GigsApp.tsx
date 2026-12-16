@@ -74,7 +74,7 @@ export default function GigsApp() {
                     </div>
                     <div className="text-[#6b7ba0] truncate">
                       {g.client}
-                      {!isOpen && g.lock ? ` · 🔒 ${g.lock}` : ""}
+                      {!isOpen && g.lock ? ` · ${g.lock}` : ""}
                     </div>
                   </div>
                   <div className="shrink-0 font-bold">{g.reward > 0 ? `NT$${g.reward.toLocaleString()}` : ""}</div>
@@ -117,7 +117,7 @@ function GigDetail({ gig, onBack }: { gig: Gig; onBack: () => void }) {
       transactions: money > 0 ? [...cur.transactions, { label: `接案 · ${gig.title}`, detail: note, amount: money, at: new Date().getTime() }] : cur.transactions,
       unlockedApps: money > 0 && !cur.unlockedApps.includes("wallet") ? [...cur.unlockedApps, "wallet"] : cur.unlockedApps,
     });
-    useDesktopStore.getState().pushToast(money > 0 ? `「${gig.title}」結案,收到 NT$${money.toLocaleString()}。` : `「${gig.title}」結案。`, "info");
+    useDesktopStore.getState().pushToast(money > 0 ? `「${gig.title}」結案,收到 NT$${money.toLocaleString()}。` : `「${gig.title}」結案。`, "info", "gigs");
     setClosing(note);
   }
 

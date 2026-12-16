@@ -1,5 +1,6 @@
 "use client";
 
+import AppIcon from "../AppIcon";
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { KNOWLEDGE, type KnowledgeCard } from "@/lib/knowledge";
@@ -55,7 +56,7 @@ export default function KnowledgeApp() {
                 } ${ok ? "" : "opacity-60"}`}
               >
                 <div className="flex items-center gap-1.5 font-medium">
-                  <span>{ok ? "📘" : "🔒"}</span>
+                  <AppIcon id="knowledge" className={`w-6 h-6 shrink-0 ${ok ? "" : "grayscale opacity-50"}`} />
                   <span className="truncate">{ok ? c.title : "還沒學到"}</span>
                 </div>
                 <div className="mt-0.5 text-[10px] text-[#6b7ba0] truncate">{ok ? c.tag : "???"}</div>
@@ -95,7 +96,8 @@ export default function KnowledgeApp() {
             </article>
           ) : cur ? (
             <div className="rounded-2xl bg-white border border-[#e3ebfb] p-4 text-[#6b7ba0] leading-6">
-              🔒 這張知識卡還沒解鎖。
+              <AppIcon id="knowledge" className="block w-10 h-10 mb-1 grayscale opacity-50" />
+              這張知識卡還沒解鎖。
               <div className="mt-1 text-[#35466d]">線索:{cur.hint}</div>
             </div>
           ) : (

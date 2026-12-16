@@ -15,13 +15,6 @@ import AppRenderer from "./AppRenderer";
 import RiskMeter from "./RiskMeter";
 import { useStoryHint } from "./StoryGuideNote";
 
-// Where the last tapped icon sat, so its app can grow out of it.
-function aim(el: HTMLElement) {
-  const r = el.getBoundingClientRect();
-  document.documentElement.style.setProperty("--open-x", `${r.x + r.width / 2}px`);
-  document.documentElement.style.setProperty("--open-y", `${r.y + r.height / 2 - 28}px`);
-}
-
 // The same desktop, laid out the way a phone would: home pages you swipe through,
 // one app at a time filling the screen, and a bar at the bottom that never leaves.
 // Tapping the bar shows the open apps as cards; swiping it up goes home.
@@ -35,7 +28,7 @@ function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; to
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(waiting.current), []);
   return (
-    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); aim(e.currentTarget); clearTimeout(waiting.current); waiting.current = setTimeout(() => onOpen(id), tapDelay(id)); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
+    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); clearTimeout(waiting.current); waiting.current = setTimeout(() => onOpen(id), tapDelay(id)); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
       <span className="relative">
         <AppTile id={id} size={46} badge={badge} />
         {badge > 0 && (
@@ -158,7 +151,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
       <div className="phone-status h-7 shrink-0 flex items-center justify-between px-4 text-[12px] font-bold text-white bg-black/25 backdrop-blur-sm">
         <span className="tabular-nums">{time}</span>
         <span className="flex items-center gap-2">
-          {playing && <span aria-label="正在播放音樂">🎵</span>}
+          {playing && <span aria-label="正在播放音樂"><AppIcon id="music" className="w-4 h-4" /></span>}
           <RiskMeter risk={risk} className="w-10" />
           <span className="tabular-nums">NT${money.toLocaleString()}</span>
         </span>
@@ -246,7 +239,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
                 <section
                   aria-label={name}
                   inert={switching}
-                  className={`flex flex-col bg-[#f3f7ff] text-[#1d2b4d] select-text ${switching ? "absolute top-0 left-0 origin-top-left w-[151.5%] h-[151.5%] scale-[0.66]" : "flex-1 min-h-0 phone-open"}`}
+                  className={`flex flex-col bg-[#f3f7ff] text-[#1d2b4d] select-text ${switching ? "absolute top-0 left-0 origin-top-left w-[151.5%] h-[151.5%] scale-[0.66]" : "flex-1 min-h-0 vins-slide-in"}`}
                 >
                   <header className="h-11 shrink-0 grid grid-cols-[5rem_1fr_5rem] items-center t-title text-white">
                     <button onClick={() => { setGuide(false); goHome(); }} className="h-full text-left pl-3 text-[13px]">

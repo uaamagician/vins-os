@@ -1,5 +1,6 @@
 "use client";
 
+import AppIcon from "../AppIcon";
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { useContextMenu, type MenuItem } from "@/lib/contextMenu";
@@ -95,7 +96,7 @@ export default function FolderApp() {
     const flag = name === "帳號驗證.exe" ? "q_phish" : "q_helper";
     if (avActive(g)) {
       patchGame({ flags: { ...g.flags, [flag]: true } });
-      pushToast(`小盾防護攔截了 ${name},已移入隔離區。`, "warn");
+      pushToast(`小盾防護攔截了 ${name},已移入隔離區。`, "warn", "antivirus");
       setSelected(null);
       return;
     }
@@ -141,7 +142,7 @@ export default function FolderApp() {
               }`}
             >
               <span className="flex items-center gap-1.5">
-                <span>📁</span>
+                <AppIcon id="folder" className="w-5 h-5 shrink-0" />
                 {name}
               </span>
               <span className={folder === name ? "text-white/80" : "text-[#8a97b8]"}>{n}</span>
@@ -160,7 +161,7 @@ export default function FolderApp() {
         <div className="flex-1 overflow-y-auto p-3">
           {visible.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center gap-2 text-center text-[#6b7ba0]">
-              <div className="text-3xl">📂</div>
+              <AppIcon id="folder" className="w-14 h-14" />
               <div>這個資料夾目前是空的</div>
               {inTrash.length > 0 && (
                 <>

@@ -1,5 +1,6 @@
 "use client";
 
+import AppIcon from "../AppIcon";
 import { useState } from "react";
 import { useDesktopStore } from "@/lib/store";
 import { FILES, IMAGE_META } from "@/lib/files";
@@ -31,7 +32,7 @@ export default function ViewerApp() {
     setInfo(next);
     if (next && meta?.note && !game.flags.found_zip_pw) {
       patchGame({ flags: { ...game.flags, found_zip_pw: true } });
-      pushToast("照片的「備註」欄位裡藏著一串文字,記下來。", "good");
+      pushToast("照片的「備註」欄位裡藏著一串文字,記下來。", "good", "viewer");
     }
   }
 
@@ -41,7 +42,7 @@ export default function ViewerApp() {
   if (!current) {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-2 bg-[#f3f7ff] text-[#6b7ba0] text-xs">
-        <div className="text-4xl">🖼️</div>
+        <AppIcon id="viewer" className="w-14 h-14" />
         <div>沒有可以瀏覽的圖片</div>
         <div>圖片在「資料夾 → 圖片」裡</div>
       </div>

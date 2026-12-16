@@ -269,19 +269,19 @@ export default function TerminalApp() {
       if (patch) {
         patchGame(patch);
         if (patch.flags?.rangePracticeBypassed && !before.flags.rangePracticeBypassed) {
-          pushToast("找到一個繞過登入的輸入,知識庫新增了內容。", "good");
+          pushToast("找到一個繞過登入的輸入,知識庫新增了內容。", "good", "knowledge");
         } else if (
           (patch.flags?.northbayLeaked && !before.flags.northbayLeaked) ||
           (patch.flags?.pulseLeaked && !before.flags.pulseLeaked) ||
           (patch.flags?.reviewLeaked && !before.flags.reviewLeaked)
         ) {
-          pushToast("查詢洩漏了不該公開的資料。回案源看看下一步。", "warn");
+          pushToast("查詢洩漏了不該公開的資料。回案源看看下一步。", "warn", "gigs");
         } else if (patch.flags?.northbayIdorLeaked && !before.flags.northbayIdorLeaked) {
-          pushToast("查到了別人的訂單。知識庫新增了「IDOR」的內容。", "warn");
+          pushToast("查到了別人的訂單。知識庫新增了「IDOR」的內容。", "warn", "knowledge");
         } else if (patch.flags?.northbayXssStored && !before.flags.northbayXssStored) {
-          pushToast("評論裡的標籤被原封不動存起來了。知識庫新增了「儲存型 XSS」的內容。", "warn");
+          pushToast("評論裡的標籤被原封不動存起來了。知識庫新增了「儲存型 XSS」的內容。", "warn", "knowledge");
         } else if (patch.flags?.lib_search && !before.flags.lib_search) {
-          pushToast("完成第一次資料庫查詢。", "good");
+          pushToast("完成第一次資料庫查詢。", "good", "terminal");
         }
       }
       return;

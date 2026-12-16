@@ -34,7 +34,7 @@ export default function StoreApp() {
   function install(c: CatalogItem) {
     if (c.soon || installed(c) || progress[c.id] !== undefined) return;
     if (c.price > game.money) {
-      pushToast(`餘額不足:需要 NT$${c.price},目前只有 NT$${game.money}。`, "warn");
+      pushToast(`餘額不足:需要 NT$${c.price},目前只有 NT$${game.money}。`, "warn", "store");
       return;
     }
     progRef.current[c.id] = 0;
@@ -70,7 +70,7 @@ export default function StoreApp() {
       ];
     }
     useDesktopStore.getState().patchGame(patch);
-    pushToast(`「${c.name}」安裝完成,已加入桌面與開始選單。`, "good");
+    pushToast(`「${c.name}」安裝完成,已加入桌面與開始選單。`, "good", "store");
   }
 
   function actionButton(c: CatalogItem, big = false) {
