@@ -6,7 +6,7 @@ import { KNOWLEDGE, unlockedCards } from "@/lib/knowledge";
 
 // 桌面右側的小便利貼:顯示知識庫收集進度和最近學到的一張。
 // 同時負責偵測新解鎖的知識卡,跳出提示。
-export default function KnowledgeNote() {
+export default function KnowledgeNote({ watchOnly = false }: { watchOnly?: boolean }) {
   const game = useDesktopStore((s) => s.game);
   const loaded = useDesktopStore((s) => s.loaded);
   const openApp = useDesktopStore((s) => s.openApp);
@@ -28,11 +28,11 @@ export default function KnowledgeNote() {
     flags.kn_init = true;
     patchGame({ flags });
     if (!silent) {
-      pushToast(fresh.length === 1 ? `學到新知識:「${fresh[0].title}」(知識庫)` : `知識庫新增了 ${fresh.length} 張知識卡`, "good");
+      pushToast(fresh.length === 1 ? `學到新知識:「${fresh[0].title}」(知識庫)` : `知識庫新增了 ${fresh.length} 張知識卡`, "good", "knowledge");
     }
   }, [game.flags, loaded, patchGame, pushToast]);
 
-  if (!loaded) return null;
+  if (!loaded || watchOnly) return null;
 
   return (
     <button

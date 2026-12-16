@@ -74,7 +74,7 @@ export default function DesktopIcon({
       onContextMenu={(e) => useContextMenu.getState().openMenu(e, iconMenu(appId))}
       aria-label={meta.label}
       aria-pressed={selected}
-      className={`vins-fadein absolute flex flex-col items-center gap-1.5 w-20 p-2 rounded-md cursor-default select-none outline-none touch-none ${
+      className={`vins-fadein absolute flex flex-col items-center gap-1.5 w-24 p-1.5 rounded-md cursor-default select-none outline-none touch-none ${
         selected ? "bg-[#2f7bff]/45 ring-1 ring-[#bfe4ff]" : "hover:bg-white/20 focus:bg-[#2f6fd8]/40"
       }`}
     >
@@ -86,7 +86,7 @@ export default function DesktopIcon({
           </span>
         )}
       </span>
-      <span className="text-xs text-white text-center px-1.5 py-0.5 rounded [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
+      <span className="text-xs text-white text-center whitespace-nowrap px-1 py-0.5 rounded [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]">
         {meta.label}
       </span>
     </button>

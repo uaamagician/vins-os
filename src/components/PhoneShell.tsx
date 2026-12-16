@@ -15,6 +15,13 @@ import AppRenderer from "./AppRenderer";
 import RiskMeter from "./RiskMeter";
 import { useStoryHint } from "./StoryGuideNote";
 
+// Where the last tapped icon sat, so its app can grow out of it.
+function aim(el: HTMLElement) {
+  const r = el.getBoundingClientRect();
+  document.documentElement.style.setProperty("--open-x", `${r.x + r.width / 2}px`);
+  document.documentElement.style.setProperty("--open-y", `${r.y + r.height / 2 - 28}px`);
+}
+
 // The same desktop, laid out the way a phone would: home pages you swipe through,
 // one app at a time filling the screen, and a bar at the bottom that never leaves.
 // Tapping the bar shows the open apps as cards; swiping it up goes home.
@@ -28,7 +35,7 @@ function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; to
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(waiting.current), []);
   return (
-    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); clearTimeout(waiting.current); waiting.current = setTimeout(() => onOpen(id), tapDelay(id)); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
+    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); aim(e.currentTarget); clearTimeout(waiting.current); waiting.current = setTimeout(() => onOpen(id), tapDelay(id)); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
       <span className="relative">
         <AppTile id={id} size={46} badge={badge} />
         {badge > 0 && (
@@ -87,14 +94,6 @@ function Pager({ ids, onOpen, onSwipeUp, tour = false, className = "", children 
       </div>
     </motion.div>
   );
-}
-
-function PhoneAlert() {
-  const toast = useDesktopStore((s) => s.toasts.at(-1));
-  const dismiss = useDesktopStore((s) => s.dismissToast);
-  return toast ? (
-    <button role="status" onClick={() => dismiss(toast.id)} className="mx-2 truncate text-xs">{toast.text}</button>
-  ) : null;
 }
 
 export default function PhoneShell({ icons }: { icons: AppId[] }) {
@@ -158,7 +157,6 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
     <div className="absolute inset-0 z-[5] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none">
       <div className="phone-status h-7 shrink-0 flex items-center justify-between px-4 text-[12px] font-bold text-white bg-black/25 backdrop-blur-sm">
         <span className="tabular-nums">{time}</span>
-        <PhoneAlert />
         <span className="flex items-center gap-2">
           {playing && <span aria-label="正在播放音樂">🎵</span>}
           <RiskMeter risk={risk} className="w-10" />
@@ -248,7 +246,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
                 <section
                   aria-label={name}
                   inert={switching}
-                  className={`flex flex-col bg-[#f3f7ff] text-[#1d2b4d] select-text ${switching ? "absolute top-0 left-0 origin-top-left w-[151.5%] h-[151.5%] scale-[0.66]" : "flex-1 min-h-0 vins-slide-in"}`}
+                  className={`flex flex-col bg-[#f3f7ff] text-[#1d2b4d] select-text ${switching ? "absolute top-0 left-0 origin-top-left w-[151.5%] h-[151.5%] scale-[0.66]" : "flex-1 min-h-0 phone-open"}`}
                 >
                   <header className="h-11 shrink-0 grid grid-cols-[5rem_1fr_5rem] items-center t-title text-white">
                     <button onClick={() => { setGuide(false); goHome(); }} className="h-full text-left pl-3 text-[13px]">
@@ -292,6 +290,12 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
           );
         })}
       </div>
+
+      {switching && windows.length > 1 && (
+        <button onClick={() => windows.forEach((w) => closeWindow(w.id))} className="absolute z-20 left-1/2 -translate-x-1/2 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] h-10 px-5 rounded-full bg-white/90 text-[#13306b] text-sm font-bold shadow-lg active:scale-95">
+          全部關閉
+        </button>
+      )}
 
       <nav aria-label="遊戲操作" className="phone-dock relative z-30 h-12 shrink-0 grid grid-cols-3 text-sm font-bold text-white bg-[#112749]/95">
         <button onClick={() => { setDrawer(false); setGuide(false); goHome(); }}>主畫面</button>

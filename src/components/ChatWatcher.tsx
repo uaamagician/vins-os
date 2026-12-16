@@ -25,7 +25,7 @@ export default function ChatWatcher() {
     const who = CONTACTS.find((c) => c.id === m.contact)!.name;
     const line = m.text.split("\n")[0];
     setTimeout(
-      () => useDesktopStore.getState().pushToast(`${who}:${line.length > 28 ? `${line.slice(0, 28)}…` : line}`, "info"),
+      () => useDesktopStore.getState().pushToast(`${who}:${line.length > 28 ? `${line.slice(0, 28)}…` : line}`, "info", "chat"),
       600
     );
   }, [game, chatOpen]);

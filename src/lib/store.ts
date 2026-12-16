@@ -45,6 +45,7 @@ export interface Toast {
   id: number;
   text: string;
   kind: "info" | "good" | "warn" | "bad";
+  app?: AppId; // where tapping the notification goes
 }
 
 interface DesktopStore {
@@ -55,7 +56,7 @@ interface DesktopStore {
   iconPositions: Partial<Record<AppId, { x: number; y: number }>>;
   appArgs: Partial<Record<AppId, string>>;
   toasts: Toast[];
-  pushToast: (text: string, kind?: Toast["kind"]) => void;
+  pushToast: (text: string, kind?: Toast["kind"], app?: AppId) => void;
   dismissToast: (id: number) => void;
   tourOpen: boolean;
   setTourOpen: (v: boolean) => void;
@@ -95,8 +96,8 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
   iconPositions: {},
   appArgs: {},
   toasts: [],
-  pushToast: (text, kind = "info") =>
-    set((s) => ({ toasts: [...s.toasts.slice(-3), { id: toastSeq++, text, kind }] })),
+  pushToast: (text, kind = "info", app) =>
+    set((s) => ({ toasts: [...s.toasts.slice(-3), { id: toastSeq++, text, kind, app }] })),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   tourOpen: false,
   setTourOpen: (v) => set({ tourOpen: v }),
@@ -143,16 +144,18 @@ export const useDesktopStore = create<DesktopStore>((set, get) => ({
       }));
       return;
     }
-    const offset = get().windows.length * 24;
+    // open in the middle, each new one a step further down, so the icons stay in view
+    const offset = (get().windows.length % 6) * 28;
+    const size = DEFAULT_SIZE[appId] ?? { width: 600, height: 430 };
     const id = `${appId}-${Date.now()}`;
     const newWin: WindowState = {
       id,
       appId,
       title: appId,
-      x: Math.min(80 + offset, Math.max(0, window.innerWidth - (DEFAULT_SIZE[appId]?.width ?? 600))),
-      y: 60 + offset,
-      width: Math.min(DEFAULT_SIZE[appId]?.width ?? 600, window.innerWidth - 40),
-      height: Math.min(DEFAULT_SIZE[appId]?.height ?? 430, window.innerHeight - 90),
+      x: Math.max(0, Math.round((window.innerWidth - size.width) / 2) + offset),
+      y: Math.max(24, Math.round((window.innerHeight - TASKBAR_H - size.height) / 2) - 40 + offset),
+      width: Math.min(size.width, window.innerWidth - 40),
+      height: Math.min(size.height, window.innerHeight - 90),
       zIndex: ++zCounter,
       minimized: false,
     };

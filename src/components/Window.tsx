@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { WindowState, APP_META } from "@/lib/types";
 import { TASKBAR_H, useDesktopStore } from "@/lib/store";
@@ -46,6 +46,14 @@ export default function Window({
   );
   const drag = useRef<{ id: number; dir?: Dir; mx: number; my: number; rect: WindowState } | null>(null);
 
+  // a window grows out of its desktop icon
+  const [from] = useState(() => {
+    const icon = document.querySelector(`[data-tour="icon-${win.appId}"]`)?.getBoundingClientRect();
+    return icon
+      ? { opacity: 0, scale: 0.12, x: icon.x + icon.width / 2 - (win.x + win.width / 2), y: icon.y + icon.height / 2 - (win.y + win.height / 2) }
+      : { opacity: 0, scale: 0.92, x: 0, y: 0 };
+  });
+
   if (win.minimized && !slot) return null;
 
   const meta = APP_META[win.appId];
@@ -75,10 +83,10 @@ export default function Window({
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.92 }}
+      initial={from}
       animate={slot ? { opacity: 1, ...slot } : { opacity: 1, x: 0, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
+      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
       onPointerMove={update}
       onLostPointerCapture={(e) => { if (drag.current?.id === e.pointerId) drag.current = null; }}
       onPointerDown={() => !slot && !isTop && focusWindow(win.id)}

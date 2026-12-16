@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDesktopStore } from "@/lib/store";
+import { usePhone } from "@/lib/usePhone";
+import { activeQuest } from "@/lib/quest";
 import { gigFiles } from "@/lib/gigs";
 import { runPipeline, TEXT_TOOLS } from "@/lib/term/text";
 import TermLine, { PROMPT } from "@/components/TermLine";
@@ -346,6 +348,20 @@ export default function TerminalApp() {
     inputRef.current?.focus();
   }
 
+  const phone = usePhone();
+  // the command the current task already spells out, so it needn't be retyped on a phone
+  const quest = useDesktopStore((s) => activeQuest(s.game)?.step);
+  const taskCommand = quest?.app === "terminal" ? quest.note.match(/curl [^,，。]+/)?.[0] : undefined;
+  // a phone keyboard hides these behind two layers, and curl and SQL need them
+  function type(text: string) {
+    const el = inputRef.current;
+    if (!el) return;
+    const from = el.selectionStart ?? input.length;
+    const to = el.selectionEnd ?? from;
+    setInput(input.slice(0, from) + text + input.slice(to));
+    requestAnimationFrame(() => el.setSelectionRange(from + text.length, from + text.length));
+  }
+
   function handleKey(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") {
       run(input);
@@ -395,6 +411,35 @@ export default function TerminalApp() {
               {active.desc}　<span className="text-[#5a6074]">Tab 或點一下補完 · ↑↓ 切換</span>
             </div>
           )}
+        </div>
+      )}
+      {phone && (
+        <div className="shrink-0 border-t border-[#2a2e38] bg-[#151922]" onClick={(e) => e.stopPropagation()}>
+          <div className="flex gap-1.5 overflow-x-auto px-2 py-1.5 [scrollbar-width:none]">
+            {taskCommand && (
+              <button onClick={() => { setInput(taskCommand); inputRef.current?.focus(); }} className="h-9 shrink-0 rounded-lg border border-[#ffd34e] bg-[#4a3b0c] px-3 font-bold text-[#ffe28a]">
+                填入任務指令
+              </button>
+            )}
+            {["help", "ls", "cat scope.txt", "clear"].map((c) => (
+              <button key={c} onClick={() => run(c)} className="h-9 shrink-0 rounded-lg border border-[#2b6f55] bg-[#14372b] px-3 text-[#8ff0c4]">
+                {c}
+              </button>
+            ))}
+            {history.length > 0 && (
+              <button onClick={() => { setInput(history[history.length - 1]); inputRef.current?.focus(); }} className="h-9 shrink-0 rounded-lg border border-[#3a3f4b] px-3 text-[#aab0c0]">
+                ↑ 上一個
+              </button>
+            )}
+          </div>
+          <div className="flex gap-1 overflow-x-auto px-2 pb-1.5 [scrollbar-width:none]">
+            {["'", '"', "-", "/", ":", ".", "=", "&", "|", "#", "?", "<", ">"].map((k) => (
+              // keep the keyboard up while tapping a symbol
+              <button key={k} aria-label={`輸入 ${k}`} onPointerDown={(e) => e.preventDefault()} onClick={() => type(k)} className="h-9 min-w-9 shrink-0 rounded-lg bg-[#262b36] text-base text-white active:bg-[#2b6f55]">
+                {k}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <div className="flex items-center border-t border-[#2a2e38] px-3 py-2">
