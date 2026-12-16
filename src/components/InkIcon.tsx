@@ -16,6 +16,14 @@ export function isInkIcon(id: AppId): id is InkId {
   return Object.hasOwn(timing, id);
 }
 
+// A finger can't hover, so on a phone the tap plays the icon and the app waits
+// for it. Long animations are sped up there to keep that wait short.
+const PHONE_MAX = 700;
+export function tapDelay(id: AppId) {
+  if (!isInkIcon(id) || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  return Math.min(PHONE_MAX, timing[id][0] * timing[id][1]);
+}
+
 export default function InkIcon({ id, className, style, badge = 0, opened = false }: {
   id: InkId; className?: string; style?: React.CSSProperties; badge?: number; opened?: boolean;
 }) {
@@ -45,7 +53,7 @@ export default function InkIcon({ id, className, style, badge = 0, opened = fals
       sheet.style.visibility = "visible";
       animation = sheet.animate(
         [{backgroundPositionX:"0%"}, {backgroundPositionX:`${100 * count / (count - 1)}%`}],
-        {duration:count * delay, easing:`steps(${count}, end)`},
+        {duration:node.closest(".phone") ? Math.min(PHONE_MAX, count * delay) : count * delay, easing:`steps(${count}, end)`},
       );
       animation.onfinish = () => {
         still.style.opacity = "";

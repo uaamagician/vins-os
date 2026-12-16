@@ -9,6 +9,7 @@ import { visibleMails } from "@/lib/story";
 import { unreadChat } from "@/lib/chat";
 import { useMusic } from "@/lib/music";
 import AppIcon from "./AppIcon";
+import { tapDelay } from "./InkIcon";
 import AppTile from "./AppTile";
 import AppRenderer from "./AppRenderer";
 import RiskMeter from "./RiskMeter";
@@ -24,8 +25,10 @@ const PER_PAGE = 9; // three rows of three, so a new player already has two page
 
 function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; tour: boolean }) {
   const badge = useDesktopStore((s) => (id === "chat" ? unreadChat(s.game).length : id === "mail" ? visibleMails(s.game).filter(m => !s.game.readMail.includes(m.id)).length : 0));
+  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(waiting.current), []);
   return (
-    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); onOpen(id); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
+    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); clearTimeout(waiting.current); waiting.current = setTimeout(() => onOpen(id), tapDelay(id)); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
       <span className="relative">
         <AppTile id={id} size={46} badge={badge} />
         {badge > 0 && (
