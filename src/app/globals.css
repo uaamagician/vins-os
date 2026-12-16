@@ -430,7 +430,10 @@ body {
 .phone-home { background:linear-gradient(#162f5944,#17356512 46%,#0d264e88); }
 .phone-home.hidden { display:none; }
 .phone-grid button { width:100%; }
-.phone-dock button:active { background:#ffffff26; }
+.phone-dock .dock-key { height:44px; display:grid; place-items:center; border-radius:999px; transition:background-color .15s, scale .15s; }
+.phone-dock .dock-key:active { background:#ffffff26; scale:.92; }
+.phone-dock .dock-key[aria-current] { background:#ffffff1f; }
+.phone-dock svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .phone-hint button { min-height:42px; }
 .phone-app { overscroll-behavior:contain; overflow-wrap:anywhere; }
 .phone-app:is([data-app=chat],[data-app=mail],[data-app=knowledge],[data-app=notes],[data-app=folder]) :is(.text-xs,.text-\[12px\],.text-\[13px\]) { font-size:14px; line-height:1.55; }
@@ -483,7 +486,8 @@ body {
   .phone-grid .grid { grid-template-rows:repeat(3,4.35rem); row-gap:0; }
   .phone-grid button > span:first-child { zoom:.86; }
   .phone-status { height:22px; }
-  .phone-dock { height:40px; }
+  .phone-dock { height:44px; }
+  .phone-dock .dock-key { height:36px; }
   .phone-app[data-app=browser] > div > div:first-child { overflow-x:auto; flex-shrink:0; }
   .phone-app[data-app=chat] header { padding-block:2px; }
 }

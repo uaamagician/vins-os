@@ -196,7 +196,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
             animate={{ y: 0 }}
             exit={{ y: "110%" }}
             transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="absolute inset-x-0 bottom-[calc(3rem+env(safe-area-inset-bottom))] max-h-[75%] overflow-y-auto z-20 rounded-t-[28px] bg-[#0d1f4d]/85 backdrop-blur-2xl border-t border-white/30"
+            className="absolute inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-h-[75%] overflow-y-auto z-20 rounded-t-[28px] bg-[#0d1f4d]/85 backdrop-blur-2xl border-t border-white/30"
           >
             {/* drag the grip down to put the sheet away */}
             <motion.button onPanEnd={(_, info) => info.offset.y > 30 && setDrawer(false)} onClick={() => setDrawer(false)} aria-label="收起" className="block w-full touch-none pt-2.5 pb-3">
@@ -292,25 +292,36 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
       </div>
 
       {switching && windows.length > 1 && (
-        <button onClick={() => windows.forEach((w) => closeWindow(w.id))} className="absolute z-20 left-1/2 -translate-x-1/2 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] h-10 px-5 rounded-full bg-white/90 text-[#13306b] text-sm font-bold shadow-lg active:scale-95">
+        <button onClick={() => windows.forEach((w) => closeWindow(w.id))} className="absolute z-20 left-1/2 -translate-x-1/2 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] h-10 px-5 rounded-full bg-white/90 text-[#13306b] text-sm font-bold shadow-lg active:scale-95">
           全部關閉
         </button>
       )}
 
-      <nav aria-label="遊戲操作" className="phone-dock relative z-30 h-12 shrink-0 grid grid-cols-3 text-sm font-bold text-white bg-[#112749]/95">
-        <button onClick={() => { setDrawer(false); setGuide(false); goHome(); }}>主畫面</button>
+      {/* pictures only: home, the bar that switches apps, and the task list */}
+      <nav aria-label="遊戲操作" className="phone-dock relative z-30 h-14 shrink-0 grid grid-cols-[1fr_1.4fr_1fr] items-center px-3 text-white bg-[#0f2347]/90 backdrop-blur-xl border-t border-white/15">
+        <button aria-label="主畫面" aria-current={!active && !switching ? "page" : undefined} onClick={() => { setDrawer(false); setGuide(false); goHome(); }} className="dock-key">
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M4 11 12 4l8 7v8a1.5 1.5 0 0 1-1.500 1.500H15v-6H9v6H5.500A1.500 1.500 0 0 1 4 19Z" /></svg>
+        </button>
         <motion.button
           onPointerDownCapture={() => (barSwiped.current = false)}
           onPanStart={() => (barSwiped.current = true)}
           onPanEnd={(_, info) => info.offset.y < -20 && pullBar()}
           onClick={() => !barSwiped.current && tapBar()}
           aria-label="切換 app"
-          className="flex flex-col gap-1 items-center justify-center touch-none"
+          aria-pressed={switching}
+          className="dock-key touch-none"
         >
-          <span className="block h-1 w-12 rounded-full bg-white/80" />
-          切換程式 {windows.length || ""}
+          <span className="relative block h-1.5 w-24 rounded-full bg-white shadow-[0_0_10px_rgba(143,230,255,0.55)]">
+            {windows.length > 0 && (
+              <span aria-label={`開著 ${windows.length} 個`} className="absolute -top-3.5 -right-3 min-w-5 h-5 px-1 rounded-full bg-[#4fd8ff] text-[#0b1c3d] text-[11px] font-bold leading-5 text-center">
+                {windows.length}
+              </span>
+            )}
+          </span>
         </motion.button>
-        <button onClick={() => { setGuide(false); open("notes"); }}>任務清單</button>
+        <button aria-label="任務清單" aria-current={active?.appId === "notes" && !switching ? "page" : undefined} onClick={() => { setGuide(false); open("notes"); }} className="dock-key">
+          <svg viewBox="0 0 24 24" aria-hidden><path d="m3.500 6.500 1.800 1.800 3-3.300M3.500 16.500l1.800 1.800 3-3.300M12 7h8.500M12 17h8.500" /></svg>
+        </button>
       </nav>
     </div>
   );
