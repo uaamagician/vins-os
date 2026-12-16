@@ -9,6 +9,7 @@ const timing = {
   mail: [11,120], chat: [8,130], assistant: [5,140], terminal: [2,270],
   browser: [11,120], trash: [12,70], folder: [7,110], notes: [6,150],
   store: [6,100], settings: [3,90],
+  gigs: [7,140], knowledge: [7,140],
 } as const;
 export type InkId = keyof typeof timing;
 export function isInkIcon(id: AppId): id is InkId {
