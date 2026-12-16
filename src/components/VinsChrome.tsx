@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 // VINS_OS's own window chrome, shared by every window-like surface so the
 // desktop, dialogs, the tour, the opening scene and the public pages all
 // speak one language: the three window controls live together in one capsule
@@ -65,28 +67,16 @@ export function WinControls({ onMin, onMax, onClose, maximized, closeOnly, decor
   );
 }
 
-// The VINS_OS mark: the desktop itself in a badge — sky, the grass hill, and
-// a "V" with the blinking underscore from the name.
 export function VinsMark({ className = "w-6 h-6" }: { className?: string }) {
-  // Fixed ids: every copy defines the same two gradients, so sharing is safe
-  // and the mark stays usable from server-rendered pages.
-  const id = "vins-mark";
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8fd0ff" />
-          <stop offset="1" stopColor="#3d8bf2" />
-        </linearGradient>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7fd66a" />
-          <stop offset="1" stopColor="#2f8f34" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="30" height="30" rx="8" fill={`url(#${id}s)`} stroke="#ffffff" strokeOpacity=".85" strokeWidth="1.5" />
-      <path d="M1.8 22.5C8 17.5 15 17 30.2 21.5V23a7.2 7.2 0 0 1-7.2 7.2H9A7.2 7.2 0 0 1 1.8 23z" fill={`url(#${id}g)`} />
-      <path d="m8.5 7.5 6 13.5 6-13.5" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="21.5" y="18.5" width="5" height="2.6" rx="1" fill="#fff" />
-    </svg>
+    <Image
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/vins-wave.webp`}
+      width={256}
+      height={256}
+      alt=""
+      unoptimized
+      draggable={false}
+      className={`shrink-0 ${className}`}
+    />
   );
 }
