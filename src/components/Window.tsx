@@ -115,7 +115,7 @@ export default function Window({
         }`}
       >
         <span className="text-xs font-bold text-white flex items-center gap-2 [text-shadow:0_1px_1px_rgba(0,30,90,0.6)]">
-          <AppIcon id={win.appId} className="w-4 h-4 text-white" />
+          <AppIcon opened id={win.appId} className="w-4 h-4 text-white" />
           <span>{meta.label}</span>
         </span>
         <WinControls

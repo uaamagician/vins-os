@@ -8,6 +8,7 @@ import { APP_META, type AppId } from "@/lib/types";
 import { visibleMails } from "@/lib/story";
 import { unreadChat } from "@/lib/chat";
 import { useMusic } from "@/lib/music";
+import AppIcon from "./AppIcon";
 import AppTile from "./AppTile";
 import AppRenderer from "./AppRenderer";
 import RiskMeter from "./RiskMeter";
@@ -26,7 +27,7 @@ function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; to
   return (
     <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); onOpen(id); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
       <span className="relative">
-        <AppTile id={id} size={46} />
+        <AppTile id={id} size={46} badge={badge} />
         {badge > 0 && (
           <span className="absolute -top-1 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-[#e5532d] border-2 border-white text-white text-[10px] font-bold leading-4 text-center">
             {badge}
@@ -250,7 +251,10 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
                     <button onClick={() => { setGuide(false); goHome(); }} className="h-full text-left pl-3 text-[13px]">
                       ‹ 主畫面
                     </button>
-                    <span className="text-center text-sm font-bold truncate">{name}</span>
+                    <span className="flex items-center justify-center gap-2 text-sm font-bold">
+                      <AppIcon id={w.appId} className="w-6 h-6 shrink-0" opened={!switching && w.id === active?.id} />
+                      <span className="truncate">{name}</span>
+                    </span>
                     <button onClick={() => closeWindow(w.id)} className="h-full text-sm">關閉</button>
                   </header>
                   {hint && (

@@ -1,3 +1,6 @@
+"use client";
+
+import InkIcon, { isInkIcon } from "./InkIcon";
 import { useId } from "react";
 import { AppId } from "@/lib/types";
 
@@ -282,8 +285,9 @@ const ICONS: Record<AppId, Draw> = {
   ),
 };
 
-export default function AppIcon({ id, className, style }: { id: AppId; className?: string; style?: React.CSSProperties }) {
+export default function AppIcon({ id, className, style, badge, opened }: { id: AppId; badge?: number; opened?: boolean; className?: string; style?: React.CSSProperties }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  if (isInkIcon(id)) return <InkIcon id={id} className={className} style={style} badge={badge} opened={opened} />;
   return (
     <svg viewBox="0 0 48 48" className={className} style={style} aria-hidden>
       {ICONS[id]((name) => `i${uid}${name}`)}

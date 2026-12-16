@@ -3,7 +3,7 @@
 export function iconBurst(button: HTMLElement) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !button.animate)
     return;
-  const icon = button.querySelector("svg");
+  const icon = button.querySelector<HTMLImageElement | SVGSVGElement>("[data-ink] img, svg");
   if (!icon) return;
   const box = icon.getBoundingClientRect();
   const layer = document.createElement("div");
@@ -25,12 +25,6 @@ export function iconBurst(button: HTMLElement) {
     layer.remove();
     return;
   }
-  const source = icon.cloneNode(true) as SVGSVGElement;
-  source.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  source.setAttribute("width", "96");
-  source.setAttribute("height", "96");
-  source.removeAttribute("class");
-  source.removeAttribute("style");
   const pic = new Image();
   pic.onload = () => {
     if (!layer.isConnected) return;
@@ -65,8 +59,18 @@ export function iconBurst(button: HTMLElement) {
       );
     }
   };
-  pic.src =
-    "data:image/svg+xml;charset=utf-8," +
-    encodeURIComponent(new XMLSerializer().serializeToString(source));
+  if (icon instanceof HTMLImageElement) {
+    pic.src = icon.src;
+  } else {
+    const source = icon.cloneNode(true) as SVGSVGElement;
+    source.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    source.setAttribute("width", "96");
+    source.setAttribute("height", "96");
+    source.removeAttribute("class");
+    source.removeAttribute("style");
+    pic.src =
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(new XMLSerializer().serializeToString(source));
+  }
   setTimeout(() => layer.remove(), 600);
 }

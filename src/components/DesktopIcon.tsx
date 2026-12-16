@@ -6,6 +6,7 @@ import { AppId, APP_META } from "@/lib/types";
 import { useDesktopStore } from "@/lib/store";
 import { ICON_SIZES } from "@/lib/prefs";
 import AppTile from "./AppTile";
+import { visibleMails } from "@/lib/story";
 import { unreadChat } from "@/lib/chat";
 import { useContextMenu } from "@/lib/contextMenu";
 import { iconMenu } from "@/lib/menus";
@@ -29,7 +30,7 @@ export default function DesktopIcon({
 }) {
   const meta = APP_META[appId];
   const iconSize = useDesktopStore((s) => s.prefs.iconSize);
-  const badge = useDesktopStore((s) => (appId === "chat" ? unreadChat(s.game).length : 0));
+  const badge = useDesktopStore((s) => (appId === "chat" ? unreadChat(s.game).length : appId === "mail" ? visibleMails(s.game).filter(m => !s.game.readMail.includes(m.id)).length : 0));
   const px = ICON_SIZES.find((s) => s.id === iconSize)?.px ?? 48;
   const drag = useRef<{
     startX: number;
@@ -78,7 +79,7 @@ export default function DesktopIcon({
       }`}
     >
       <span className="relative">
-        <AppTile id={appId} size={px} />
+        <AppTile id={appId} size={px} badge={badge} />
         {badge > 0 && (
           <span className="absolute -top-1 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-[#e5532d] border-2 border-white text-white text-[10px] font-bold leading-4 text-center shadow">
             {badge}
