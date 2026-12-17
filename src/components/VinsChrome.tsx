@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 // VINS_OS's own window chrome, shared by every window-like surface so the
 // desktop, dialogs, the tour, the opening scene and the public pages all
 // speak one language: the three window controls live together in one capsule
@@ -65,9 +67,16 @@ export function WinControls({ onMin, onMax, onClose, maximized, closeOnly, decor
   );
 }
 
-// The VINS_OS mark: a white "V" riding blue waves, in a rounded badge.
-const MARK_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/brand/vins-logo.webp`;
 export function VinsMark({ className = "w-6 h-6" }: { className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={MARK_SRC} alt="" aria-hidden width={256} height={256} draggable={false} className={`${className} object-contain select-none`} />;
+  return (
+    <Image
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/vins-wave.webp`}
+      width={256}
+      height={256}
+      alt=""
+      unoptimized
+      draggable={false}
+      className={`shrink-0 ${className}`}
+    />
+  );
 }
