@@ -1,19 +1,18 @@
 https://uaamagician.github.io/vins-os/
 
 # VINS_OS
-
-模擬桌面的互動敘事遊戲(課程作業)。玩家登入後操作一個模擬的電腦桌面——郵件、瀏覽器、備忘錄、終端機、AI 助手、資料夾、垃圾桶、錢包——透過這些應用程式的互動推進劇情。
-
+厲害了
+明天考機率喔喔喔喔喔喔喔
 ## 開發
 
 ```bash
 npm install
 npm run dev
 ```
-
+拜託老師給我高分
 需要在專案根目錄建立 `.env.local`(參考 `.env.example`),填入 Firebase 專案的 Web SDK 設定。
 
-## 技術棧
+## 技術棧啊吧啊吧啊吧啊吧
 
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - Firebase Authentication(匿名登入)+ Firestore(存檔)
@@ -29,11 +28,9 @@ npm run dev
 - `functions/` AI 助手用的 Cloud Function(`assistantChat`),呼叫 Gemini API
 
 ## AI 助手(Gemini)部署
+    不搞了老子不會用
 
-1. 專案需升級到 Firebase Blaze 方案(Cloud Functions 必要條件,需自行在 Firebase Console 操作)。
-2. 設定密鑰:在 `functions/` 目錄下執行 `firebase functions:secrets:set GEMINI_API_KEY`。
-3. 部署:`firebase deploy --only functions`。
-4. 部署前(或帳單被停用時),前端會呼叫失敗並自動 fallback 成內建罐頭回覆,遊戲仍可正常遊玩。
+誒不是他一直做不了有問題4. 部署前(或帳單被停用時),前端會呼叫失敗並自動 fallback 成內建罐頭回覆,遊戲仍可正常遊玩。
 5. 如果 AI 助手曾經正常、後來突然都回罐頭台詞,先檢查 Firebase Console → 用量與帳單,
    Blaze 方案的帳單有可能被停用(可能原因:信用卡過期、達到預算警示自動停用等),
    重新啟用帳單後 Cloud Function 會自動恢復,不需要重新部署。
