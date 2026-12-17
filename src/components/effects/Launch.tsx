@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import AppTile from "../AppTile";
 import Signal from "./Signal";
+import { VinsMark } from "../VinsChrome";
 
 const icons = [
   "mail",
@@ -51,9 +52,10 @@ export default function Launch({ finish }: { finish: () => void }) {
           </div>
         </div>
       ))}
-      <strong className="launch-word font-mono text-4xl sm:text-6xl tracking-widest">
-        VINS_OS
-      </strong>
+      <div className="launch-word flex flex-col items-center gap-5">
+        <VinsMark className="w-24 h-24 sm:w-32 sm:h-32 drop-shadow-[0_0_28px_#09bdffaa]" />
+        <strong className="font-mono text-3xl sm:text-5xl tracking-widest">VINS_OS</strong>
+      </div>
       <button
         autoFocus
         type="button"

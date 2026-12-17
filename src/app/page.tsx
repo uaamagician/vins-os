@@ -6,6 +6,7 @@ import PlayButton from "@/components/PlayButton";
 import SiteFooter from "@/components/SiteFooter";
 import NetField from "@/components/site/NetField";
 import HomeDesktop from "@/components/site/HomeDesktop";
+import HeroShots from "@/components/site/HeroShots";
 import { CHAPTERS } from "@/lib/site/course";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -32,26 +33,22 @@ export default function Home() {
       <NetField tone="light" intro />
       <SiteNav />
       <main className="relative">
-        <PrintScan />
-        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-10">
-          <section className="signal-hero mb-6">
-            <div className="text-[#071f56] [text-shadow:0_1px_0_#ffffffbb]">
-              <p className="case-label font-bold tracking-widest text-sm">資安調查遊戲　／　北灣小舖事件</p>
-              <h1 className="font-hand font-bold text-[clamp(1.75rem,9vw,3.65rem)] lg:text-[min(4.65vw,3.65rem)] leading-[1.22] mt-2">
-                駭客入侵？<br />誰洩漏了你的訂單？
-              </h1>
-            </div>
-            <div className="flex flex-col gap-4">
-              <p className="case-intro">
-                「我連名字都還沒說，他就把我的訂單念了一遍。」北灣小舖的客人接到詐騙電話。店家交給你三筆搜尋紀錄，只有 <strong>R-03</strong> 多了一行。
-              </p>
-              <PlayButton />
+        <div className="home-world" style={{ "--sky": `url(${BASE}/wallpapers/bliss.jpg)` } as React.CSSProperties}>
+          <section className="key-hero">
+            <div className="key-inner">
+              <HeroShots base={BASE} />
+              <div className="key-copy">
+                <h1>VINS<span>_</span>OS</h1>
+                <h2 className="font-hand">打開這台電腦，開始調查。</h2>
+                <PlayButton />
+              </div>
             </div>
           </section>
-          <div className="practice-desk">
-            <div aria-hidden className="home-sky" style={{ backgroundImage: `url(${BASE}/wallpapers/bliss.jpg)` }} />
-            <PrintScan desk />
-            <HomeDesktop />
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-10 lg:mt-64">
+            <div className="practice-desk">
+              <PrintScan desk />
+              <HomeDesktop />
+            </div>
           </div>
         </div>
 
