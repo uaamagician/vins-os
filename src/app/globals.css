@@ -917,7 +917,7 @@ body {
   .key-copy h1 { font-size:min(9.4vw,8.8rem); }
   .key-copy h2 { margin-top:18px; }
 }
-@media(max-width:1023px) { .key-inner { display:contents; } }
+@media(max-width:1023px) { .key-inner { display:contents; } .key-copy { order:-1; padding-bottom:28px; } .key-shots { margin-bottom:40px; } }
 @media(prefers-reduced-motion:no-preference) {
   .key-win { animation:key-in .9s cubic-bezier(.2,.8,.2,1) both; }
   .key-win.w2 { animation-delay:.2s; }
