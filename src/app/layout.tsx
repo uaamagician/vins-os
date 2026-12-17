@@ -24,6 +24,22 @@ const wenkai = LXGW_WenKai_TC({
 export const metadata: Metadata = {
   title: "VINS_OS",
   description: "資安課堂遊戲。跟同學一起讀搜尋紀錄、核對權限，完成北灣小舖的調查報告。",
+  // Link preview (LINE, Discord, Facebook...): the cover is public/og.jpg, 1200x630.
+  openGraph: {
+    type: "website",
+    siteName: "VINS_OS",
+    locale: "zh_TW",
+    title: "VINS_OS",
+    description: "打開這台電腦，開始調查。資安課堂遊戲，免註冊、手機也能玩。",
+    url: "https://uaamagician.github.io/vins-os/",
+    images: [{ url: "https://uaamagician.github.io/vins-os/og.jpg", width: 1200, height: 630, alt: "VINS_OS 首頁：大標題和兩個遊戲視窗" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VINS_OS",
+    description: "打開這台電腦，開始調查。資安課堂遊戲，免註冊、手機也能玩。",
+    images: ["https://uaamagician.github.io/vins-os/og.jpg"],
+  },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
