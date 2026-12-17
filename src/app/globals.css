@@ -914,7 +914,7 @@ body {
   .key-win.w1 { left:auto; right:3%; top:6%; width:45%; }
   .key-win.w2 { right:-9%; top:36%; width:47%; }
   .key-copy { position:absolute; left:0; bottom:0; padding:0 24px 128px; margin:0; }
-  .key-copy h1 { font-size:min(9.4vw,8.8rem); }
+  .key-copy h1 { font-size:min(8.6vw,8.8rem); }
   .key-copy h2 { margin-top:18px; }
 }
 @media(max-width:1023px) { .key-inner { display:contents; } .key-copy { order:-1; padding-bottom:28px; } .key-shots { margin-bottom:40px; } }
@@ -935,8 +935,8 @@ body {
   .key-copy h1 { transform:translate(calc(var(--mx,0) * 7px),calc(var(--my,0) * 5px)); }
   .key-copy h2 { transform:translate(calc(var(--mx,0) * 4px),calc(var(--my,0) * 3px)); }
 }
-@media(min-width:1024px) { .key-copy { left:-12px; } }
-@media(min-width:1280px) { .key-copy { left:-26px; } }
+@media(min-width:1024px) { .key-copy { left:0; padding-left:44px; } }
+@media(min-width:1280px) { .key-copy { left:-20px; padding-left:44px; } }
 .key-burst { position:fixed; z-index:60000; width:0; height:0; pointer-events:none; user-select:none; }
 .key-burst .ring { position:absolute; left:-9px; top:-9px; width:18px; height:18px; border-radius:50%; border:2px solid #17b98c; box-shadow:0 0 14px #4de0b0cc; animation:key-ring .75s cubic-bezier(.15,.7,.3,1) forwards; }
 .key-burst .ring.r2 { border-color:#0b6fd6; animation-delay:.09s; opacity:0; animation-fill-mode:both; }
