@@ -908,23 +908,26 @@ body {
 .key-copy .save-reset { background:#991e38; }
 .key-copy .save-actions > small { color:#f0fff8; text-shadow:0 1px 8px #0a3a2acc; }
 @media(min-width:1024px) {
-  .key-hero { padding-top:0; min-height:min(calc(100svh - 56px),820px); }
+  .key-hero { padding-top:0; min-height:clamp(460px, 100svh - 56px, 820px); }
   .key-inner { position:relative; flex:1; width:100%; max-width:72rem; margin-inline:auto; }
   .key-shots { position:absolute; inset:0; width:auto; max-width:none; height:auto; margin:0; }
-  .key-win.w1 { left:auto; right:3%; top:6%; width:45%; }
-  .key-win.w2 { right:-9%; top:36%; width:47%; }
+  /* Keep the two previews inside the hero, including the 26px parallax. */
+  .key-win.w1 { left:auto; right:3%; top:6%; width:min(45%, 106svh - 60px); }
+  .key-win.w2 { right:max(-9%, 50% - 50vw + 40px); top:36%; width:min(47%, 88svh - 50px); }
   .key-copy { position:absolute; left:0; bottom:0; padding:0 24px 128px; margin:0; }
-  .key-copy h1 { font-size:min(8.6vw,8.8rem); }
+  .key-copy h1 { font-size:min(8.6vw,7.75rem); }
   .key-copy h2 { margin-top:18px; }
 }
 @media(max-width:1023px) { .key-inner { display:contents; } .key-copy { order:-1; padding-bottom:28px; } .key-shots { margin-bottom:40px; } }
 @media(prefers-reduced-motion:no-preference) {
-  .key-win { animation:key-in .9s cubic-bezier(.2,.8,.2,1) both; }
+  .key-win { animation:key-in .9s cubic-bezier(.2,.8,.2,1) backwards; }
   .key-win.w2 { animation-delay:.2s; }
   @keyframes key-in { from { opacity:0; translate:70px 24px; } }
 }
 
-@media(min-width:1024px) and (max-width:1279px) { .key-win.w2 { right:1%; } .key-win.w1 { right:6%; } }
+@media(min-width:1024px) and (max-width:1279px) {
+  .key-win.w2 { right:max(1%, 50% - 50vw + 40px); width:min(47%, 48vw - 40px, 88svh - 50px); }
+}
 @media(min-width:1024px) { .home-world .terminal-stage { --reach:260px; } }
 @media(min-width:1024px) { .key-win { cursor:grab; touch-action:none; user-select:none; } .key-win:active { cursor:grabbing; } }
 @media(min-width:1024px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
@@ -943,5 +946,8 @@ body {
 .key-burst b { position:absolute; left:0; top:0; font:700 13px var(--font-geist-mono),monospace; color:#0b3f94; text-shadow:0 0 6px #fff,0 0 12px #ffffffcc; translate:-50% -50%; animation:key-glyph .85s cubic-bezier(.1,.7,.3,1) forwards; }
 @keyframes key-ring { from { scale:.3; opacity:1; } to { scale:8; opacity:0; } }
 @keyframes key-glyph { from { transform:translate(0,0) scale(.6); opacity:1; } to { transform:translate(var(--dx),var(--dy)) scale(1.1); opacity:0; } }
+/* Finish the entrance on drag without restarting it on resize. */
+.key-win[data-moved] { transform:none; transition:none; animation-delay:-1s; }
+.key-copy .save-actions { position:relative; z-index:3; }
 .key-hero, .home-world > .key-burst { -webkit-user-select:none; user-select:none; }
 .key-hero ::selection { background:transparent; }

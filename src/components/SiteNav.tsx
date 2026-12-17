@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { VinsMark } from "./VinsChrome";
 import SiteFx from "./site/SiteFx";
@@ -5,6 +8,27 @@ import { SITE_LINKS as LINKS } from "@/lib/site/nav";
 
 
 export default function SiteNav() {
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const panel = menu.current!;
+    function outside(event: Event) {
+      if (panel.open && !panel.contains(event.target as Node)) panel.open = false;
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape" || !panel.open) return;
+      panel.open = false;
+      panel.querySelector("summary")?.focus({ preventScroll: true });
+    }
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+
   return (
     <header className="luna-bar sticky top-0 z-50 w-full text-white shadow-[0_1px_0_#0b3fa8]">
       <SiteFx />
@@ -26,7 +50,7 @@ export default function SiteNav() {
           </Link>
         </div>
 
-        <details className="lg:hidden relative">
+        <details ref={menu} className="lg:hidden relative">
           <summary className="list-none cursor-pointer task-btn rounded-md px-4 py-2.5 [&::-webkit-details-marker]:hidden">選單</summary>
           <div className="absolute right-0 mt-2 w-56 max-h-[calc(100dvh-5rem)] rounded-lg overflow-y-auto overscroll-contain bg-[#0b2d5c] text-white shadow-[0_18px_40px_-10px_#031836cc] border border-[#2a5aa8]">
             {LINKS.map((l) => (

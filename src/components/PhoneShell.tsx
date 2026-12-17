@@ -25,10 +25,8 @@ const PER_PAGE = 9; // three rows of three, so a new player already has two page
 
 function Icon({ id, onOpen, tour }: { id: AppId; onOpen: (id: AppId) => void; tour: boolean }) {
   const badge = useDesktopStore((s) => (id === "chat" ? unreadChat(s.game).length : id === "mail" ? visibleMails(s.game).filter(m => !s.game.readMail.includes(m.id)).length : 0));
-  const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(waiting.current), []);
   return (
-    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); clearTimeout(waiting.current); waiting.current = setTimeout(() => onOpen(id), tapDelay(id)); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
+    <button data-tour={tour ? `icon-${id}` : undefined} onClick={(e) => { iconBurst(e.currentTarget); onOpen(id); }} aria-label={APP_META[id].label} className="flex flex-col items-center gap-1 active:scale-90 transition-transform">
       <span className="relative">
         <AppTile id={id} size={46} badge={badge} />
         {badge > 0 && (
@@ -130,6 +128,18 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
     openApp(id);
   }
 
+  // Only the latest tap may open an app after its icon finishes animating.
+  const pending = useRef<number | undefined>(undefined);
+  function cancelLaunch() {
+    window.clearTimeout(pending.current);
+    pending.current = undefined;
+  }
+  function launch(id: AppId) {
+    cancelLaunch();
+    pending.current = window.setTimeout(() => open(id), tapDelay(id));
+  }
+  useEffect(() => cancelLaunch, []);
+
   // open the cards on the app you were just in
   const activeId = active?.id;
   useEffect(() => {
@@ -147,7 +157,8 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
   }
 
   return (
-    <div className="absolute inset-0 z-[5] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none">
+    <div onPointerDownCapture={cancelLaunch} onClickCapture={cancelLaunch}
+      className="absolute inset-0 z-[5] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] select-none">
       <div className="phone-status h-7 shrink-0 flex items-center justify-between px-4 text-[12px] font-bold text-white bg-black/25 backdrop-blur-sm">
         <span className="tabular-nums">{time}</span>
         <span className="flex items-center gap-2">
@@ -157,7 +168,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
         </span>
       </div>
 
-      <Pager ids={ordered} onOpen={open} onSwipeUp={() => setDrawer(true)} tour className={`phone-home flex-1 min-h-0 ${active || switching ? "hidden" : ""}`}>
+      <Pager ids={ordered} onOpen={launch} onSwipeUp={() => setDrawer(true)} tour className={`phone-home flex-1 min-h-0 ${active || switching ? "hidden" : ""}`}>
         <div className="phone-summary flex-1 min-h-0 px-4 flex flex-col justify-evenly">
           <div className="phone-clock text-center text-white [text-shadow:0_1px_8px_rgba(10,40,90,0.75)]">
             <div className="text-[58px] leading-none font-light tabular-nums">{time}</div>
@@ -196,7 +207,7 @@ export default function PhoneShell({ icons }: { icons: AppId[] }) {
               <span className="mx-auto block h-1.5 w-12 rounded-full bg-white/70" />
               <span className="mt-2 block text-center text-[13px] font-bold text-white">所有 app</span>
             </motion.button>
-            <Pager ids={ordered} onOpen={open} />
+            <Pager ids={ordered} onOpen={launch} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -9,12 +9,12 @@ const WINS = [
 
 // 首頁第一屏的兩個視窗:電腦版可以拖著走,點一下會移到最上面
 export default function HeroShots({ base }: { base: string }) {
-  const [offset, setOffset] = useState<Record<string, { x: number; y: number }>>({
-    gigs: { x: 0, y: 0 },
-    mail: { x: 0, y: 0 },
-  });
+  const [offset, setOffset] = useState<Record<string, string>>({});
   const [order, setOrder] = useState<string[]>(["gigs", "mail"]);
-  const drag = useRef<{ id: string; x: number; y: number } | null>(null);
+  const drag = useRef<{
+    pointer: number; x: number; y: number;
+    minX: number; maxX: number; minY: number; maxY: number;
+  } | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
   // 滑鼠在第一屏移動時,視窗和標題會輕輕跟著偏,遠近不同偏的量不同
@@ -66,11 +66,18 @@ export default function HeroShots({ base }: { base: string }) {
       document.body.append(box);
       window.setTimeout(() => box.remove(), 1000);
     };
+    const reset = () => {
+      drag.current = null;
+      setOffset({});
+      leave();
+    };
+    window.addEventListener("resize", reset);
     hero.addEventListener("pointermove", move);
     hero.addEventListener("pointerleave", leave);
     world.addEventListener("pointerdown", burst);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("resize", reset);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", leave);
       world.removeEventListener("pointerdown", burst);
@@ -88,19 +95,37 @@ export default function HeroShots({ base }: { base: string }) {
           width={win.w}
           height={win.h}
           draggable={false}
-          style={{ zIndex: order.indexOf(win.id) + 1, translate: `${offset[win.id].x}px ${offset[win.id].y}px` }}
+          data-moved={offset[win.id] ? "" : undefined}
+          style={{ zIndex: order.indexOf(win.id) + 1, translate: offset[win.id] }}
           onPointerDown={(e) => {
-            if (!matchMedia("(min-width: 1024px)").matches) return;
+            if (!e.isPrimary || e.button !== 0 || !matchMedia("(min-width: 1024px)").matches) return;
+            const image = e.currentTarget;
+            const hero = image.closest<HTMLElement>(".key-hero")!;
+            const copy = hero.querySelector<HTMLElement>(".key-copy")!;
+            const area = hero.getBoundingClientRect();
+            const rect = image.getBoundingClientRect();
+            // Offsets start at the CSS layout position, before parallax or a previous drag.
+            const left = root.current!.getBoundingClientRect().left + image.offsetLeft;
+            const top = area.top + image.offsetTop;
+            drag.current = {
+              pointer: e.pointerId,
+              x: e.clientX - rect.left + left, y: e.clientY - rect.top + top,
+              minX: copy.getBoundingClientRect().right - left - 8,
+              maxX: area.right - rect.width - left - 8,
+              minY: area.top - top + 8,
+              maxY: area.bottom - rect.height - top - 8,
+            };
             setOrder((o) => [...o.filter((id) => id !== win.id), win.id]);
-            drag.current = { id: win.id, x: e.clientX - offset[win.id].x, y: e.clientY - offset[win.id].y };
-            e.currentTarget.setPointerCapture(e.pointerId);
+            image.setPointerCapture(e.pointerId);
           }}
           onPointerMove={(e) => {
             const d = drag.current;
-            if (d?.id === win.id) setOffset((o) => ({ ...o, [win.id]: { x: e.clientX - d.x, y: e.clientY - d.y } }));
+            if (!d || d.pointer !== e.pointerId || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const x = Math.min(d.maxX, Math.max(d.minX, e.clientX - d.x));
+            const y = Math.min(d.maxY, Math.max(d.minY, e.clientY - d.y));
+            setOffset((o) => ({ ...o, [win.id]: `${x}px ${y}px` }));
           }}
-          onPointerUp={() => (drag.current = null)}
-          onPointerCancel={() => (drag.current = null)}
+          onLostPointerCapture={() => (drag.current = null)}
         />
       ))}
     </div>
