@@ -910,7 +910,7 @@ body {
 @media(min-width:1024px) {
   .key-hero { padding-top:0; min-height:min(calc(100svh - 56px),820px); }
   .key-inner { position:relative; flex:1; width:100%; max-width:72rem; margin-inline:auto; }
-  .key-shots { position:absolute; inset:0; height:auto; margin:0; }
+  .key-shots { position:absolute; inset:0; width:auto; max-width:none; height:auto; margin:0; }
   .key-win.w1 { left:auto; right:3%; top:6%; width:45%; }
   .key-win.w2 { right:-9%; top:36%; width:47%; }
   .key-copy { position:absolute; left:0; bottom:0; padding:0 24px 128px; margin:0; }
