@@ -219,14 +219,14 @@ export default function HomeDesktop() {
 
   return (
     <div className="relative flex flex-col gap-4 lg:block lg:h-[580px]">
-      <div className="grid grid-cols-4 border-y border-[#b9cae6] max-lg:bg-white/85 max-lg:backdrop-blur-sm lg:border-0 lg:flex lg:gap-4 lg:absolute lg:left-0 lg:top-1 lg:flex-col lg:w-20 text-[#10315d] lg:text-white">
+      <div className="grid grid-cols-4 lg:flex lg:gap-4 lg:absolute lg:left-0 lg:top-1 lg:flex-col lg:w-20 text-[#10315d] lg:text-white">
         {(Object.keys(WINDOWS) as WinId[]).map((id) => (
-          <button key={id} aria-pressed={id === preview} onClick={() => show(id)} className="relative flex flex-col items-center text-sm gap-1 rounded-md p-1 max-lg:py-3 max-lg:rounded-none max-lg:text-[#5a6e93] max-lg:aria-pressed:text-[#10315d] max-lg:aria-pressed:font-bold max-lg:drop-shadow-none max-lg:after:absolute max-lg:after:bottom-0 max-lg:after:inset-x-6 max-lg:after:h-[3px] max-lg:after:bg-[#1f5fd6] max-lg:after:scale-x-0 max-lg:aria-pressed:after:scale-x-100 max-lg:after:transition-transform lg:hover:bg-white/25 lg:hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+          <button key={id} aria-pressed={id === preview} onClick={() => show(id)} className="relative flex flex-col items-center text-sm gap-1 rounded-md p-1 max-lg:py-3 max-lg:rounded-none max-lg:text-[#10315d] max-lg:aria-pressed:text-[#06214a] max-lg:aria-pressed:font-bold max-lg:drop-shadow-none max-lg:after:absolute max-lg:after:bottom-0 max-lg:after:inset-x-6 max-lg:after:h-[3px] max-lg:after:bg-[#1f5fd6] max-lg:after:scale-x-0 max-lg:aria-pressed:after:scale-x-100 max-lg:after:transition-transform lg:hover:bg-white/25 lg:hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             <AppTile id={WINDOWS[id].icon} size={48} />
             <span>{WINDOWS[id].label}</span>
           </button>
         ))}
-        <Link href="/board" className="relative flex flex-col items-center text-sm gap-1 rounded-md p-1 max-lg:py-3 max-lg:rounded-none max-lg:text-[#5a6e93] max-lg:aria-pressed:text-[#10315d] max-lg:aria-pressed:font-bold max-lg:drop-shadow-none max-lg:after:absolute max-lg:after:bottom-0 max-lg:after:inset-x-6 max-lg:after:h-[3px] max-lg:after:bg-[#1f5fd6] max-lg:after:scale-x-0 max-lg:aria-pressed:after:scale-x-100 max-lg:after:transition-transform lg:hover:bg-white/25 lg:hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+        <Link href="/board" className="relative flex flex-col items-center text-sm gap-1 rounded-md p-1 max-lg:py-3 max-lg:rounded-none max-lg:text-[#10315d] max-lg:aria-pressed:text-[#06214a] max-lg:aria-pressed:font-bold max-lg:drop-shadow-none max-lg:after:absolute max-lg:after:bottom-0 max-lg:after:inset-x-6 max-lg:after:h-[3px] max-lg:after:bg-[#1f5fd6] max-lg:after:scale-x-0 max-lg:aria-pressed:after:scale-x-100 max-lg:after:transition-transform lg:hover:bg-white/25 lg:hover:-translate-y-0.5 transition drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
           <AppTile id="notes" size={48} />
           <span>留言板</span>
         </Link>

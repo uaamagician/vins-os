@@ -892,7 +892,7 @@ body {
 }
 .home-world::after { content:""; position:absolute; left:0; right:0; bottom:0; height:140px; z-index:-1; pointer-events:none; background:linear-gradient(transparent,#fff); }
 .key-hero { position:relative; overflow:hidden; padding-top:24px; display:flex; flex-direction:column; color:#fff; }
-.key-shots { position:relative; height:clamp(230px,62vw,360px); margin-inline:16px; }
+.key-shots { position:relative; width:calc(100% - 32px); max-width:620px; height:min(calc((100vw - 32px) * .78),484px); margin-inline:auto; }
 .key-win { position:absolute; border-radius:11px; box-shadow:0 34px 50px -18px #04203acd,0 4px 12px #04203a55; }
 .key-win.w1 { left:2%; top:2%; width:72%; }
 .key-win.w2 { right:-2%; top:34%; width:70%; }
